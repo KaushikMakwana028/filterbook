@@ -1329,9 +1329,9 @@
                         <!-- <a href="<?= site_url('admin/orders/export_customers') ?>" class="cl-btn cl-btn-secondary">
                             <i class="fas fa-file-export"></i> Export
                         </a> -->
-                        <a href="<?= site_url('admin/orders/new_order') ?>" class="cl-btn cl-btn-primary">
+                        <!-- <a href="<?= site_url('admin/orders/new_order') ?>" class="cl-btn cl-btn-primary">
                             <i class="fas fa-plus"></i> New Order
-                        </a>
+                        </a> -->
                     </div>
                 </div>
 

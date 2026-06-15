@@ -604,7 +604,16 @@ private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, 
         $data['customers'] = $this->Order_model->get_customers_with_orders($this->store_id);
 
         $this->load->view('admin/header');
-        $this->load->view('admin/orders_list', $data);
+        $this->load->view('admin/customer_list', $data);
+        $this->load->view('admin/footer');
+    }
+
+    public function order_list()
+    {
+        $data['orders'] = $this->Order_model->get_orders($this->store_id);
+
+        $this->load->view('admin/header');
+        $this->load->view('admin/order_list', $data);
         $this->load->view('admin/footer');
     }
 
@@ -1066,7 +1075,55 @@ private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, 
 
     public function view($id)
     {
-        return $this->customer($id);
+        $order = $this->db
+            ->select('orders.*, customers.name as customer_name, customers.mobile as customer_mobile, customers.address as customer_address')
+            ->from('orders')
+            ->join('customers', 'customers.id = orders.customer_id')
+            ->where('orders.id', (int) $id)
+            ->where('orders.store_id', $this->store_id)
+            ->get()
+            ->row();
+
+        if (!$order) {
+            show_404();
+        }
+
+        $data['order'] = $order;
+
+        // Fetch EMI details
+        $data['emis'] = $this->db
+            ->where('order_id', (int) $id)
+            ->order_by('emi_number', 'ASC')
+            ->get('emi_logs')
+            ->result();
+
+        // Fetch Service Schedule details
+        $data['services'] = $this->db
+            ->where('order_id', (int) $id)
+            ->order_by('service_number', 'ASC')
+            ->get('service_log')
+            ->result();
+
+        $this->load->view('admin/header');
+        if ((int)$order->payment_type === 1) {
+            $this->load->view('admin/order_view_emi', $data);
+        } else {
+            // Cash order
+            $total_services = count($data['services']);
+            $completed_services = 0;
+            foreach ($data['services'] as $s) {
+                if ($s->status == 1) {
+                    $completed_services++;
+                }
+            }
+            $data['progress'] = $total_services > 0 ? round(($completed_services / $total_services) * 100) : 0;
+            $data['completed_services'] = $completed_services;
+            $data['total_services'] = $total_services;
+            $data['pending_services'] = $total_services - $completed_services;
+
+            $this->load->view('admin/order_view_cash', $data);
+        }
+        $this->load->view('admin/footer');
     }
 
     public function customer($customer_id)

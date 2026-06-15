@@ -658,6 +658,36 @@
             <!-- Two Column Grid -->
             <div class="ov-grid">
 
+                <!-- Customer Info Card -->
+                <div class="ov-card">
+                    <div class="ov-card-header">
+                        <div class="ov-card-header-icon orange">
+                            <i class="bx bx-user"></i>
+                        </div>
+                        <h5>Customer Information</h5>
+                    </div>
+                    <div class="ov-card-body">
+                        <div class="ov-detail-row">
+                            <div class="ov-detail-label">
+                                <i class="bx bx-user"></i> Customer Name
+                            </div>
+                            <div class="ov-detail-value"><?= htmlspecialchars($order->customer_name) ?></div>
+                        </div>
+                        <div class="ov-detail-row">
+                            <div class="ov-detail-label">
+                                <i class="bx bx-phone"></i> Mobile Number
+                            </div>
+                            <div class="ov-detail-value"><?= htmlspecialchars($order->customer_mobile) ?></div>
+                        </div>
+                        <div class="ov-detail-row">
+                            <div class="ov-detail-label">
+                                <i class="bx bx-map"></i> Address
+                            </div>
+                            <div class="ov-detail-value"><?= htmlspecialchars($order->customer_address) ?></div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Product Info Card -->
                 <div class="ov-card">
                     <div class="ov-card-header">

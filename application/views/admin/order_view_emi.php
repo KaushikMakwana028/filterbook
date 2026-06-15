@@ -952,6 +952,36 @@
                 <!-- ═══ Order Details Grid ═══ -->
                 <div class="emi-details-grid">
 
+                    <!-- Customer Info -->
+                    <div class="emi-detail-card">
+                        <div class="emi-detail-card-header">
+                            <div class="emi-detail-card-icon blue">
+                                <i class="bx bx-user"></i>
+                            </div>
+                            <h5>Customer Information</h5>
+                        </div>
+                        <div class="emi-detail-card-body">
+                            <div class="emi-info-row">
+                                <div class="emi-info-label">
+                                    <i class="bx bx-user"></i> Customer Name
+                                </div>
+                                <div class="emi-info-value"><?= htmlspecialchars($order->customer_name) ?></div>
+                            </div>
+                            <div class="emi-info-row">
+                                <div class="emi-info-label">
+                                    <i class="bx bx-phone"></i> Mobile Number
+                                </div>
+                                <div class="emi-info-value"><?= htmlspecialchars($order->customer_mobile) ?></div>
+                            </div>
+                            <div class="emi-info-row">
+                                <div class="emi-info-label">
+                                    <i class="bx bx-map"></i> Address
+                                </div>
+                                <div class="emi-info-value"><?= htmlspecialchars($order->customer_address) ?></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Product Info -->
                     <div class="emi-detail-card">
                         <div class="emi-detail-card-header">

@@ -608,7 +608,7 @@
                         <p class="edit-hero-sub">Update order details for <?= htmlspecialchars($order->product_name) ?>
                         </p>
                     </div>
-                    <a href="<?= base_url('index.php/admin/orders'); ?>" class="edit-hero-back">
+                    <a href="<?= base_url('admin/orders/order_list'); ?>" class="edit-hero-back">
                         <i class="bx bx-arrow-back"></i> Back to Orders
                     </a>
                 </div>

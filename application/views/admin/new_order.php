@@ -1212,7 +1212,7 @@
             <div class="deco-circle c2"></div>
             <div class="deco-circle c3"></div>
             <div class="header-content">
-                <a href="<?= base_url('admin/orders'); ?>" class="ord-back-btn mb-3">
+                <a href="<?= base_url('admin/orders/order_list'); ?>" class="ord-back-btn mb-3">
                     <i class="bx bx-arrow-back"></i>
                     Back to Orders
                 </a>

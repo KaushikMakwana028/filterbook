@@ -30,7 +30,7 @@ $currentMethod     = strtolower((string) $CI->router->fetch_method());
 
 $isDashboardMenu = $currentController === 'dashboard';
 $isCustomerMenu  = $currentController === 'orders' && in_array($currentMethod, ['index', 'customer', 'edit_customer'], true);
-$isOrderMenu     = $currentController === 'orders' && in_array($currentMethod, ['new_order', 'add_order', 'save_order', 'edit', 'view', 'update_order', 'update_order_emi'], true);
+$isOrderMenu     = $currentController === 'orders' && in_array($currentMethod, ['order_list', 'new_order', 'add_order', 'save_order', 'edit', 'view', 'update_order', 'update_order_emi'], true);
 $isServiceMenu   = $currentController === 'service';
 $isEmiMenu       = $currentController === 'emi';
 $isAmcMenu       = $currentController === 'amc';
@@ -955,8 +955,8 @@ $isComplaintMenu = $currentController === 'complaint';
 
 			<!-- Order -->
 			<div class="adm-nav-item <?= $isOrderMenu ? 'active' : '' ?>">
-				<a href="<?= site_url('admin/orders/new_order') ?>" class="adm-nav-link" data-tip="Order">
-					<i class="fa-solid fa-cart-plus nav-icon"></i>
+				<a href="<?= site_url('admin/orders/order_list') ?>" class="adm-nav-link" data-tip="Order">
+					<i class="fa-solid fa-cart-shopping nav-icon"></i>
 					<span class="adm-nav-label">Order</span>
 				</a>
 			</div>

@@ -35,6 +35,12 @@ $isServiceMenu   = $currentController === 'service';
 $isEmiMenu       = $currentController === 'emi';
 $isAmcMenu       = $currentController === 'amc';
 $isComplaintMenu = $currentController === 'complaint';
+
+$planSummary = null;
+if ($user_data) {
+	$CI->load->model('Plan_model');
+	$planSummary = $CI->Plan_model->get_plan_summary($user_data->id);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -774,13 +780,13 @@ $isComplaintMenu = $currentController === 'complaint';
 			color: var(--text-primary) !important;
 		}
 
-		/* All text */
-		[data-theme="dark"] h1,
-		[data-theme="dark"] h2,
-		[data-theme="dark"] h3,
-		[data-theme="dark"] h4,
-		[data-theme="dark"] h5,
-		[data-theme="dark"] h6,
+		/* SCOPED — only applies inside sidebar/topbar/known layout components */
+		[data-theme="dark"] .adm-sidebar h1,
+		[data-theme="dark"] .adm-sidebar h2,
+		[data-theme="dark"] .adm-sidebar h3,
+		[data-theme="dark"] .adm-topbar h1,
+		[data-theme="dark"] .adm-topbar h2,
+		[data-theme="dark"] .adm-topbar h3,
 		[data-theme="dark"] .s-card-val,
 		[data-theme="dark"] .tbl-card-header h4,
 		[data-theme="dark"] .tbl-customer-name,
@@ -793,8 +799,6 @@ $isComplaintMenu = $currentController === 'complaint';
 			color: var(--text-primary) !important;
 		}
 
-		[data-theme="dark"] p,
-		[data-theme="dark"] span:not(.badge):not(.tbl-badge):not(.s-card-badge):not(.a-badge),
 		[data-theme="dark"] .s-card-label,
 		[data-theme="dark"] .tbl-customer-phone,
 		[data-theme="dark"] .tbl-detail-row,
@@ -900,6 +904,75 @@ $isComplaintMenu = $currentController === 'complaint';
 				padding: 20px 24px !important;
 			}
 		}
+
+		/* Expiry Warning Marquee */
+		.plan-warning-marquee {
+			overflow: hidden;
+			white-space: nowrap;
+			background: linear-gradient(90deg, #d97706, #fbbf24, #d97706);
+			color: #ffffff;
+			font-family: 'Poppins', sans-serif;
+			font-size: 13.5px;
+			font-weight: 600;
+			padding: 10px 0;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+			position: relative;
+			z-index: 1045;
+			display: flex;
+			align-items: center;
+		}
+
+		[data-theme="dark"] .plan-warning-marquee {
+			background: linear-gradient(90deg, #b45309, #d97706, #b45309);
+		}
+
+		.marquee-track {
+			display: flex;
+			width: max-content;
+			animation: marquee-r2l 22s linear infinite;
+		}
+
+		.marquee-group {
+			display: flex;
+			flex-shrink: 0;
+			gap: 60px;
+			padding-right: 60px;
+		}
+
+		.marquee-group span {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.marquee-group a {
+			color: #ffffff;
+			text-decoration: underline;
+			font-weight: 800;
+			background: rgba(255, 255, 255, 0.2);
+			padding: 2px 10px;
+			border-radius: 4px;
+			font-size: 11px;
+			text-transform: uppercase;
+			transition: background 0.2s;
+			letter-spacing: 0.5px;
+			display: inline-block;
+			margin-left: 5px;
+		}
+
+		.marquee-group a:hover {
+			background: rgba(255, 255, 255, 0.35);
+			text-decoration: none;
+		}
+
+		@keyframes marquee-r2l {
+			0% {
+				transform: translateX(0);
+			}
+			100% {
+				transform: translateX(-50%);
+			}
+		}
 	</style>
 
 	<!-- Prevent theme flash -->
@@ -1002,6 +1075,20 @@ $isComplaintMenu = $currentController === 'complaint';
      MAIN WRAPPER
      ============================================================ -->
 	<div class="adm-wrapper" id="admWrapper">
+
+		<!-- Expiry Warning Marquee Banner -->
+		<?php if (!empty($planSummary['show_expiry_warning'])): ?>
+			<div class="plan-warning-marquee">
+				<div class="marquee-track">
+					<div class="marquee-group">
+						<span>⚠️ Only <strong><?= (int)$planSummary['warning_days_left']; ?> days left</strong>! Please purchase a plan to continue using your dashboard without interruption. <a href="<?= site_url('admin/plan'); ?>">Buy Plan</a></span>
+					</div>
+					<div class="marquee-group">
+						<span>⚠️ Only <strong><?= (int)$planSummary['warning_days_left']; ?> days left</strong>! Please purchase a plan to continue using your dashboard without interruption. <a href="<?= site_url('admin/plan'); ?>">Buy Plan</a></span>
+					</div>
+				</div>
+			</div>
+		<?php endif; ?>
 
 		<!-- TOPBAR: only mobile toggle + theme toggle + user menu -->
 		<header class="adm-topbar">

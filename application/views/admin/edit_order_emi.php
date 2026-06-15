@@ -1,4 +1,181 @@
 <style>
+    /* ══════════════════════════════════════
+   Full Width Fix
+══════════════════════════════════════ */
+    .emi-edit-wrapper {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .emi-card {
+        max-width: 900px;
+        margin: 0 auto 25px !important;
+    }
+
+    /* ══════════════════════════════════════
+   DARK THEME — Edit EMI Order Page
+══════════════════════════════════════ */
+
+    /* Main cards */
+    [data-theme="dark"] .emi-card {
+        background: var(--bg-secondary) !important;
+        box-shadow: none !important;
+    }
+
+    /* Summary cards */
+    [data-theme="dark"] .summary-card {
+        background: var(--bg-tertiary) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    [data-theme="dark"] .summary-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-value {
+        color: var(--text-primary) !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-label {
+        color: var(--text-tertiary) !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-icon.blue {
+        background: rgba(99, 102, 241, 0.15) !important;
+        color: var(--primary) !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-icon.green {
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #34d399 !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-icon.orange {
+        background: rgba(245, 158, 11, 0.12) !important;
+        color: #fbbf24 !important;
+    }
+
+    [data-theme="dark"] .summary-card .s-icon.purple {
+        background: rgba(139, 92, 246, 0.12) !important;
+        color: #a78bfa !important;
+    }
+
+    /* Form fields */
+    [data-theme="dark"] .form-group label {
+        color: var(--text-secondary) !important;
+    }
+
+    [data-theme="dark"] .form-group .form-control {
+        background: var(--bg-tertiary) !important;
+        border-color: var(--border-color) !important;
+        color: var(--text-primary) !important;
+    }
+
+    [data-theme="dark"] .form-group .form-control:focus {
+        background: var(--bg-secondary) !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+    }
+
+    [data-theme="dark"] .form-group .form-control::placeholder {
+        color: var(--text-tertiary) !important;
+    }
+
+    [data-theme="dark"] .form-group .input-icon-wrap i {
+        color: var(--primary) !important;
+    }
+
+    /* Divider */
+    [data-theme="dark"] .divider {
+        background: linear-gradient(to right, transparent, var(--border-color), transparent) !important;
+    }
+
+    /* EMI table header */
+    [data-theme="dark"] .emi-table-header h4 {
+        color: var(--text-primary) !important;
+    }
+
+    /* Progress */
+    [data-theme="dark"] .progress-info {
+        color: var(--text-secondary) !important;
+    }
+
+    [data-theme="dark"] .progress-bar-track {
+        background: var(--bg-tertiary) !important;
+    }
+
+    /* EMI table */
+    [data-theme="dark"] .emi-table-wrap {
+        border-color: var(--border-color) !important;
+    }
+
+    [data-theme="dark"] .emi-table thead {
+        background: var(--bg-tertiary) !important;
+    }
+
+    [data-theme="dark"] .emi-table thead th {
+        color: var(--text-secondary) !important;
+        border-color: var(--border-color) !important;
+    }
+
+    [data-theme="dark"] .emi-table tbody tr:hover {
+        background: var(--bg-tertiary) !important;
+    }
+
+    [data-theme="dark"] .emi-table tbody tr:not(:last-child) td {
+        border-color: var(--border-color) !important;
+    }
+
+    [data-theme="dark"] .emi-table tbody td {
+        color: var(--text-secondary) !important;
+    }
+
+    [data-theme="dark"] .emi-date-cell {
+        color: var(--text-secondary) !important;
+    }
+
+    [data-theme="dark"] .emi-table tbody td strong {
+        color: var(--text-primary) !important;
+    }
+
+    /* Empty state */
+    [data-theme="dark"] .empty-emi {
+        color: var(--text-tertiary) !important;
+    }
+
+    /* Buttons */
+    [data-theme="dark"] .btn-cancel {
+        background: var(--bg-tertiary) !important;
+        border-color: var(--border-color) !important;
+        color: var(--text-secondary) !important;
+    }
+
+    [data-theme="dark"] .btn-cancel:hover {
+        background: var(--bg-primary) !important;
+        color: var(--text-primary) !important;
+    }
+
+    /* Badges */
+    [data-theme="dark"] .emi-badge.paid {
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #34d399 !important;
+    }
+
+    [data-theme="dark"] .emi-badge.pending {
+        background: rgba(239, 68, 68, 0.1) !important;
+        color: #fca5a5 !important;
+    }
+
+    [data-theme="dark"] .status-chip.paid {
+        background: rgba(16, 185, 129, 0.12) !important;
+        color: #34d399 !important;
+    }
+
+    [data-theme="dark"] .status-chip.pending {
+        background: rgba(245, 158, 11, 0.12) !important;
+        color: #fbbf24 !important;
+    }
     .emi-edit-wrapper {
         max-width: 900px;
         margin: 30px auto;
@@ -627,7 +804,7 @@
 
                         <!-- Action Buttons -->
                         <div class="form-actions">
-                            <a href="<?= base_url('index.php/admin/orders') ?>" class="btn-cancel">
+                            <a href="<?= base_url('admin/orders/order_list') ?>" class="btn-cancel">
                                 <i class="fas fa-arrow-left"></i> Back
                             </a>
                             <button type="submit" class="btn-update">

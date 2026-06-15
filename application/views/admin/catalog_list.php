@@ -1,5 +1,5 @@
 <style>
-    :root {
+    .catalog-page {
         --primary: #4F46E5;
         --primary-hover: #4338CA;
         --primary-light: #EEF2FF;
@@ -1510,7 +1510,7 @@
     }
 </style>
 <div class="page-wrapper">
-    <div class="page-content">
+    <div class="page-content catalog-page">
 
         <!-- Page Header -->
         <div class="page-header">

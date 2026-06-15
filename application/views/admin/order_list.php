@@ -3,7 +3,7 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-            :root {
+            .ol-page {
                 --primary: #4F46E5;
                 --primary-hover: #4338CA;
                 --primary-light: #EEF2FF;
@@ -97,9 +97,7 @@
             }
 
             .ol-page {
-                font-family: 'Inter', sans-serif;
                 color: var(--text);
-                padding: 1.5rem 0;
             }
 
             .ol-page-content {
@@ -242,7 +240,6 @@
             }
 
             .ol-order-id {
-                font-family: monospace;
                 font-weight: 700;
                 color: var(--primary);
             }

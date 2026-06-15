@@ -4,7 +4,7 @@
             <style>
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-                :root {
+                .emi-page-container {
                     --primary: #4361ee;
                     --primary-dark: #3a56d4;
                     --primary-light: rgba(67, 97, 238, 0.08);
@@ -35,8 +35,201 @@
                     --radius-xl: 22px;
                 }
 
+                /* ══════════════════════════════════════
+   Hero Fix — Clean & Simple
+══════════════════════════════════════ */
+                .emi-hero {
+                    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #818cf8 100%) !important;
+                    padding: 24px 28px !important;
+                    margin-bottom: 24px !important;
+                }
+
+                .emi-hero h1 {
+                    font-size: 22px !important;
+                    margin: 0 !important;
+                }
+
+                .emi-hero-sub {
+                    font-size: 13px !important;
+                    margin-top: 4px !important;
+                    display: block !important;
+                }
+
+                .emi-hero-breadcrumb {
+                    margin-bottom: 8px !important;
+                }
+
+                /* ══════════════════════════════════════
+   DARK THEME — EMI Order Detail Page
+══════════════════════════════════════ */
+
+                /* Detail cards */
+                [data-theme="dark"] .emi-detail-card {
+                    background: var(--bg-secondary) !important;
+                    border-color: var(--border-color) !important;
+                    box-shadow: none !important;
+                }
+
+                [data-theme="dark"] .emi-detail-card-header {
+                    background: var(--bg-tertiary) !important;
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-detail-card-header h5 {
+                    color: var(--text-primary) !important;
+                }
+
+                [data-theme="dark"] .emi-detail-card-icon.purple,
+                [data-theme="dark"] .emi-detail-card-icon.blue {
+                    background: rgba(99, 102, 241, 0.15) !important;
+                    color: var(--primary) !important;
+                }
+
+                [data-theme="dark"] .emi-detail-card-icon.green {
+                    background: rgba(6, 214, 160, 0.12) !important;
+                    color: #06d6a0 !important;
+                }
+
+                [data-theme="dark"] .emi-info-row {
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-info-row:hover {
+                    background: var(--bg-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-info-label {
+                    color: var(--text-secondary) !important;
+                }
+
+                [data-theme="dark"] .emi-info-label i {
+                    color: var(--primary) !important;
+                    opacity: 0.7 !important;
+                }
+
+                [data-theme="dark"] .emi-info-value {
+                    color: var(--text-primary) !important;
+                }
+
+                /* Stats strip */
+                [data-theme="dark"] .emi-stat-product,
+                [data-theme="dark"] .emi-stat-mini {
+                    background: var(--bg-secondary) !important;
+                    border-color: var(--border-color) !important;
+                    box-shadow: none !important;
+                }
+
+                [data-theme="dark"] .emi-stat-product-info h4 {
+                    color: var(--text-primary) !important;
+                }
+
+                [data-theme="dark"] .emi-stat-product-price small {
+                    color: var(--text-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-stat-mini-label {
+                    color: var(--text-tertiary) !important;
+                }
+
+                /* Progress card */
+                [data-theme="dark"] .emi-progress-card {
+                    background: var(--bg-secondary) !important;
+                    border-color: var(--border-color) !important;
+                    box-shadow: none !important;
+                }
+
+                [data-theme="dark"] .emi-progress-title {
+                    color: var(--text-primary) !important;
+                }
+
+                [data-theme="dark"] .emi-progress-meta {
+                    color: var(--text-secondary) !important;
+                }
+
+                [data-theme="dark"] .emi-progress-track {
+                    background: var(--bg-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-service-seg {
+                    background: var(--bg-tertiary) !important;
+                }
+
+                /* Table card */
+                [data-theme="dark"] .emi-table-card {
+                    background: var(--bg-secondary) !important;
+                    border-color: var(--border-color) !important;
+                    box-shadow: none !important;
+                }
+
+                [data-theme="dark"] .emi-table-card-header {
+                    background: var(--bg-tertiary) !important;
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-table-card-header h5 {
+                    color: var(--text-primary) !important;
+                }
+
+                [data-theme="dark"] .emi-table-card-header h5 i {
+                    color: var(--primary) !important;
+                }
+
+                [data-theme="dark"] .emi-table-card-header .header-badge {
+                    background: rgba(99, 102, 241, 0.15) !important;
+                    color: var(--primary) !important;
+                }
+
+                [data-theme="dark"] .emi-tbl thead th {
+                    background: var(--bg-tertiary) !important;
+                    color: var(--text-secondary) !important;
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-tbl tbody td {
+                    color: var(--text-secondary) !important;
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-tbl tbody tr:hover {
+                    background: var(--bg-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-cell-num {
+                    background: rgba(99, 102, 241, 0.15) !important;
+                    color: var(--primary) !important;
+                }
+
+                [data-theme="dark"] .emi-cell-date {
+                    color: var(--text-secondary) !important;
+                }
+
+                [data-theme="dark"] .emi-cell-date i {
+                    color: var(--text-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-cell-amount {
+                    color: var(--text-primary) !important;
+                }
+
+                [data-theme="dark"] .emi-completed-tag {
+                    background: rgba(6, 214, 160, 0.1) !important;
+                    color: #06d6a0 !important;
+                }
+
+                [data-theme="dark"] .emi-empty-state {
+                    color: var(--text-tertiary) !important;
+                }
+
+                [data-theme="dark"] .emi-service-progress {
+                    border-color: var(--border-color) !important;
+                }
+
+                [data-theme="dark"] .emi-type-badge {
+                    background: rgba(99, 102, 241, 0.15) !important;
+                    color: var(--primary) !important;
+                }
+
                 .emi-page-container * {
-                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
                     box-sizing: border-box;
                 }
 
@@ -747,7 +940,6 @@
                     border: none;
                     cursor: pointer;
                     transition: all 0.3s ease;
-                    font-family: 'Inter', sans-serif;
                 }
 
                 .emi-btn-action.btn-pay {
@@ -933,17 +1125,10 @@
                 <div class="emi-hero">
                     <div class="emi-hero-inner">
                         <div>
-                            <div class="emi-hero-breadcrumb">
-                                <a href="<?= base_url('dashboard'); ?>"><i class="bx bx-home-alt"></i> Dashboard</a>
-                                <span class="bc-sep">›</span>
-                                <a href="<?= base_url('index.php/admin/orders'); ?>">Orders</a>
-                                <span class="bc-sep">›</span>
-                                <span class="bc-active">EMI Details</span>
-                            </div>
                             <h1>EMI Order Details</h1>
                             <p class="emi-hero-sub">Track and manage installment payments for this order</p>
                         </div>
-                        <a href="<?= base_url('index.php/admin/orders'); ?>" class="emi-hero-back">
+                        <a href="<?= base_url('admin/orders/order_list'); ?>" class="emi-hero-back">
                             <i class="bx bx-arrow-back"></i> Back to Orders
                         </a>
                     </div>

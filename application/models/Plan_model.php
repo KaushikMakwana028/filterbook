@@ -321,6 +321,23 @@ class Plan_model extends CI_Model
                 ],
                 'sort_order' => 1,
             ],
+            'free' => [
+                'code' => 'free',
+                'name' => 'Free Plan',
+                'duration_days' => 7,
+                'price' => 0,
+                'tag' => 'Trial',
+                'accent' => 'free',
+                'is_trial' => 0,
+                'is_active' => 1,
+                'features' => [
+                    '7 days full access',
+                    'Basic dashboard access',
+                    'Perfect for trying the features',
+                    'No payment required',
+                ],
+                'sort_order' => 1,
+            ],
             'monthly' => [
                 'code' => 'monthly',
                 'name' => '1 Month Plan',
@@ -1011,10 +1028,16 @@ class Plan_model extends CI_Model
 
         if (
             !isset($plans[$planCode]) ||
-            !empty($plans[$planCode]['is_trial']) ||
             empty($plans[$planCode]['is_active'])
         ) {
             return false;
+        }
+
+        // Allow activating trial only if they have not used it yet
+        if (!empty($plans[$planCode]['is_trial'])) {
+            if ($this->has_used_trial($userId)) {
+                return false;
+            }
         }
 
         if (!$this->can_activate_plan($userId)) {

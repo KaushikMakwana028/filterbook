@@ -4,7 +4,7 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-            :root {
+            .edit-page {
                 --primary: #4361ee;
                 --primary-dark: #3a56d4;
                 --primary-light: rgba(67, 97, 238, 0.08);
@@ -27,8 +27,129 @@
                 --radius-xl: 22px;
             }
 
+            /* ══════════════════════════════════════
+   Full Width Fix
+══════════════════════════════════════ */
+            .edit-page {
+                max-width: 100% !important;
+            }
+
+            .edit-preview-strip,
+            .edit-form-card {
+                max-width: 860px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            /* ══════════════════════════════════════
+   DARK THEME — Edit Cash Order Page
+══════════════════════════════════════ */
+
+            /* Preview strip cards */
+            [data-theme="dark"] .edit-preview-item {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                box-shadow: none !important;
+            }
+
+            [data-theme="dark"] .edit-preview-item:hover {
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+            }
+
+            [data-theme="dark"] .edit-preview-label {
+                color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .edit-preview-value {
+                color: var(--text-primary) !important;
+            }
+
+            /* Form card */
+            [data-theme="dark"] .edit-form-card {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                box-shadow: none !important;
+            }
+
+            [data-theme="dark"] .edit-form-header {
+                background: var(--bg-tertiary) !important;
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .edit-form-header-text h3 {
+                color: var(--text-primary) !important;
+            }
+
+            [data-theme="dark"] .edit-form-header-text p {
+                color: var(--text-secondary) !important;
+            }
+
+            /* Form fields */
+            [data-theme="dark"] .edit-fg-label {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .edit-fg-input {
+                background: var(--bg-tertiary) !important;
+                border-color: var(--border-color) !important;
+                color: var(--text-primary) !important;
+            }
+
+            [data-theme="dark"] .edit-fg-input:hover {
+                border-color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .edit-fg-input:focus {
+                background: var(--bg-secondary) !important;
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+            }
+
+            [data-theme="dark"] .edit-fg-input::placeholder {
+                color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .input-icon,
+            [data-theme="dark"] .currency-symbol {
+                color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .edit-fg-hint {
+                color: var(--text-tertiary) !important;
+            }
+
+            /* Divider */
+            [data-theme="dark"] .edit-form-divider::before,
+            [data-theme="dark"] .edit-form-divider::after {
+                background: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .edit-form-divider span {
+                color: var(--text-tertiary) !important;
+            }
+
+            /* Footer */
+            [data-theme="dark"] .edit-form-footer {
+                background: var(--bg-tertiary) !important;
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .edit-form-footer-hint {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .edit-btn-cancel {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .edit-btn-cancel:hover {
+                background: var(--bg-primary) !important;
+                color: var(--text-primary) !important;
+            }
+
             .edit-page * {
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
                 box-sizing: border-box;
             }
 
@@ -295,7 +416,6 @@
                 background: var(--bg-card);
                 transition: all 0.3s ease;
                 outline: none;
-                font-family: 'Inter', sans-serif;
             }
 
             .edit-fg-input::placeholder {
@@ -393,7 +513,6 @@
                 border-radius: 12px;
                 font-size: 14px;
                 font-weight: 700;
-                font-family: 'Inter', sans-serif;
                 cursor: pointer;
                 display: inline-flex;
                 align-items: center;
@@ -597,13 +716,6 @@
             <div class="edit-hero">
                 <div class="edit-hero-inner">
                     <div>
-                        <div class="edit-hero-breadcrumb">
-                            <a href="<?= base_url('dashboard'); ?>"><i class="bx bx-home-alt"></i> Dashboard</a>
-                            <span class="bc-sep">›</span>
-                            <a href="<?= base_url('index.php/admin/orders'); ?>">Orders</a>
-                            <span class="bc-sep">›</span>
-                            <span class="bc-active">Edit Order</span>
-                        </div>
                         <h1>Edit Cash Order</h1>
                         <p class="edit-hero-sub">Update order details for <?= htmlspecialchars($order->product_name) ?>
                         </p>

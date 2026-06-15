@@ -4,7 +4,7 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-            :root {
+            .ov-container {
                 --primary: #4f46e5;
                 --primary-light: #818cf8;
                 --primary-bg: rgba(79, 70, 229, 0.08);
@@ -27,8 +27,166 @@
                 --radius-xs: 6px;
             }
 
+            /* ══════════════════════════════════════
+   DARK THEME — Cash Order Detail Page
+══════════════════════════════════════ */
+
+            /* Stat cards */
+            [data-theme="dark"] .ov-stat-card {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                box-shadow: none !important;
+            }
+
+            [data-theme="dark"] .ov-stat-card:hover {
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+            }
+
+            [data-theme="dark"] .ov-stat-label {
+                color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .ov-stat-value {
+                color: var(--text-primary) !important;
+            }
+
+            [data-theme="dark"] .ov-stat-icon.purple {
+                background: rgba(99, 102, 241, 0.15) !important;
+            }
+
+            [data-theme="dark"] .ov-stat-icon.green {
+                background: rgba(16, 185, 129, 0.12) !important;
+            }
+
+            [data-theme="dark"] .ov-stat-icon.amber {
+                background: rgba(245, 158, 11, 0.12) !important;
+            }
+
+            /* Page header */
+            [data-theme="dark"] .ov-page-title {
+                color: var(--text-primary) !important;
+            }
+
+            [data-theme="dark"] .ov-page-subtitle {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .ov-back-btn {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .ov-back-btn:hover {
+                background: var(--primary) !important;
+                color: #fff !important;
+                border-color: var(--primary) !important;
+            }
+
+            /* Cards */
+            [data-theme="dark"] .ov-card {
+                background: var(--bg-secondary) !important;
+                border-color: var(--border-color) !important;
+                box-shadow: none !important;
+            }
+
+            [data-theme="dark"] .ov-card-header {
+                background: var(--bg-tertiary) !important;
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .ov-card-header h5 {
+                color: var(--text-primary) !important;
+            }
+
+            [data-theme="dark"] .ov-card-header-icon.blue {
+                background: rgba(99, 102, 241, 0.15) !important;
+            }
+
+            [data-theme="dark"] .ov-card-header-icon.green {
+                background: rgba(16, 185, 129, 0.12) !important;
+            }
+
+            [data-theme="dark"] .ov-card-header-icon.orange {
+                background: rgba(245, 158, 11, 0.12) !important;
+                color: #fbbf24 !important;
+            }
+
+            /* Detail rows */
+            [data-theme="dark"] .ov-detail-row {
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .ov-detail-row:hover {
+                background: var(--bg-tertiary) !important;
+            }
+
+            [data-theme="dark"] .ov-detail-row+.ov-detail-row {
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .ov-detail-label {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .ov-detail-label i {
+                color: var(--primary) !important;
+                opacity: 0.8 !important;
+            }
+
+            [data-theme="dark"] .ov-detail-value {
+                color: var(--text-primary) !important;
+            }
+
+            /* Progress */
+            [data-theme="dark"] .ov-progress-text {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .ov-progress-bar {
+                background: var(--bg-tertiary) !important;
+            }
+
+            /* Table */
+            [data-theme="dark"] .ov-table thead th {
+                background: var(--bg-tertiary) !important;
+                color: var(--text-secondary) !important;
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .ov-table tbody td {
+                color: var(--text-secondary) !important;
+                border-color: var(--border-color) !important;
+            }
+
+            [data-theme="dark"] .ov-table tbody tr:hover {
+                background: var(--bg-tertiary) !important;
+            }
+
+            [data-theme="dark"] .ov-service-num {
+                background: rgba(99, 102, 241, 0.15) !important;
+                color: var(--primary) !important;
+            }
+
+            [data-theme="dark"] .ov-service-date {
+                color: var(--text-secondary) !important;
+            }
+
+            [data-theme="dark"] .ov-service-date i {
+                color: var(--text-tertiary) !important;
+            }
+
+            [data-theme="dark"] .ov-completed-badge {
+                background: rgba(16, 185, 129, 0.12) !important;
+                color: #34d399 !important;
+            }
+
+            /* Empty state */
+            [data-theme="dark"] .ov-empty {
+                color: var(--text-tertiary) !important;
+            }
+
             .ov-container {
-                font-family: 'Inter', sans-serif;
                 max-width: 1100px;
                 margin: 0 auto;
                 padding: 0;
@@ -90,7 +248,6 @@
                 text-decoration: none;
                 font-weight: 600;
                 font-size: 14px;
-                font-family: 'Inter', sans-serif;
                 transition: all 0.2s ease;
                 cursor: pointer;
             }
@@ -359,7 +516,6 @@
                 border-radius: 8px;
                 font-size: 13px;
                 font-weight: 600;
-                font-family: 'Inter', sans-serif;
                 text-decoration: none;
                 cursor: pointer;
                 transition: all 0.25s ease;
@@ -609,7 +765,7 @@
                         <p class="ov-page-subtitle">Order for <?= htmlspecialchars($order->product_name) ?></p>
                     </div>
                 </div>
-                <a href="<?= site_url('admin/orders') ?>" class="ov-back-btn">
+                <a href="<?= site_url('admin/orders/order_list') ?>" class="ov-back-btn">
                     <i class="bx bx-arrow-back"></i> Back to Orders
                 </a>
             </div>

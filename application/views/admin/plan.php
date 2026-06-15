@@ -13,73 +13,71 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 ?>
 
 <style>
-    /* ═══════════════════════════════════════════════
-       PLAN PAGE — Full Redesign
-       Dark-first, glassmorphism, indigo/emerald/amber
-    ═══════════════════════════════════════════════ */
-
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
-    :root {
-        /* Core palette */
-        --p-bg: #060b18;
-        --p-bg2: #0d1426;
-        --p-bg3: #111c35;
-        --p-border: rgba(255, 255, 255, 0.07);
-        --p-border-2: rgba(255, 255, 255, 0.12);
+    /* ═══════════════════════════════════════
+       PLAN PAGE — CSS VARIABLES
+    ═══════════════════════════════════════ */
+    .plan-page-wrap {
+        --pp-bg: #060b18;
+        --pp-surface: #0d1426;
+        --pp-surface2: #111c35;
+        --pp-border: rgba(255, 255, 255, 0.07);
+        --pp-border2: rgba(255, 255, 255, 0.13);
+        --pp-text1: #f1f5f9;
+        --pp-text2: #94a3b8;
+        --pp-text3: #64748b;
 
-        /* Accents */
         --indigo: #6366f1;
-        --indigo-lite: #818cf8;
-        --indigo-glow: rgba(99, 102, 241, 0.22);
+        --indigo-l: #818cf8;
+        --indigo-glow: rgba(99, 102, 241, 0.18);
         --emerald: #10b981;
-        --emerald-lite: #34d399;
-        --emerald-glow: rgba(16, 185, 129, 0.22);
+        --emerald-l: #34d399;
+        --emerald-glow: rgba(16, 185, 129, 0.18);
         --amber: #f59e0b;
-        --amber-lite: #fbbf24;
-        --amber-glow: rgba(245, 158, 11, 0.22);
+        --amber-l: #fbbf24;
+        --amber-glow: rgba(245, 158, 11, 0.18);
         --rose: #f43f5e;
-        --rose-glow: rgba(244, 63, 94, 0.22);
+        --rose-glow: rgba(244, 63, 94, 0.18);
+        --violet: #8b5cf6;
+        --violet-l: #a78bfa;
+        --violet-glow: rgba(139, 92, 246, 0.18);
 
-        /* Text */
-        --t1: #f1f5f9;
-        --t2: #94a3b8;
-        --t3: #64748b;
-
-        /* Radius */
         --r-sm: 10px;
         --r-md: 16px;
-        --r-lg: 24px;
-        --r-xl: 32px;
+        --r-lg: 20px;
+        --r-xl: 28px;
     }
 
-    /* Light theme overrides */
+    /* ── Light theme ── */
     [data-theme="light"] .plan-page-wrap {
-        --p-bg: #f0f4ff;
-        --p-bg2: #ffffff;
-        --p-bg3: #f8fafc;
-        --p-border: rgba(0, 0, 0, 0.07);
-        --p-border-2: rgba(0, 0, 0, 0.12);
-        --t1: #0f172a;
-        --t2: #475569;
-        --t3: #94a3b8;
+        --pp-bg: #eef2ff;
+        --pp-surface: #ffffff;
+        --pp-surface2: #f8fafc;
+        --pp-border: rgba(0, 0, 0, 0.07);
+        --pp-border2: rgba(0, 0, 0, 0.11);
+        --pp-text1: #0f172a;
+        --pp-text2: #475569;
+        --pp-text3: #94a3b8;
     }
 
+    /* ── Base ── */
     .plan-page-wrap {
         font-family: 'Inter', sans-serif;
-        background: var(--p-bg);
+        background: var(--pp-bg);
         min-height: 100vh;
-        padding: 32px 20px 72px;
+        padding: 32px 20px 80px;
         position: relative;
         overflow-x: hidden;
+        transition: background .3s;
     }
 
     .plan-shell {
-        max-width: 1200px;
+        max-width: 1100px;
         margin: 0 auto;
     }
 
-    /* ── Ambient Orbs ── */
+    /* ── Orbs (dark only) ── */
     .plan-orbs {
         pointer-events: none;
         position: fixed;
@@ -91,39 +89,47 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     .plan-orbs span {
         position: absolute;
         border-radius: 50%;
-        filter: blur(120px);
-        opacity: 0.18;
-        animation: orbFloat 12s ease-in-out infinite alternate;
+        filter: blur(110px);
+        opacity: 0;
+        animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+
+    :not([data-theme="light"]) .plan-orbs span {
+        opacity: 0.16;
+    }
+
+    [data-theme="light"] .plan-orbs span {
+        opacity: 0.04;
     }
 
     .plan-orbs span:nth-child(1) {
-        width: 600px;
-        height: 600px;
+        width: 560px;
+        height: 560px;
         background: var(--indigo);
-        top: -200px;
-        right: -100px;
+        top: -180px;
+        right: -80px;
         animation-duration: 14s;
     }
 
     .plan-orbs span:nth-child(2) {
-        width: 500px;
-        height: 500px;
+        width: 460px;
+        height: 460px;
         background: var(--emerald);
-        bottom: -150px;
-        left: -80px;
-        animation-duration: 18s;
-        animation-delay: -5s;
+        bottom: -120px;
+        left: -60px;
+        animation-duration: 19s;
+        animation-delay: -6s;
     }
 
     .plan-orbs span:nth-child(3) {
-        width: 400px;
-        height: 400px;
+        width: 360px;
+        height: 360px;
         background: var(--amber);
-        top: 40%;
-        left: 45%;
-        animation-duration: 22s;
-        animation-delay: -9s;
-        opacity: 0.10;
+        top: 38%;
+        left: 42%;
+        animation-duration: 23s;
+        animation-delay: -10s;
+        opacity: .08;
     }
 
     @keyframes orbFloat {
@@ -132,12 +138,11 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         }
 
         to {
-            transform: translate(40px, 30px) scale(1.1);
+            transform: translate(36px, 28px) scale(1.1);
         }
     }
 
-    /* ── Content Z ── */
-    .plan-content-layer {
+    .plan-z {
         position: relative;
         z-index: 1;
     }
@@ -147,23 +152,23 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 14px 20px;
+        padding: 14px 18px;
         border-radius: var(--r-md);
         font-size: 14px;
         font-weight: 600;
-        margin-bottom: 24px;
-        animation: fadeSlide .35s ease;
+        margin-bottom: 20px;
+        animation: fadeSlide .3s ease;
     }
 
     .plan-flash.success {
-        background: rgba(16, 185, 129, 0.12);
-        border: 1px solid rgba(16, 185, 129, 0.25);
-        color: var(--emerald-lite);
+        background: rgba(16, 185, 129, .1);
+        border: 1px solid rgba(16, 185, 129, .25);
+        color: var(--emerald-l);
     }
 
     .plan-flash.error {
-        background: rgba(244, 63, 94, 0.10);
-        border: 1px solid rgba(244, 63, 94, 0.22);
+        background: rgba(244, 63, 94, .09);
+        border: 1px solid rgba(244, 63, 94, .22);
         color: #fb7185;
     }
 
@@ -179,15 +184,21 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         }
     }
 
-    /* ── Hero ── */
+    /* ══════════════════════════
+       HERO
+    ══════════════════════════ */
     .plan-hero {
         position: relative;
         border-radius: var(--r-xl);
-        padding: 56px 52px 72px;
+        padding: 52px 48px 76px;
         overflow: hidden;
         background: linear-gradient(135deg, #0f1a3a 0%, #1a0f3a 50%, #0f2a1a 100%);
-        border: 1px solid var(--p-border-2);
+        border: 1px solid var(--pp-border2);
         margin-bottom: 0;
+    }
+
+    [data-theme="light"] .plan-hero {
+        background: linear-gradient(135deg, #1e2a5e 0%, #312060 50%, #0f3a20 100%);
     }
 
     .plan-hero::before {
@@ -195,14 +206,14 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         position: absolute;
         inset: 0;
         background:
-            radial-gradient(ellipse 60% 50% at 80% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 60%),
-            radial-gradient(ellipse 40% 40% at 20% 80%, rgba(16, 185, 129, 0.14) 0%, transparent 60%);
+            radial-gradient(ellipse 60% 50% at 80% 20%, rgba(99, 102, 241, .2) 0%, transparent 60%),
+            radial-gradient(ellipse 40% 40% at 20% 80%, rgba(16, 185, 129, .15) 0%, transparent 60%);
     }
 
     .plan-hero-inner {
         position: relative;
         z-index: 1;
-        max-width: 680px;
+        max-width: 640px;
     }
 
     .plan-eyebrow {
@@ -210,157 +221,152 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         align-items: center;
         gap: 8px;
         padding: 6px 14px;
-        background: rgba(99, 102, 241, 0.18);
-        border: 1px solid rgba(99, 102, 241, 0.35);
+        background: rgba(99, 102, 241, .18);
+        border: 1px solid rgba(99, 102, 241, .35);
         border-radius: 100px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
-        color: var(--indigo-lite);
-        margin-bottom: 22px;
+        color: var(--indigo-l);
+        margin-bottom: 20px;
     }
 
     .plan-hero h1 {
-        font-size: clamp(2rem, 4vw, 3.25rem);
+        font-size: clamp(1.9rem, 3.8vw, 3rem);
         font-weight: 900;
-        line-height: 1.08;
-        letter-spacing: -0.03em;
-        color: var(--t1);
-        margin: 0 0 18px;
+        line-height: 1.1;
+        letter-spacing: -.03em;
+        color: #f1f5f9;
+        margin: 0 0 16px;
     }
 
     .plan-hero h1 em {
         font-style: normal;
-        background: linear-gradient(135deg, var(--indigo-lite), var(--emerald-lite));
+        background: linear-gradient(135deg, var(--indigo-l), var(--emerald-l));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
 
     .plan-hero p {
-        font-size: 1.05rem;
-        color: var(--t2);
+        font-size: .98rem;
+        color: rgba(241, 245, 249, .7);
         line-height: 1.75;
         margin: 0;
     }
 
-    /* ── Status Strip (floats over hero bottom) ── */
+    /* ══════════════════════════
+       STATUS STRIP  (overlaps hero bottom)
+    ══════════════════════════ */
     .plan-status-strip {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin: -36px 0 44px;
+        gap: 14px;
+        margin: -38px 0 40px;
         position: relative;
         z-index: 2;
     }
 
     .plan-stat {
-        background: var(--p-bg2);
-        border: 1px solid var(--p-border-2);
+        background: var(--pp-surface);
+        border: 1px solid var(--pp-border2);
         border-radius: var(--r-md);
-        padding: 20px 22px;
-        backdrop-filter: blur(12px);
-        transition: border-color .2s, transform .2s;
+        padding: 18px 20px 16px;
+        backdrop-filter: blur(14px);
+        transition: transform .2s, border-color .2s, box-shadow .2s;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+    }
+
+    [data-theme="light"] .plan-stat {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
     }
 
     .plan-stat:hover {
-        border-color: rgba(99, 102, 241, 0.35);
         transform: translateY(-3px);
+        border-color: rgba(99, 102, 241, .3);
     }
 
     .plan-stat-label {
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: var(--t3);
+        letter-spacing: .7px;
+        color: var(--pp-text3);
         margin-bottom: 6px;
         display: block;
     }
 
     .plan-stat-value {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         font-weight: 800;
-        color: var(--t1);
+        color: var(--pp-text1);
         display: block;
+        line-height: 1.3;
     }
 
-    .plan-stat.accent-indigo {
+    .plan-stat.s-indigo {
         border-top: 3px solid var(--indigo);
     }
 
-    .plan-stat.accent-emerald {
+    .plan-stat.s-emerald {
         border-top: 3px solid var(--emerald);
     }
 
-    .plan-stat.accent-amber {
+    .plan-stat.s-amber {
         border-top: 3px solid var(--amber);
     }
 
-    .plan-stat.accent-rose {
+    .plan-stat.s-rose {
         border-top: 3px solid var(--rose);
     }
 
-    /* ── Alert Banner ── */
+    /* ══════════════════════════
+       ALERT BANNER
+    ══════════════════════════ */
     .plan-banner {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-        padding: 22px 28px;
+        gap: 16px;
+        padding: 20px 24px;
         border-radius: var(--r-lg);
         margin-bottom: 52px;
-        border: 1px solid var(--p-border-2);
+        border: 1px solid var(--pp-border2);
+        background: var(--pp-surface);
         position: relative;
         overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, .12);
     }
 
-    .plan-banner::before {
+    [data-theme="light"] .plan-banner {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+    }
+
+    .plan-banner::after {
         content: '';
         position: absolute;
-        inset: 0;
-        opacity: .08;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        border-radius: var(--r-lg) 0 0 var(--r-lg);
     }
 
     .plan-banner.is-trial {
-        background: var(--p-bg2);
         border-left: 4px solid var(--indigo);
     }
 
-    .plan-banner.is-trial::before {
-        background: var(--indigo);
-    }
-
     .plan-banner.is-active {
-        background: var(--p-bg2);
         border-left: 4px solid var(--emerald);
     }
 
-    .plan-banner.is-active::before {
-        background: var(--emerald);
-    }
-
     .plan-banner.is-expired {
-        background: var(--p-bg2);
         border-left: 4px solid var(--rose);
     }
 
-    .plan-banner.is-expired::before {
-        background: var(--rose);
-    }
-
-    .plan-banner-left {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        flex: 1;
-        position: relative;
-    }
-
     .plan-banner-icon {
-        width: 50px;
-        height: 50px;
+        width: 48px;
+        height: 48px;
         border-radius: var(--r-sm);
         display: flex;
         align-items: center;
@@ -371,12 +377,12 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
     .is-trial .plan-banner-icon {
         background: var(--indigo-glow);
-        color: var(--indigo-lite);
+        color: var(--indigo-l);
     }
 
     .is-active .plan-banner-icon {
         background: var(--emerald-glow);
-        color: var(--emerald-lite);
+        color: var(--emerald-l);
     }
 
     .is-expired .plan-banner-icon {
@@ -384,91 +390,108 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         color: #fb7185;
     }
 
+    .plan-banner-body {
+        flex: 1;
+        min-width: 0;
+    }
+
     .plan-banner-title {
-        font-size: 1rem;
+        font-size: .95rem;
         font-weight: 700;
-        color: var(--t1);
-        margin: 0 0 4px;
+        color: var(--pp-text1);
+        margin: 0 0 3px;
     }
 
     .plan-banner-msg {
         font-size: 13px;
-        color: var(--t2);
+        color: var(--pp-text2);
         margin: 0;
         line-height: 1.5;
     }
 
-    .plan-banner-right {
-        text-align: right;
-        padding: 14px 20px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid var(--p-border);
-        border-radius: var(--r-sm);
-        min-width: 130px;
+    .plan-banner-badge {
         flex-shrink: 0;
-        position: relative;
+        padding: 10px 18px;
+        background: var(--pp-surface2);
+        border: 1px solid var(--pp-border2);
+        border-radius: var(--r-sm);
+        text-align: center;
+        min-width: 110px;
     }
 
-    .plan-banner-right-label {
+    [data-theme="light"] .plan-banner-badge {
+        background: #f0f4ff;
+        border-color: rgba(0, 0, 0, .08);
+    }
+
+    .plan-banner-badge-label {
         display: block;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
-        letter-spacing: 0.6px;
+        letter-spacing: .6px;
         text-transform: uppercase;
-        color: var(--t3);
-        margin-bottom: 4px;
+        color: var(--pp-text3);
+        margin-bottom: 3px;
     }
 
-    .plan-banner-right-value {
+    .plan-banner-badge-value {
         display: block;
-        font-size: 1.5rem;
+        font-size: 1.4rem;
         font-weight: 900;
-        color: var(--t1);
+        color: var(--pp-text1);
     }
 
-    /* ── Section Heading ── */
+    /* ══════════════════════════
+       SECTION HEAD
+    ══════════════════════════ */
     .plan-section-head {
         text-align: center;
-        margin-bottom: 48px;
+        margin-bottom: 36px;
     }
 
     .plan-section-head h2 {
-        font-size: clamp(1.6rem, 3vw, 2.25rem);
+        font-size: clamp(1.5rem, 2.8vw, 2.1rem);
         font-weight: 900;
-        letter-spacing: -0.03em;
-        color: var(--t1);
-        margin: 0 0 12px;
+        letter-spacing: -.03em;
+        color: var(--pp-text1);
+        margin: 0 0 10px;
     }
 
     .plan-section-head p {
-        font-size: 1rem;
-        color: var(--t2);
+        font-size: .95rem;
+        color: var(--pp-text2);
         margin: 0;
-        max-width: 520px;
+        max-width: 500px;
         margin-inline: auto;
         line-height: 1.7;
     }
 
-    /* ── Cards Grid ── */
+    /* ══════════════════════════
+       PLAN CARDS — 2×2 GRID
+    ══════════════════════════ */
     .plan-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 24px;
+        grid-template-columns: repeat(2, 1fr);
+        /* Always 2 columns → 2×2 for 4 cards */
+        gap: 20px;
         margin-bottom: 52px;
         align-items: start;
     }
 
-    /* ── Plan Card ── */
     .plan-card {
         position: relative;
-        background: var(--p-bg2);
-        border: 1px solid var(--p-border-2);
+        background: var(--pp-surface);
+        border: 1px solid var(--pp-border2);
         border-radius: var(--r-xl);
-        padding: 36px 30px;
+        padding: 32px 28px;
         display: flex;
         flex-direction: column;
-        transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+        transition: transform .3s, box-shadow .3s, border-color .3s;
         overflow: hidden;
+    }
+
+    [data-theme="light"] .plan-card {
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
     }
 
     .plan-card::before {
@@ -484,277 +507,322 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     }
 
     .plan-card:hover {
-        transform: translateY(-8px);
-        border-color: var(--p-border-2);
+        transform: translateY(-6px);
     }
 
     .plan-card:hover::before {
         opacity: 1;
     }
 
-    /* Monthly */
-    .plan-card.monthly::before {
-        background: linear-gradient(90deg, var(--indigo), var(--indigo-lite));
+    /* Card colour themes */
+    .plan-card.c-monthly::before {
+        background: linear-gradient(90deg, var(--indigo), var(--indigo-l));
     }
 
-    .plan-card.monthly:hover {
-        box-shadow: 0 24px 60px var(--indigo-glow);
-        border-color: rgba(99, 102, 241, 0.35);
+    .plan-card.c-monthly:hover {
+        box-shadow: 0 20px 50px var(--indigo-glow);
+        border-color: rgba(99, 102, 241, .35);
     }
 
-    /* Half-yearly (featured) */
-    .plan-card.half-yearly {
-        border-color: rgba(16, 185, 129, 0.35);
-        box-shadow: 0 12px 40px var(--emerald-glow);
-        background: linear-gradient(160deg, #0d1f1a 0%, var(--p-bg2) 60%);
+    .plan-card.c-halfyearly {
+        border-color: rgba(16, 185, 129, .35);
+        box-shadow: 0 8px 32px var(--emerald-glow);
+        background: linear-gradient(160deg, rgba(13, 31, 26, .6) 0%, var(--pp-surface) 60%);
     }
 
-    .plan-card.half-yearly::before {
-        background: linear-gradient(90deg, var(--emerald), var(--emerald-lite));
+    .plan-card.c-halfyearly::before {
+        background: linear-gradient(90deg, var(--emerald), var(--emerald-l));
         opacity: 1;
     }
 
-    .plan-card.half-yearly:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 28px 70px var(--emerald-glow);
+    .plan-card.c-halfyearly:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 24px 60px rgba(16, 185, 129, .28);
     }
 
-    /* Yearly */
-    .plan-card.yearly::before {
-        background: linear-gradient(90deg, var(--amber), var(--amber-lite));
+    [data-theme="light"] .plan-card.c-halfyearly {
+        background: linear-gradient(160deg, #edfcf4 0%, #fff 60%);
     }
 
-    .plan-card.yearly:hover {
-        box-shadow: 0 24px 60px var(--amber-glow);
-        border-color: rgba(245, 158, 11, 0.35);
+    .plan-card.c-yearly::before {
+        background: linear-gradient(90deg, var(--amber), var(--amber-l));
     }
 
-    /* Current */
+    .plan-card.c-yearly:hover {
+        box-shadow: 0 20px 50px var(--amber-glow);
+        border-color: rgba(245, 158, 11, .35);
+    }
+
+    .plan-card.c-free::before {
+        background: linear-gradient(90deg, var(--violet), var(--violet-l));
+    }
+
+    .plan-card.c-free:hover {
+        box-shadow: 0 20px 50px var(--violet-glow);
+        border-color: rgba(139, 92, 246, .35);
+    }
+
     .plan-card.current-plan {
-        border-color: rgba(16, 185, 129, 0.45) !important;
-        background: linear-gradient(160deg, #0d1f1a 0%, var(--p-bg2) 70%);
+        border-color: rgba(16, 185, 129, .4) !important;
     }
 
-    /* ── Card Badge ── */
+    [data-theme="light"] .plan-card.current-plan {
+        background: linear-gradient(160deg, #edfcf4 0%, #fff 70%);
+    }
+
+    /* Badge */
     .plan-card-badge {
         position: absolute;
-        top: 22px;
-        right: 22px;
-        padding: 5px 12px;
+        top: 18px;
+        right: 18px;
+        padding: 4px 11px;
         border-radius: 100px;
         font-size: 11px;
         font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
+        letter-spacing: .4px;
     }
 
-    .monthly .plan-card-badge {
+    .c-monthly .plan-card-badge {
         background: var(--indigo-glow);
-        color: var(--indigo-lite);
-        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: var(--indigo-l);
+        border: 1px solid rgba(99, 102, 241, .25);
     }
 
-    .half-yearly .plan-card-badge {
+    .c-halfyearly .plan-card-badge {
         background: var(--emerald-glow);
-        color: var(--emerald-lite);
-        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: var(--emerald-l);
+        border: 1px solid rgba(16, 185, 129, .25);
     }
 
-    .yearly .plan-card-badge {
+    .c-yearly .plan-card-badge {
         background: var(--amber-glow);
-        color: var(--amber-lite);
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: var(--amber-l);
+        border: 1px solid rgba(245, 158, 11, .25);
     }
 
-    /* ── Card Icon ── */
+    .c-free .plan-card-badge {
+        background: var(--violet-glow);
+        color: var(--violet-l);
+        border: 1px solid rgba(139, 92, 246, .25);
+    }
+
+    /* Icon */
     .plan-card-icon {
-        width: 58px;
-        height: 58px;
-        border-radius: 16px;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 26px;
-        margin-bottom: 20px;
+        font-size: 24px;
+        margin-bottom: 18px;
         flex-shrink: 0;
     }
 
-    .monthly .plan-card-icon {
+    .c-monthly .plan-card-icon {
         background: var(--indigo-glow);
-        color: var(--indigo-lite);
-        border: 1px solid rgba(99, 102, 241, 0.2);
+        color: var(--indigo-l);
+        border: 1px solid rgba(99, 102, 241, .18);
     }
 
-    .half-yearly .plan-card-icon {
+    .c-halfyearly .plan-card-icon {
         background: var(--emerald-glow);
-        color: var(--emerald-lite);
-        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--emerald-l);
+        border: 1px solid rgba(16, 185, 129, .18);
     }
 
-    .yearly .plan-card-icon {
+    .c-yearly .plan-card-icon {
         background: var(--amber-glow);
-        color: var(--amber-lite);
-        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: var(--amber-l);
+        border: 1px solid rgba(245, 158, 11, .18);
     }
 
-    /* ── Card Name / Duration ── */
+    .c-free .plan-card-icon {
+        background: var(--violet-glow);
+        color: var(--violet-l);
+        border: 1px solid rgba(139, 92, 246, .18);
+    }
+
+    /* Name / sub */
     .plan-card-name {
-        font-size: 1.6rem;
+        font-size: 1.5rem;
         font-weight: 900;
-        color: var(--t1);
-        letter-spacing: -0.02em;
+        color: var(--pp-text1);
+        letter-spacing: -.02em;
         margin: 0 0 4px;
     }
 
     .plan-card-sub {
-        font-size: 13px;
-        color: var(--t3);
+        font-size: 12px;
+        color: var(--pp-text3);
         font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    /* Divider */
+    .plan-divider {
+        height: 1px;
+        background: var(--pp-border);
+        margin: 0 0 20px;
+    }
+
+    /* Price */
+    .plan-card-price-wrap {
         margin-bottom: 24px;
     }
 
-    /* ── Divider ── */
-    .plan-divider {
-        height: 1px;
-        background: var(--p-border);
-        margin: 0 0 24px;
-    }
-
-    /* ── Pricing ── */
-    .plan-card-price-wrap {
-        margin-bottom: 28px;
-    }
-
     .plan-card-price {
-        font-size: 2.6rem;
+        font-size: 2.4rem;
         font-weight: 900;
-        letter-spacing: -0.04em;
-        color: var(--t1);
+        letter-spacing: -.04em;
         line-height: 1;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
     }
 
-    .monthly .plan-card-price {
-        color: var(--indigo-lite);
+    .c-monthly .plan-card-price {
+        color: var(--indigo-l);
     }
 
-    .half-yearly .plan-card-price {
-        color: var(--emerald-lite);
+    .c-halfyearly .plan-card-price {
+        color: var(--emerald-l);
     }
 
-    .yearly .plan-card-price {
-        color: var(--amber-lite);
+    .c-yearly .plan-card-price {
+        color: var(--amber-l);
+    }
+
+    .c-free .plan-card-price {
+        color: var(--violet-l);
     }
 
     .plan-card-price-note {
-        font-size: 13px;
-        color: var(--t3);
+        font-size: 12px;
+        color: var(--pp-text3);
         font-weight: 500;
     }
 
-    /* ── Features ── */
+    /* Features */
     .plan-features {
         list-style: none;
         padding: 0;
-        margin: 0 0 28px;
+        margin: 0 0 24px;
         flex: 1;
     }
 
     .plan-features li {
         display: flex;
         align-items: flex-start;
-        gap: 10px;
-        font-size: 14px;
-        color: var(--t2);
-        padding: 8px 0;
+        gap: 9px;
+        font-size: 13px;
+        color: var(--pp-text2);
+        padding: 7px 0;
         line-height: 1.5;
-        border-bottom: 1px solid var(--p-border);
+        border-bottom: 1px solid var(--pp-border);
     }
 
     .plan-features li:last-child {
         border-bottom: none;
     }
 
-    .plan-features li .feat-dot {
-        width: 20px;
-        height: 20px;
+    .feat-dot {
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 12px;
+        font-size: 11px;
         flex-shrink: 0;
         margin-top: 1px;
     }
 
-    .monthly .feat-dot {
+    .c-monthly .feat-dot {
         background: var(--indigo-glow);
-        color: var(--indigo-lite);
+        color: var(--indigo-l);
     }
 
-    .half-yearly .feat-dot {
+    .c-halfyearly .feat-dot {
         background: var(--emerald-glow);
-        color: var(--emerald-lite);
+        color: var(--emerald-l);
     }
 
-    .yearly .feat-dot {
+    .c-yearly .feat-dot {
         background: var(--amber-glow);
-        color: var(--amber-lite);
+        color: var(--amber-l);
     }
 
-    /* ── CTA Buttons ── */
+    .c-free .feat-dot {
+        background: var(--violet-glow);
+        color: var(--violet-l);
+    }
+
+    /* Buttons */
     .plan-btn {
         display: block;
         width: 100%;
-        padding: 15px 24px;
+        padding: 14px 22px;
         border-radius: var(--r-md);
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 700;
         text-align: center;
         text-decoration: none;
         border: none;
         cursor: pointer;
         transition: all .2s ease;
-        letter-spacing: 0.2px;
+        letter-spacing: .2px;
     }
 
     .plan-btn.btn-indigo {
         background: linear-gradient(135deg, #4f52d3, var(--indigo));
         color: #fff;
-        box-shadow: 0 6px 20px var(--indigo-glow);
-    }
-
-    .plan-btn.btn-indigo:hover {
-        box-shadow: 0 8px 28px rgba(99, 102, 241, 0.45);
-        transform: translateY(-2px);
+        box-shadow: 0 6px 18px var(--indigo-glow);
     }
 
     .plan-btn.btn-emerald {
         background: linear-gradient(135deg, #059669, var(--emerald));
         color: #fff;
-        box-shadow: 0 6px 20px var(--emerald-glow);
-    }
-
-    .plan-btn.btn-emerald:hover {
-        box-shadow: 0 8px 28px rgba(16, 185, 129, 0.45);
-        transform: translateY(-2px);
+        box-shadow: 0 6px 18px var(--emerald-glow);
     }
 
     .plan-btn.btn-amber {
         background: linear-gradient(135deg, #d97706, var(--amber));
         color: #fff;
-        box-shadow: 0 6px 20px var(--amber-glow);
+        box-shadow: 0 6px 18px var(--amber-glow);
     }
 
-    .plan-btn.btn-amber:hover {
-        box-shadow: 0 8px 28px rgba(245, 158, 11, 0.45);
+    .plan-btn.btn-violet {
+        background: linear-gradient(135deg, #7c3aed, var(--violet));
+        color: #fff;
+        box-shadow: 0 6px 18px var(--violet-glow);
+        display: inline-block;
+    }
+
+    .plan-btn.btn-indigo:hover {
+        box-shadow: 0 10px 28px rgba(99, 102, 241, .45);
         transform: translateY(-2px);
     }
 
+    .plan-btn.btn-emerald:hover {
+        box-shadow: 0 10px 28px rgba(16, 185, 129, .45);
+        transform: translateY(-2px);
+    }
+
+    .plan-btn.btn-amber:hover {
+        box-shadow: 0 10px 28px rgba(245, 158, 11, .45);
+        transform: translateY(-2px);
+    }
+
+    .plan-btn.btn-violet:hover {
+        box-shadow: 0 10px 28px rgba(139, 92, 246, .45);
+        transform: translateY(-2px);
+        color: #fff;
+        text-decoration: none;
+    }
+
     .plan-btn.btn-current {
-        background: rgba(16, 185, 129, 0.08);
-        color: var(--emerald-lite);
-        border: 1.5px solid rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, .08);
+        color: var(--emerald-l);
+        border: 1.5px solid rgba(16, 185, 129, .28);
         cursor: not-allowed;
     }
 
@@ -763,10 +831,14 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     }
 
     .plan-btn.btn-locked {
-        background: rgba(255, 255, 255, 0.04);
-        color: var(--t3);
-        border: 1px solid var(--p-border);
+        background: rgba(255, 255, 255, .04);
+        color: var(--pp-text3);
+        border: 1px solid var(--pp-border);
         cursor: not-allowed;
+    }
+
+    [data-theme="light"] .plan-btn.btn-locked {
+        background: rgba(0, 0, 0, .04);
     }
 
     .plan-btn:disabled {
@@ -776,39 +848,19 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     }
 
     .plan-card-footnote {
-        margin-top: 12px;
-        font-size: 12px;
-        color: var(--t3);
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--pp-text3);
         text-align: center;
         line-height: 1.5;
     }
 
-    /* ── Secondary QR button ── */
-    .plan-btn-secondary {
-        display: block;
-        width: 100%;
-        padding: 11px 20px;
-        border-radius: var(--r-sm);
-        font-size: 13px;
-        font-weight: 600;
-        text-align: center;
-        border: 1px solid var(--p-border-2);
-        background: transparent;
-        color: var(--t2);
-        cursor: pointer;
-        margin-top: 10px;
-        transition: all .2s;
-    }
-
-    .plan-btn-secondary:hover {
-        border-color: var(--indigo);
-        color: var(--indigo-lite);
-    }
-
-    /* ── Footer CTA ── */
+    /* ══════════════════════════
+       FOOTER BLOCK
+    ══════════════════════════ */
     .plan-footer-block {
-        background: var(--p-bg2);
-        border: 1px solid var(--p-border-2);
+        background: var(--pp-surface);
+        border: 1px solid var(--pp-border2);
         border-radius: var(--r-xl);
         padding: 44px 40px;
         text-align: center;
@@ -819,28 +871,28 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     .plan-footer-block::before {
         content: '';
         position: absolute;
-        top: -60%;
+        top: -50%;
         left: 50%;
         transform: translateX(-50%);
-        width: 400px;
-        height: 400px;
-        background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, rgba(99, 102, 241, .07) 0%, transparent 70%);
         pointer-events: none;
     }
 
     .plan-footer-block h3 {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
         font-weight: 800;
-        color: var(--t1);
+        color: var(--pp-text1);
         margin: 0 0 10px;
         position: relative;
     }
 
     .plan-footer-block p {
-        font-size: 0.95rem;
-        color: var(--t2);
+        font-size: .92rem;
+        color: var(--pp-text2);
         margin: 0 0 28px;
-        max-width: 520px;
+        max-width: 500px;
         margin-inline: auto;
         margin-bottom: 28px;
         line-height: 1.7;
@@ -851,11 +903,11 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 12px 28px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid var(--p-border-2);
+        padding: 12px 26px;
+        background: rgba(255, 255, 255, .05);
+        border: 1px solid var(--pp-border2);
         border-radius: var(--r-md);
-        color: var(--t1);
+        color: var(--pp-text1);
         text-decoration: none;
         font-size: 14px;
         font-weight: 600;
@@ -863,18 +915,27 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         position: relative;
     }
 
+    [data-theme="light"] .plan-footer-link {
+        background: rgba(99, 102, 241, .07);
+        border-color: rgba(99, 102, 241, .2);
+        color: var(--indigo);
+    }
+
     .plan-footer-link:hover {
         background: var(--indigo);
         border-color: var(--indigo);
+        color: #fff;
         box-shadow: 0 6px 20px var(--indigo-glow);
         transform: translateY(-2px);
     }
 
-    /* ── QR Modal ── */
+    /* ══════════════════════════
+       QR MODAL
+    ══════════════════════════ */
     .qr-modal {
         position: fixed;
         inset: 0;
-        background: rgba(6, 11, 24, 0.75);
+        background: rgba(6, 11, 24, .75);
         backdrop-filter: blur(8px);
         display: none;
         align-items: center;
@@ -889,20 +950,20 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
     .qr-modal-dialog {
         width: min(420px, 100%);
-        background: var(--p-bg2);
-        border: 1px solid var(--p-border-2);
+        background: var(--pp-surface);
+        border: 1px solid var(--pp-border2);
         border-radius: var(--r-xl);
         padding: 32px 28px;
         text-align: center;
         position: relative;
-        box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5);
-        animation: modalPop .3s ease;
+        box-shadow: 0 32px 80px rgba(0, 0, 0, .5);
+        animation: modalPop .28s ease;
     }
 
     @keyframes modalPop {
         from {
             opacity: 0;
-            transform: scale(.92);
+            transform: scale(.93);
         }
 
         to {
@@ -913,14 +974,14 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
     .qr-modal-close {
         position: absolute;
-        top: 16px;
-        right: 16px;
-        width: 36px;
-        height: 36px;
+        top: 14px;
+        right: 14px;
+        width: 34px;
+        height: 34px;
         border: none;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
-        color: var(--t2);
+        background: rgba(255, 255, 255, .06);
+        color: var(--pp-text2);
         font-size: 20px;
         cursor: pointer;
         transition: background .2s;
@@ -930,30 +991,30 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     }
 
     .qr-modal-close:hover {
-        background: rgba(244, 63, 94, 0.2);
+        background: rgba(244, 63, 94, .2);
         color: #fb7185;
     }
 
     .qr-modal-title {
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 800;
-        color: var(--t1);
+        color: var(--pp-text1);
         margin: 0 0 8px;
     }
 
     .qr-modal-copy {
-        font-size: 14px;
-        color: var(--t2);
+        font-size: 13px;
+        color: var(--pp-text2);
         margin: 0 0 20px;
         line-height: 1.6;
     }
 
     .qr-modal-img-wrap {
-        width: 240px;
-        height: 240px;
+        width: 230px;
+        height: 230px;
         margin: 0 auto 20px;
         border-radius: var(--r-lg);
-        border: 1px solid var(--p-border-2);
+        border: 1px solid var(--pp-border2);
         background: #fff;
         display: flex;
         align-items: center;
@@ -968,102 +1029,20 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
     }
 
     .qr-modal-amount {
-        font-size: 1.75rem;
+        font-size: 1.7rem;
         font-weight: 900;
-        color: var(--t1);
+        color: var(--pp-text1);
         margin-bottom: 6px;
     }
 
     .qr-modal-status {
         font-size: 13px;
-        color: var(--t3);
+        color: var(--pp-text3);
     }
 
-    /* ═══ LIGHT THEME OVERRIDES ═══ */
-    [data-theme="light"] .plan-page-wrap {
-        background: #f0f4ff;
-    }
-
-    [data-theme="light"] .plan-hero {
-        background: linear-gradient(135deg, #1e2a5e 0%, #312060 50%, #1a3a2a 100%);
-    }
-
-    [data-theme="light"] .plan-stat,
-    [data-theme="light"] .plan-card,
-    [data-theme="light"] .plan-banner,
-    [data-theme="light"] .plan-footer-block,
-    [data-theme="light"] .qr-modal-dialog {
-        background: #ffffff;
-        border-color: rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .plan-card.half-yearly,
-    [data-theme="light"] .plan-card.current-plan {
-        background: linear-gradient(160deg, #edfcf4 0%, #fff 60%);
-    }
-
-    [data-theme="light"] .plan-stat-label,
-    [data-theme="light"] .plan-card-sub,
-    [data-theme="light"] .plan-card-price-note,
-    [data-theme="light"] .plan-card-footnote,
-    [data-theme="light"] .plan-banner-msg,
-    [data-theme="light"] .plan-footer-block p,
-    [data-theme="light"] .qr-modal-copy,
-    [data-theme="light"] .qr-modal-status {
-        color: #64748b;
-    }
-
-    [data-theme="light"] .plan-stat-value,
-    [data-theme="light"] .plan-card-name,
-    [data-theme="light"] .plan-card-price,
-    [data-theme="light"] .plan-section-head h2,
-    [data-theme="light"] .plan-banner-title,
-    [data-theme="light"] .plan-footer-block h3,
-    [data-theme="light"] .plan-hero h1,
-    [data-theme="light"] .qr-modal-title,
-    [data-theme="light"] .qr-modal-amount {
-        color: #0f172a;
-    }
-
-    [data-theme="light"] .plan-features li {
-        color: #475569;
-        border-color: rgba(0, 0, 0, 0.06);
-    }
-
-    [data-theme="light"] .plan-section-head p {
-        color: #475569;
-    }
-
-    [data-theme="light"] .plan-footer-link {
-        color: #0f172a;
-        background: rgba(0, 0, 0, 0.04);
-        border-color: rgba(0, 0, 0, 0.1);
-    }
-
-    [data-theme="light"] .plan-btn-secondary {
-        color: #475569;
-        border-color: rgba(0, 0, 0, 0.1);
-    }
-
-    [data-theme="light"] .plan-orbs span {
-        opacity: 0.06;
-    }
-
-    [data-theme="light"] .plan-btn.btn-current {
-        background: rgba(16, 185, 129, 0.07);
-    }
-
-    [data-theme="light"] .plan-banner-right {
-        background: rgba(0, 0, 0, 0.03);
-        border-color: rgba(0, 0, 0, 0.08);
-    }
-
-    [data-theme="light"] .qr-modal-close {
-        background: rgba(0, 0, 0, 0.06);
-        color: #475569;
-    }
-
-    /* ═══ RESPONSIVE ═══ */
+    /* ══════════════════════════
+       RESPONSIVE
+    ══════════════════════════ */
     @media (max-width: 900px) {
         .plan-status-strip {
             grid-template-columns: repeat(2, 1fr);
@@ -1072,40 +1051,35 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
     @media (max-width: 768px) {
         .plan-page-wrap {
-            padding: 16px 14px 48px;
+            padding: 14px 12px 52px;
         }
 
         .plan-hero {
-            padding: 28px 22px 52px;
+            padding: 26px 20px 56px;
             border-radius: var(--r-lg);
         }
 
         .plan-hero h1 {
-            font-size: 1.65rem;
-        }
-
-        .plan-hero p {
-            font-size: 0.9rem;
+            font-size: 1.6rem;
         }
 
         .plan-status-strip {
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin: -24px 0 32px;
+            margin: -26px 0 30px;
         }
 
         .plan-stat {
-            padding: 14px 16px;
+            padding: 14px 14px 12px;
         }
 
         .plan-stat-value {
-            font-size: 1rem;
+            font-size: .95rem;
         }
 
         .plan-banner {
-            flex-direction: row;
-            gap: 10px;
-            padding: 16px 18px;
+            padding: 16px 16px;
+            gap: 12px;
             margin-bottom: 36px;
         }
 
@@ -1116,78 +1090,64 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
         }
 
         .plan-banner-title {
-            font-size: 0.9rem;
+            font-size: .88rem;
         }
 
         .plan-banner-msg {
             font-size: 12px;
         }
 
-        .plan-banner-right {
-            min-width: 90px;
-            padding: 10px 14px;
-        }
-
-        .plan-banner-right-value {
-            font-size: 1.2rem;
-        }
-
-        .plan-section-head h2 {
-            font-size: 1.5rem;
-        }
-
-        .plan-section-head p {
-            font-size: 0.875rem;
-        }
-
+        /* ★ 2 columns on tablet */
         .plan-cards {
-            grid-template-columns: 1fr;
-            gap: 16px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
         }
 
         .plan-card {
-            padding: 24px 22px;
+            padding: 22px 18px;
             border-radius: var(--r-lg);
-        }
-
-        .plan-card-icon {
-            width: 48px;
-            height: 48px;
-            font-size: 22px;
-            margin-bottom: 14px;
         }
 
         .plan-card-name {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
         }
 
         .plan-card-price {
-            font-size: 2.2rem;
+            font-size: 2rem;
+        }
+
+        .plan-card-icon {
+            width: 44px;
+            height: 44px;
+            font-size: 20px;
+            margin-bottom: 14px;
         }
 
         .plan-card-badge {
-            top: 16px;
-            right: 16px;
+            top: 14px;
+            right: 14px;
             font-size: 10px;
-            padding: 4px 10px;
+            padding: 3px 9px;
         }
 
         .plan-footer-block {
-            padding: 28px 20px;
+            padding: 28px 18px;
             border-radius: var(--r-lg);
-        }
-
-        .plan-footer-block h3 {
-            font-size: 1.15rem;
         }
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 540px) {
+
+        /* ★ Single column only on small phones */
+        .plan-cards {
+            grid-template-columns: 1fr;
+        }
+
         .plan-status-strip {
             grid-template-columns: 1fr 1fr;
         }
 
-        .plan-banner-right {
+        .plan-banner-badge {
             display: none;
         }
     }
@@ -1211,7 +1171,7 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 </div>
 
 <div class="plan-page-wrap">
-    <div class="plan-shell plan-content-layer">
+    <div class="plan-shell plan-z">
 
         <!-- Flash Messages -->
         <?php if ($this->session->flashdata('success')): ?>
@@ -1247,22 +1207,20 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
         <!-- Status Strip -->
         <div class="plan-status-strip">
-            <div class="plan-stat accent-indigo">
+            <div class="plan-stat s-indigo">
                 <span class="plan-stat-label">Status</span>
                 <strong class="plan-stat-value"><?= html_escape($planSummary['status_label'] ?? '—'); ?></strong>
             </div>
-            <div class="plan-stat accent-emerald">
+            <div class="plan-stat s-emerald">
                 <span class="plan-stat-label">Current Plan</span>
                 <strong class="plan-stat-value"><?= html_escape($planSummary['plan_name'] ?? 'No Plan'); ?></strong>
             </div>
-            <div class="plan-stat accent-amber">
+            <div class="plan-stat s-amber">
                 <span class="plan-stat-label"><?= html_escape($paymentLabel); ?></span>
                 <strong class="plan-stat-value"><?= html_escape($paymentValue); ?></strong>
             </div>
-            <div class="plan-stat accent-rose">
-                <span class="plan-stat-label">
-                    <?= !empty($planSummary['is_trial']) ? 'Trial Ends' : 'Plan Ends'; ?>
-                </span>
+            <div class="plan-stat s-rose">
+                <span class="plan-stat-label"><?= !empty($planSummary['is_trial']) ? 'Trial Ends' : 'Plan Ends'; ?></span>
                 <strong class="plan-stat-value"><?= html_escape($planSummary['end_date'] ?? '—'); ?></strong>
             </div>
         </div>
@@ -1282,20 +1240,18 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
             : (!empty($planSummary['is_trial']) ? 'bx-time-five' : 'bx-badge-check');
         ?>
         <div class="plan-banner <?= $alertClass; ?>">
-            <div class="plan-banner-left">
-                <div class="plan-banner-icon">
-                    <i class='bx <?= $alertIcon; ?>'></i>
-                </div>
-                <div>
-                    <h4 class="plan-banner-title"><?= html_escape($alertTitle); ?></h4>
-                    <p class="plan-banner-msg"><?= html_escape($planSummary['message'] ?? ''); ?></p>
-                </div>
+            <div class="plan-banner-icon">
+                <i class='bx <?= $alertIcon; ?>'></i>
             </div>
-            <div class="plan-banner-right">
-                <span class="plan-banner-right-label">
+            <div class="plan-banner-body">
+                <h4 class="plan-banner-title"><?= html_escape($alertTitle); ?></h4>
+                <p class="plan-banner-msg"><?= html_escape($planSummary['message'] ?? ''); ?></p>
+            </div>
+            <div class="plan-banner-badge">
+                <span class="plan-banner-badge-label">
                     <?= !empty($planSummary['is_trial']) ? 'Days Left' : 'Plan Value'; ?>
                 </span>
-                <strong class="plan-banner-right-value">
+                <strong class="plan-banner-badge-value">
                     <?php if (!empty($planSummary['is_trial'])): ?>
                         <?= (int)($planSummary['days_left'] ?? 0); ?>d
                     <?php else: ?>
@@ -1311,19 +1267,34 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
             <p>All plans unlock full access to every premium feature. Choose the duration that suits your business.</p>
         </div>
 
-        <!-- Plan Cards -->
+        <!-- Plan Cards — 2×2 Grid -->
         <div class="plan-cards">
             <?php
             foreach ($plans as $plan):
-                if (!empty($plan['is_trial'])) continue;
                 if (empty($plan['is_active']) && $currentPlanCode !== $plan['code']) continue;
 
-                $cardClass  = $plan['accent'] === 'half-yearly' ? 'half-yearly' : ($plan['accent'] === 'yearly' ? 'yearly' : 'monthly');
-                $isCurrent  = !$isCurrentPlanExpired && $currentPlanCode === $plan['code'];
-                $btnClass   = $cardClass === 'monthly' ? 'btn-indigo' : ($cardClass === 'half-yearly' ? 'btn-emerald' : 'btn-amber');
-                $badgeLabel = '';
+                /* Card colour class */
+                $cardClass = match (true) {
+                    $plan['accent'] === 'half-yearly' => 'c-halfyearly',
+                    $plan['accent'] === 'yearly'      => 'c-yearly',
+                    in_array($plan['accent'], ['free', 'trial']) => 'c-free',
+                    default => 'c-monthly',
+                };
 
-                if ($plan['code'] === 'half_yearly') {
+                $isCurrent = !$isCurrentPlanExpired && $currentPlanCode === $plan['code'];
+
+                $btnClass = match ($cardClass) {
+                    'c-halfyearly' => 'btn-emerald',
+                    'c-yearly'     => 'btn-amber',
+                    'c-free'       => 'btn-violet',
+                    default        => 'btn-indigo',
+                };
+
+                /* Badge */
+                $badgeLabel = '';
+                if ($plan['code'] === 'trial') {
+                    $badgeLabel = '🎁 100% Free';
+                } elseif ($plan['code'] === 'half_yearly') {
                     $badgeLabel = '⭐ Most Popular';
                 } elseif ($plan['code'] === 'yearly') {
                     $monthlyPrice = isset($plans['monthly']['price']) ? (float)$plans['monthly']['price'] : 0;
@@ -1332,9 +1303,12 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
                     $displaySaving = $rawSaving > 0 ? round($rawSaving / 100) * 100 : 0;
                     $badgeLabel   = $displaySaving > 0 ? '🔥 Save ₹' . number_format($displaySaving, 0) : '🔥 Best Value';
                 }
+
                 $buttonLabel = $isCurrent
                     ? '✓ Current Plan'
                     : (($currentPlanCode === $plan['code'] && $isCurrentPlanExpired) ? 'Renew Plan' : 'Get Started');
+
+                $isTrialAlreadyUsed = $plan['code'] === 'trial' && !empty($planSummary['trial_used']) && !$isCurrent;
             ?>
                 <article class="plan-card <?= $cardClass; ?> <?= $isCurrent ? 'current-plan' : ''; ?>">
 
@@ -1353,7 +1327,7 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
                     <div class="plan-card-price-wrap">
                         <div class="plan-card-price"><?= html_escape($plan['price_label']); ?></div>
-                        <p class="plan-card-price-note">billed once · valid <?= (int)$plan['duration_days']; ?> days</p>
+                        <p class="plan-card-price-note">Billed once · valid <?= (int)$plan['duration_days']; ?> days</p>
                     </div>
 
                     <ul class="plan-features">
@@ -1367,8 +1341,14 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
 
                     <?php if ($isCurrent): ?>
                         <button class="plan-btn btn-current" disabled>✓ Active Plan</button>
+                    <?php elseif ($isTrialAlreadyUsed): ?>
+                        <button class="plan-btn btn-locked" disabled>Trial Already Used</button>
                     <?php elseif (!$canPurchasePlan && $purchaseLockedMessage !== ''): ?>
                         <button class="plan-btn btn-locked" disabled>Available After Expiry</button>
+                    <?php elseif ((float)$plan['price'] <= 0): ?>
+                        <a href="<?= site_url('admin/plan/activate/' . html_escape($plan['code'])); ?>" class="plan-btn <?= $btnClass; ?>">
+                            <?= html_escape($buttonLabel); ?>
+                        </a>
                     <?php else: ?>
                         <button type="button"
                             class="plan-btn <?= $btnClass; ?> js-razorpay-plan-btn"
@@ -1540,11 +1520,9 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
                         alert('Plan code missing.');
                         return;
                     }
-
                     setButtonState(button, true);
                     var fd = new FormData();
                     fd.append('plan_code', planCode);
-
                     fetch(createOrderUrl, {
                             method: 'POST',
                             body: fd,
@@ -1627,7 +1605,7 @@ $razorpayEnabled = trim((string) ($razorpay_key_id ?? '')) !== '';
                 background: '#0d1426',
                 color: '#f1f5f9',
                 html: `<p style="color:#94a3b8;margin-bottom:12px;"><?= addslashes($this->session->flashdata('plan_expired_message')); ?></p>
-               <p style="color:#64748b;font-size:13px;">Purchase a plan below to restore full access.</p>`,
+                       <p style="color:#64748b;font-size:13px;">Purchase a plan below to restore full access.</p>`,
                 confirmButtonText: '🛒 Choose a Plan',
                 confirmButtonColor: '#6366f1',
                 allowOutsideClick: false,

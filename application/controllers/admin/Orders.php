@@ -1,5 +1,5 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 class Orders extends CI_Controller
 {
@@ -48,518 +48,519 @@ class Orders extends CI_Controller
 
         return null;
     }
-public function save_order()
-{
-    $admin = $this->admin;
-    
-    $request = $_POST;
-    $paymentType = ($request['customRadio'] === 'installment') ? 1 : 0;
-    $price = (float) $request['price'];
-    $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
-    $emiMonths = max(0, (int) $request['emi_month']);
-    $serviceInterval = max(0, (int) $request['service_interval']);
-    $totalServices = max(0, (int) $request['total_services']);
+    public function save_order()
+    {
+        $admin = $this->admin;
 
-    // ── Required fields validation ────────────────────────────────
-    if (empty($request['product_name']) || empty($request['customerMobile']) ||
-        empty($request['purchasedate']) || empty($request['price'])) {
-        $this->session->set_flashdata('error', 'Customer mobile, product name, purchase date and price are required.');
-        redirect('admin/orders/add');
-        return;
-    }
+        $request = $_POST;
+        $paymentType = ($request['customRadio'] === 'installment') ? 1 : 0;
+        $price = (float) $request['price'];
+        $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
+        $emiMonths = max(0, (int) $request['emi_month']);
+        $serviceInterval = max(0, (int) $request['service_interval']);
+        $totalServices = max(0, (int) $request['total_services']);
 
-    if (!$this->isValidDate($request['purchasedate'])) {
-        $this->session->set_flashdata('error', 'Purchase date must be in valid format.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
-        $this->session->set_flashdata('error', 'Start service date must be in valid format.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    if (strlen($request['customerMobile']) < 10) {
-        $this->session->set_flashdata('error', 'Please enter a valid customer mobile number.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    if ($price <= 0) {
-        $this->session->set_flashdata('error', 'Price must be greater than 0.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    if ($downPayment < 0 || $downPayment > $price) {
-        $this->session->set_flashdata('error', 'Down payment must be between 0 and order price.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    // ── EMI validation ────────────────────────────────────────────
-    if ($paymentType === 1) {
-        if ($emiMonths <= 0 || empty($request['emi_date'])) {
-            $this->session->set_flashdata('error', 'EMI month and EMI date are required for EMI orders.');
+        // ── Required fields validation ────────────────────────────────
+        if (
+            empty($request['product_name']) || empty($request['customerMobile']) ||
+            empty($request['purchasedate']) || empty($request['price'])
+        ) {
+            $this->session->set_flashdata('error', 'Customer mobile, product name, purchase date and price are required.');
             redirect('admin/orders/add');
             return;
         }
 
-        if (!$this->isValidDate($request['emi_date'])) {
-            $this->session->set_flashdata('error', 'EMI date must be in valid format.');
+        if (!$this->isValidDate($request['purchasedate'])) {
+            $this->session->set_flashdata('error', 'Purchase date must be in valid format.');
             redirect('admin/orders/add');
             return;
         }
-    }
 
-    // ── Customer handling ─────────────────────────────────────────
-    $customerId = (int) $request['customer_id'];
-    $customer   = null;
-
-    if ($customerId > 0) {
-        $customer = $this->db
-            ->where('id', $customerId)
-            ->where('store_id', $admin['id'])
-            ->get('customers')
-            ->row();
-
-        if (!$customer) {
-            $this->session->set_flashdata('error', 'Customer not found.');
+        if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
+            $this->session->set_flashdata('error', 'Start service date must be in valid format.');
             redirect('admin/orders/add');
             return;
         }
-    } else {
-        $customer = $this->db
-            ->where('mobile', $request['customerMobile'])
-            ->where('store_id', $admin['id'])
-            ->get('customers')
-            ->row();
 
-        if (!$customer) {
-            if (empty($request['customerName'])) {
-                $this->session->set_flashdata('error', 'Customer name is required when customer is not found.');
+        if (strlen($request['customerMobile']) < 10) {
+            $this->session->set_flashdata('error', 'Please enter a valid customer mobile number.');
+            redirect('admin/orders/add');
+            return;
+        }
+
+        if ($price <= 0) {
+            $this->session->set_flashdata('error', 'Price must be greater than 0.');
+            redirect('admin/orders/add');
+            return;
+        }
+
+        if ($downPayment < 0 || $downPayment > $price) {
+            $this->session->set_flashdata('error', 'Down payment must be between 0 and order price.');
+            redirect('admin/orders/add');
+            return;
+        }
+
+        // ── EMI validation ────────────────────────────────────────────
+        if ($paymentType === 1) {
+            if ($emiMonths <= 0 || empty($request['emi_date'])) {
+                $this->session->set_flashdata('error', 'EMI month and EMI date are required for EMI orders.');
                 redirect('admin/orders/add');
                 return;
             }
 
-            $this->db->insert('customers', [
-                'store_id' => $admin['id'],
-                'name'     => $request['customerName'],
-                'mobile'   => $request['customerMobile'],
-                'address'  => $request['address'],
-            ]);
-
-            $customerId = (int) $this->db->insert_id();
-            $customer   = $this->db->where('id', $customerId)->get('customers')->row();
-        } else {
-            $customerId = (int) $customer->id;
+            if (!$this->isValidDate($request['emi_date'])) {
+                $this->session->set_flashdata('error', 'EMI date must be in valid format.');
+                redirect('admin/orders/add');
+                return;
+            }
         }
-    }
 
-    // ── EMI amount calculation ────────────────────────────────────
-    $emiAmount = ($paymentType === 1 && $emiMonths > 0)
-        ? round(($price - $downPayment) / $emiMonths, 2)
-        : 0;
+        // ── Customer handling ─────────────────────────────────────────
+        $customerId = (int) $request['customer_id'];
+        $customer   = null;
 
-    // ── Service start date ────────────────────────────────────────
-    $startServiceDate = (!empty($request['start_service_date']))
-        ? $request['start_service_date']
-        : date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($request['purchasedate'])));
+        if ($customerId > 0) {
+            $customer = $this->db
+                ->where('id', $customerId)
+                ->where('store_id', $admin['id'])
+                ->get('customers')
+                ->row();
 
-    $this->db->trans_start();
+            if (!$customer) {
+                $this->session->set_flashdata('error', 'Customer not found.');
+                redirect('admin/orders/add');
+                return;
+            }
+        } else {
+            $customer = $this->db
+                ->where('mobile', $request['customerMobile'])
+                ->where('store_id', $admin['id'])
+                ->get('customers')
+                ->row();
 
-    // ── Insert order ──────────────────────────────────────────────
-    $this->db->insert('orders', [
-        'store_id'           => $admin['id'],
-        'customer_id'        => $customerId,
-        'product_name'       => $request['product_name'],
-        'product_modal'      => isset($request['product_modal']) ? $request['product_modal'] : '',
-        'date_of_purchase'   => $request['purchasedate'],
-        'price'              => $price,
-        'down_payment'       => $downPayment,
-        'emi_amount'         => $emiAmount,
-        'emi_duration'       => $emiMonths,
-        'payment_type'       => $paymentType,
-        'service_interval'   => $serviceInterval,
-        'total_services'     => $totalServices,
-        'emi_date'           => !empty($request['emi_date']) ? $request['emi_date'] : null,
-    ]);
+            if (!$customer) {
+                if (empty($request['customerName'])) {
+                    $this->session->set_flashdata('error', 'Customer name is required when customer is not found.');
+                    redirect('admin/orders/add');
+                    return;
+                }
 
-    $orderId = (int) $this->db->insert_id();
+                $this->db->insert('customers', [
+                    'store_id' => $admin['id'],
+                    'name'     => $request['customerName'],
+                    'mobile'   => $request['customerMobile'],
+                    'address'  => $request['address'],
+                ]);
 
-    // ── Service log ───────────────────────────────────────────────
-    for ($i = 1; $i <= $totalServices; $i++) {
-        $serviceDate = date(
-            'Y-m-d',
-            strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
-        );
+                $customerId = (int) $this->db->insert_id();
+                $customer   = $this->db->where('id', $customerId)->get('customers')->row();
+            } else {
+                $customerId = (int) $customer->id;
+            }
+        }
 
-        $this->db->insert('service_log', [
-            'order_id'        => $orderId,
-            'customer_id'     => $customerId,
-            'service_number'  => $i,
-            'assign_to'       => 0,
-            'status'          => 0,
-            'customer_status' => 0,
-            'service_date'    => $serviceDate,
-            'created_at'      => date('Y-m-d H:i:s'),
+        // ── EMI amount calculation ────────────────────────────────────
+        $emiAmount = ($paymentType === 1 && $emiMonths > 0)
+            ? round(($price - $downPayment) / $emiMonths, 2)
+            : 0;
+
+        // ── Service start date ────────────────────────────────────────
+        $startServiceDate = (!empty($request['start_service_date']))
+            ? $request['start_service_date']
+            : date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($request['purchasedate'])));
+
+        $this->db->trans_start();
+
+        // ── Insert order ──────────────────────────────────────────────
+        $this->db->insert('orders', [
+            'store_id'           => $admin['id'],
+            'customer_id'        => $customerId,
+            'product_name'       => $request['product_name'],
+            'product_modal'      => isset($request['product_modal']) ? $request['product_modal'] : '',
+            'date_of_purchase'   => $request['purchasedate'],
+            'price'              => $price,
+            'down_payment'       => $downPayment,
+            'emi_amount'         => $emiAmount,
+            'emi_duration'       => $emiMonths,
+            'payment_type'       => $paymentType,
+            'service_interval'   => $serviceInterval,
+            'total_services'     => $totalServices,
+            'emi_date'           => !empty($request['emi_date']) ? $request['emi_date'] : null,
         ]);
-    }
 
-    // ── EMI log ───────────────────────────────────────────────────
-    if ($paymentType === 1) {
-        for ($i = 1; $i <= $emiMonths; $i++) {
-            $this->db->insert('emi_logs', [
+        $orderId = (int) $this->db->insert_id();
+
+        // ── Service log ───────────────────────────────────────────────
+        for ($i = 1; $i <= $totalServices; $i++) {
+            $serviceDate = date(
+                'Y-m-d',
+                strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
+            );
+
+            $this->db->insert('service_log', [
                 'order_id'        => $orderId,
                 'customer_id'     => $customerId,
-                'emi_number'      => $i,
+                'service_number'  => $i,
+                'assign_to'       => 0,
                 'status'          => 0,
-                'status_customer' => 0,
-                'emi_date'        => date(
-                    'Y-m-d',
-                    strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
-                ),
+                'customer_status' => 0,
+                'service_date'    => $serviceDate,
                 'created_at'      => date('Y-m-d H:i:s'),
             ]);
         }
-    }
 
-    $this->db->trans_complete();
-
-    // Check transaction status
-    if ($this->db->trans_status() === FALSE) {
-        $this->session->set_flashdata('error', 'Failed to create order. Please try again.');
-        redirect('admin/orders/add');
-        return;
-    }
-
-    // ── WhatsApp Bill Sending ─────────────────────────────────────
-    $whatsappSent  = false;
-    $whatsappError = null;
-
-    try {
-        log_message('info', '[WA] Starting WhatsApp bill for order #' . $orderId);
-
-        // Get complete order details
-        $order = $this->db->where('id', $orderId)->get('orders')->row();
-        $store = $this->db->where('id', $admin['id'])->get('users')->row();
-
-        // Generate PDF
-        log_message('info', '[WA] Generating PDF...');
-        $pdfPath = $this->generateBillPDF($order, $store, $customer);
-        log_message('info', '[WA] PDF generated at: ' . $pdfPath);
-
-        if (!file_exists($pdfPath)) {
-            throw new Exception('PDF file not found at path: ' . $pdfPath);
-        }
-        log_message('info', '[WA] PDF size: ' . filesize($pdfPath) . ' bytes');
-
-        // Upload to Meta
-        log_message('info', '[WA] Uploading PDF to Meta...');
-        $uploadResult = $this->uploadPDFToWhatsApp($pdfPath);
-        log_message('info', '[WA] Upload result: ' . json_encode($uploadResult));
-
-        $mediaId = $uploadResult['media_id'] ?? null;
-        $uploadError = $uploadResult['error'] ?? null;
-
-        if ($uploadError) {
-            throw new Exception('Meta upload error: ' . json_encode($uploadError));
+        // ── EMI log ───────────────────────────────────────────────────
+        if ($paymentType === 1) {
+            for ($i = 1; $i <= $emiMonths; $i++) {
+                $this->db->insert('emi_logs', [
+                    'order_id'        => $orderId,
+                    'customer_id'     => $customerId,
+                    'emi_number'      => $i,
+                    'status'          => 0,
+                    'status_customer' => 0,
+                    'emi_date'        => date(
+                        'Y-m-d',
+                        strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
+                    ),
+                    'created_at'      => date('Y-m-d H:i:s'),
+                ]);
+            }
         }
 
-        if (!$mediaId) {
-            throw new Exception('No media_id returned from Meta. Full response: ' . json_encode($uploadResult));
+        $this->db->trans_complete();
+
+        // Check transaction status
+        if ($this->db->trans_status() === FALSE) {
+            $this->session->set_flashdata('error', 'Failed to create order. Please try again.');
+            redirect('admin/orders/add');
+            return;
         }
 
-        log_message('info', '[WA] Media ID: ' . $mediaId);
+        // ── WhatsApp Bill Sending ─────────────────────────────────────
+        $whatsappSent  = false;
+        $whatsappError = null;
 
-        // Send WhatsApp message
-        log_message('info', '[WA] Sending WhatsApp message to: ' . $customer->mobile);
-        $sendResult = $this->sendWhatsAppBill($customer->mobile, $mediaId, $order, $customer, $store);
-        log_message('info', '[WA] Send result: ' . json_encode($sendResult));
+        try {
+            log_message('info', '[WA] Starting WhatsApp bill for order #' . $orderId);
 
-        if (isset($sendResult['error'])) {
-            throw new Exception('Meta send error: ' . json_encode($sendResult['error']));
+            // Get complete order details
+            $order = $this->db->where('id', $orderId)->get('orders')->row();
+            $store = $this->db->where('id', $admin['id'])->get('users')->row();
+
+            // Generate PDF
+            log_message('info', '[WA] Generating PDF...');
+            $pdfPath = $this->generateBillPDF($order, $store, $customer);
+            log_message('info', '[WA] PDF generated at: ' . $pdfPath);
+
+            if (!file_exists($pdfPath)) {
+                throw new Exception('PDF file not found at path: ' . $pdfPath);
+            }
+            log_message('info', '[WA] PDF size: ' . filesize($pdfPath) . ' bytes');
+
+            // Upload to Meta
+            log_message('info', '[WA] Uploading PDF to Meta...');
+            $uploadResult = $this->uploadPDFToWhatsApp($pdfPath);
+            log_message('info', '[WA] Upload result: ' . json_encode($uploadResult));
+
+            $mediaId = $uploadResult['media_id'] ?? null;
+            $uploadError = $uploadResult['error'] ?? null;
+
+            if ($uploadError) {
+                throw new Exception('Meta upload error: ' . json_encode($uploadError));
+            }
+
+            if (!$mediaId) {
+                throw new Exception('No media_id returned from Meta. Full response: ' . json_encode($uploadResult));
+            }
+
+            log_message('info', '[WA] Media ID: ' . $mediaId);
+
+            // Send WhatsApp message
+            log_message('info', '[WA] Sending WhatsApp message to: ' . $customer->mobile);
+            $sendResult = $this->sendWhatsAppBill($customer->mobile, $mediaId, $order, $customer, $store);
+            log_message('info', '[WA] Send result: ' . json_encode($sendResult));
+
+            if (isset($sendResult['error'])) {
+                throw new Exception('Meta send error: ' . json_encode($sendResult['error']));
+            }
+
+            $whatsappSent = true;
+            log_message('info', '[WA] WhatsApp bill sent successfully for order #' . $orderId);
+
+            // Cleanup
+            if (file_exists($pdfPath)) {
+                unlink($pdfPath);
+                log_message('info', '[WA] Temp PDF deleted.');
+            }
+        } catch (Exception $e) {
+            $whatsappError = $e->getMessage();
+            log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
         }
 
-        $whatsappSent = true;
-        log_message('info', '[WA] WhatsApp bill sent successfully for order #' . $orderId);
-
-        // Cleanup
-        if (file_exists($pdfPath)) {
-            unlink($pdfPath);
-            log_message('info', '[WA] Temp PDF deleted.');
+        // Set success message
+        if ($whatsappSent) {
+            $this->session->set_flashdata('success', 'Order created successfully and invoice sent via WhatsApp!');
+        } else {
+            $msg = 'Order created successfully.';
+            if ($whatsappError) {
+                $msg .= ' However, WhatsApp bill could not be sent: ' . $whatsappError;
+            }
+            $this->session->set_flashdata('warning', $msg);
         }
 
-    } catch (Exception $e) {
-        $whatsappError = $e->getMessage();
-        log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
+        redirect('admin/orders');
     }
 
-    // Set success message
-    if ($whatsappSent) {
-        $this->session->set_flashdata('success', 'Order created successfully and invoice sent via WhatsApp!');
-    } else {
-        $msg = 'Order created successfully.';
-        if ($whatsappError) {
-            $msg .= ' However, WhatsApp bill could not be sent: ' . $whatsappError;
-        }
-        $this->session->set_flashdata('warning', $msg);
+    // ── Helper method for date validation ─────────────────────────
+    private function isValidDate($date, $format = 'Y-m-d')
+    {
+        $d = DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) === $date;
     }
 
-    redirect('admin/orders');
-}
+    // ── PDF Generation (same as API) ───────────────────────────────
+    private function generateBillPDF($order, $store, $customer)
+    {
+        require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
 
-// ── Helper method for date validation ─────────────────────────
-private function isValidDate($date, $format = 'Y-m-d')
-{
-    $d = DateTime::createFromFormat($format, $date);
-    return $d && $d->format($format) === $date;
-}
+        $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 
-// ── PDF Generation (same as API) ───────────────────────────────
-private function generateBillPDF($order, $store, $customer)
-{
-    require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
+        $pdf->SetCreator('FilterBook');
+        $pdf->SetAuthor($store->name);
+        $pdf->SetTitle('Invoice #' . str_pad($order->id, 6, '0', STR_PAD_LEFT));
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->SetMargins(15, 15, 15);
+        $pdf->SetAutoPageBreak(true, 15);
+        $pdf->AddPage();
 
-    $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-
-    $pdf->SetCreator('FilterBook');
-    $pdf->SetAuthor($store->name);
-    $pdf->SetTitle('Invoice #' . str_pad($order->id, 6, '0', STR_PAD_LEFT));
-    $pdf->setPrintHeader(false);
-    $pdf->setPrintFooter(false);
-    $pdf->SetMargins(15, 15, 15);
-    $pdf->SetAutoPageBreak(true, 15);
-    $pdf->AddPage();
-
-    // Store header
-    $pdf->SetFont('helvetica', 'B', 18);
-    $pdf->Cell(0, 10, $store->name, 0, 1, 'C');
-
-    $pdf->SetFont('helvetica', '', 10);
-    if (!empty($store->address)) {
-        $pdf->Cell(0, 6, $store->address, 0, 1, 'C');
-    }
-    $pdf->Cell(0, 6, 'Mobile: ' . $store->mobile, 0, 1, 'C');
-    if (!empty($store->email)) {
-        $pdf->Cell(0, 6, 'Email: ' . $store->email, 0, 1, 'C');
-    }
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // Invoice title
-    $pdf->SetFont('helvetica', 'B', 14);
-    $pdf->Cell(0, 8, 'INVOICE', 0, 1, 'C');
-
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->Cell(95, 6, 'Invoice No: #' . str_pad($order->id, 6, '0', STR_PAD_LEFT), 0, 0, 'L');
-    $pdf->Cell(95, 6, 'Date: ' . date('d-m-Y', strtotime($order->date_of_purchase)), 0, 1, 'R');
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // Customer details
-    $pdf->SetFont('helvetica', 'B', 11);
-    $pdf->Cell(0, 7, 'Bill To:', 0, 1);
-
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->Cell(0, 6, 'Name    : ' . $customer->name, 0, 1);
-    $pdf->Cell(0, 6, 'Mobile  : ' . $customer->mobile, 0, 1);
-    if (!empty($customer->address)) {
-        $pdf->Cell(0, 6, 'Address : ' . $customer->address, 0, 1);
-    }
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // Product table
-    $pdf->SetFont('helvetica', 'B', 10);
-    $pdf->SetFillColor(230, 230, 230);
-    $pdf->Cell(90, 8, 'Product', 1, 0, 'L', true);
-    $pdf->Cell(40, 8, 'Model', 1, 0, 'C', true);
-    $pdf->Cell(45, 8, 'Price', 1, 1, 'R', true);
-
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->SetFillColor(255, 255, 255);
-    $pdf->Cell(90, 8, $order->product_name, 1, 0, 'L');
-    $pdf->Cell(40, 8, !empty($order->product_modal) ? $order->product_modal : '-', 1, 0, 'C');
-    $pdf->Cell(45, 8, 'Rs. ' . number_format($order->price, 2), 1, 1, 'R');
-
-    $pdf->Ln(3);
-
-    // Payment summary
-    if ($order->payment_type == 1) {
-        $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Down Payment:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->down_payment, 2), 0, 1, 'R');
-
-        $pdf->Cell(130, 7, 'EMI Amount (x' . $order->emi_duration . ' months):', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->emi_amount, 2) . '/mo', 0, 1, 'R');
-
-        $pdf->SetFont('helvetica', 'B', 10);
-        $pdf->Cell(130, 7, 'Total Payable:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+        // Store header
+        $pdf->SetFont('helvetica', 'B', 18);
+        $pdf->Cell(0, 10, $store->name, 0, 1, 'C');
 
         $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'EMI', 0, 1, 'R');
-    } else {
-        $pdf->SetFont('helvetica', 'B', 10);
-        $pdf->Cell(130, 7, 'Total Amount:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+        if (!empty($store->address)) {
+            $pdf->Cell(0, 6, $store->address, 0, 1, 'C');
+        }
+        $pdf->Cell(0, 6, 'Mobile: ' . $store->mobile, 0, 1, 'C');
+        if (!empty($store->email)) {
+            $pdf->Cell(0, 6, 'Email: ' . $store->email, 0, 1, 'C');
+        }
 
-        $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Cash', 0, 1, 'R');
-    }
-
-    // Service schedule
-    if ($order->total_services > 0) {
-        $pdf->Ln(4);
+        $pdf->Ln(3);
         $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
         $pdf->Ln(4);
 
-        $pdf->SetFont('helvetica', 'B', 11);
-        $pdf->Cell(0, 7, 'Service Schedule:', 0, 1);
+        // Invoice title
+        $pdf->SetFont('helvetica', 'B', 14);
+        $pdf->Cell(0, 8, 'INVOICE', 0, 1, 'C');
 
+        $pdf->SetFont('helvetica', '', 10);
+        $pdf->Cell(95, 6, 'Invoice No: #' . str_pad($order->id, 6, '0', STR_PAD_LEFT), 0, 0, 'L');
+        $pdf->Cell(95, 6, 'Date: ' . date('d-m-Y', strtotime($order->date_of_purchase)), 0, 1, 'R');
+
+        $pdf->Ln(3);
+        $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+        $pdf->Ln(4);
+
+        // Customer details
+        $pdf->SetFont('helvetica', 'B', 11);
+        $pdf->Cell(0, 7, 'Bill To:', 0, 1);
+
+        $pdf->SetFont('helvetica', '', 10);
+        $pdf->Cell(0, 6, 'Name    : ' . $customer->name, 0, 1);
+        $pdf->Cell(0, 6, 'Mobile  : ' . $customer->mobile, 0, 1);
+        if (!empty($customer->address)) {
+            $pdf->Cell(0, 6, 'Address : ' . $customer->address, 0, 1);
+        }
+
+        $pdf->Ln(3);
+        $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+        $pdf->Ln(4);
+
+        // Product table
         $pdf->SetFont('helvetica', 'B', 10);
         $pdf->SetFillColor(230, 230, 230);
-        $pdf->Cell(40, 7, 'Service #', 1, 0, 'C', true);
-        $pdf->Cell(85, 7, 'Scheduled Date', 1, 0, 'C', true);
-        $pdf->Cell(60, 7, 'Status', 1, 1, 'C', true);
-
-        $serviceLogs = $this->db
-            ->where('order_id', $order->id)
-            ->order_by('service_number', 'ASC')
-            ->get('service_log')
-            ->result();
+        $pdf->Cell(90, 8, 'Product', 1, 0, 'L', true);
+        $pdf->Cell(40, 8, 'Model', 1, 0, 'C', true);
+        $pdf->Cell(45, 8, 'Price', 1, 1, 'R', true);
 
         $pdf->SetFont('helvetica', '', 10);
         $pdf->SetFillColor(255, 255, 255);
-        foreach ($serviceLogs as $log) {
-            $pdf->Cell(40, 7, 'Service ' . $log->service_number, 1, 0, 'C');
-            $pdf->Cell(85, 7, date('d-m-Y', strtotime($log->service_date)), 1, 0, 'C');
-            $pdf->Cell(60, 7, 'Scheduled', 1, 1, 'C');
+        $pdf->Cell(90, 8, $order->product_name, 1, 0, 'L');
+        $pdf->Cell(40, 8, !empty($order->product_modal) ? $order->product_modal : '-', 1, 0, 'C');
+        $pdf->Cell(45, 8, 'Rs. ' . number_format($order->price, 2), 1, 1, 'R');
+
+        $pdf->Ln(3);
+
+        // Payment summary
+        if ($order->payment_type == 1) {
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Down Payment:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->down_payment, 2), 0, 1, 'R');
+
+            $pdf->Cell(130, 7, 'EMI Amount (x' . $order->emi_duration . ' months):', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->emi_amount, 2) . '/mo', 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->Cell(130, 7, 'Total Payable:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'EMI', 0, 1, 'R');
+        } else {
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->Cell(130, 7, 'Total Amount:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Cash', 0, 1, 'R');
         }
+
+        // Service schedule
+        if ($order->total_services > 0) {
+            $pdf->Ln(4);
+            $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+            $pdf->Ln(4);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->Cell(0, 7, 'Service Schedule:', 0, 1);
+
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->SetFillColor(230, 230, 230);
+            $pdf->Cell(40, 7, 'Service #', 1, 0, 'C', true);
+            $pdf->Cell(85, 7, 'Scheduled Date', 1, 0, 'C', true);
+            $pdf->Cell(60, 7, 'Status', 1, 1, 'C', true);
+
+            $serviceLogs = $this->db
+                ->where('order_id', $order->id)
+                ->order_by('service_number', 'ASC')
+                ->get('service_log')
+                ->result();
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->SetFillColor(255, 255, 255);
+            foreach ($serviceLogs as $log) {
+                $pdf->Cell(40, 7, 'Service ' . $log->service_number, 1, 0, 'C');
+                $pdf->Cell(85, 7, date('d-m-Y', strtotime($log->service_date)), 1, 0, 'C');
+                $pdf->Cell(60, 7, 'Scheduled', 1, 1, 'C');
+            }
+        }
+
+        // Footer
+        $pdf->Ln(8);
+        $pdf->SetFont('helvetica', 'I', 9);
+        $pdf->Cell(0, 6, 'Thank you for your purchase!', 0, 1, 'C');
+        $pdf->Cell(0, 6, $store->name . ' | ' . $store->mobile, 0, 1, 'C');
+
+        // Save to tmp
+        $fileName = 'bill_order_' . $order->id . '_' . time() . '.pdf';
+        $filePath = sys_get_temp_dir() . '/' . $fileName;
+        $pdf->Output($filePath, 'F');
+
+        return $filePath;
     }
 
-    // Footer
-    $pdf->Ln(8);
-    $pdf->SetFont('helvetica', 'I', 9);
-    $pdf->Cell(0, 6, 'Thank you for your purchase!', 0, 1, 'C');
-    $pdf->Cell(0, 6, $store->name . ' | ' . $store->mobile, 0, 1, 'C');
+    // ── Upload PDF to WhatsApp (same as API) ───────────────────────
+    private function uploadPDFToWhatsApp($filePath)
+    {
+        $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
+        $accessToken   = $this->config->item('whatsapp_access_token');
 
-    // Save to tmp
-    $fileName = 'bill_order_' . $order->id . '_' . time() . '.pdf';
-    $filePath = sys_get_temp_dir() . '/' . $fileName;
-    $pdf->Output($filePath, 'F');
+        $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/media';
 
-    return $filePath;
-}
+        log_message('info', '[WA] Upload URL: ' . $url);
 
-// ── Upload PDF to WhatsApp (same as API) ───────────────────────
-private function uploadPDFToWhatsApp($filePath)
-{
-    $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
-    $accessToken   = $this->config->item('whatsapp_access_token');
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $accessToken,
+            ],
+            CURLOPT_POSTFIELDS => [
+                'messaging_product' => 'whatsapp',
+                'type'              => 'application/pdf',
+                'file'              => new CURLFile($filePath, 'application/pdf', basename($filePath)),
+            ],
+        ]);
 
-    $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/media';
+        $response = curl_exec($curl);
+        $curlError = curl_error($curl);
+        $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
-    log_message('info', '[WA] Upload URL: ' . $url);
+        log_message('info', '[WA] Upload HTTP code: ' . $httpCode);
+        log_message('info', '[WA] Upload raw response: ' . $response);
 
-    $curl = curl_init();
-    curl_setopt_array($curl, [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $accessToken,
-        ],
-        CURLOPT_POSTFIELDS => [
+        if ($curlError) {
+            log_message('error', '[WA] cURL error on upload: ' . $curlError);
+            return ['media_id' => null, 'error' => $curlError];
+        }
+
+        $result = json_decode($response, true);
+
+        return [
+            'media_id' => $result['id'] ?? null,
+            'error'    => $result['error'] ?? null,
+        ];
+    }
+
+    // ── Send WhatsApp Bill (same as API) ───────────────────────────
+    private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, $store)
+    {
+        $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
+        $accessToken   = $this->config->item('whatsapp_access_token');
+
+        $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/messages';
+
+        $mobile = '91' . ltrim($customerMobile, '0');
+
+        log_message('info', '[WA] Sending to mobile: ' . $mobile);
+
+        $body = [
             'messaging_product' => 'whatsapp',
-            'type'              => 'application/pdf',
-            'file'              => new CURLFile($filePath, 'application/pdf', basename($filePath)),
-        ],
-    ]);
-
-    $response = curl_exec($curl);
-    $curlError = curl_error($curl);
-    $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    log_message('info', '[WA] Upload HTTP code: ' . $httpCode);
-    log_message('info', '[WA] Upload raw response: ' . $response);
-
-    if ($curlError) {
-        log_message('error', '[WA] cURL error on upload: ' . $curlError);
-        return ['media_id' => null, 'error' => $curlError];
-    }
-
-    $result = json_decode($response, true);
-
-    return [
-        'media_id' => $result['id'] ?? null,
-        'error'    => $result['error'] ?? null,
-    ];
-}
-
-// ── Send WhatsApp Bill (same as API) ───────────────────────────
-private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, $store)
-{
-    $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
-    $accessToken   = $this->config->item('whatsapp_access_token');
-
-    $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/messages';
-
-    $mobile = '91' . ltrim($customerMobile, '0');
-
-    log_message('info', '[WA] Sending to mobile: ' . $mobile);
-
-    $body = [
-        'messaging_product' => 'whatsapp',
-        'to'                => $mobile,
-        'type'              => 'document',
-        'document'          => [
-            'id'       => $mediaId,
-            'filename' => 'Invoice_' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . '.pdf',
-            'caption'  =>
+            'to'                => $mobile,
+            'type'              => 'document',
+            'document'          => [
+                'id'       => $mediaId,
+                'filename' => 'Invoice_' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . '.pdf',
+                'caption'  =>
                 'Hello ' . $customer->name . "!\n\n" .
-                'Thank you for your purchase at *' . $store->name . '*.' . "\n" .
-                'Please find your invoice attached.' . "\n\n" .
-                '*Order Summary*' . "\n" .
-                'Product  : ' . $order->product_name . "\n" .
-                'Amount   : Rs. ' . number_format($order->price, 2) . "\n" .
-                'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . number_format($order->emi_amount, 2) . '/mo' : 'Cash') . "\n\n" .
-                $store->name . ' | ' . $store->mobile,
-        ],
-    ];
+                    'Thank you for your purchase at *' . $store->name . '*.' . "\n" .
+                    'Please find your invoice attached.' . "\n\n" .
+                    '*Order Summary*' . "\n" .
+                    'Product  : ' . $order->product_name . "\n" .
+                    'Amount   : Rs. ' . number_format($order->price, 2) . "\n" .
+                    'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . number_format($order->emi_amount, 2) . '/mo' : 'Cash') . "\n\n" .
+                    $store->name . ' | ' . $store->mobile,
+            ],
+        ];
 
-    $curl = curl_init();
-    curl_setopt_array($curl, [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $accessToken,
-            'Content-Type: application/json',
-        ],
-        CURLOPT_POSTFIELDS => json_encode($body),
-    ]);
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $accessToken,
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS => json_encode($body),
+        ]);
 
-    $response  = curl_exec($curl);
-    $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
+        $response  = curl_exec($curl);
+        $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
-    log_message('info', '[WA] Send HTTP code: ' . $httpCode);
-    log_message('info', '[WA] Send raw response: ' . $response);
+        log_message('info', '[WA] Send HTTP code: ' . $httpCode);
+        log_message('info', '[WA] Send raw response: ' . $response);
 
-    return json_decode($response, true);
-}
+        return json_decode($response, true);
+    }
     private function decrease_stock_for_sale($productName)
     {
         $product = $this->find_product_by_name($productName);
@@ -628,172 +629,172 @@ private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, 
     }
 
     public function add_order()
-{
-    $methodError = $this->ensureMethod('POST');
-    if ($methodError !== null) return $methodError;
+    {
+        $methodError = $this->ensureMethod('POST');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $request = $this->getOrderRequestData();
+        $request = $this->getOrderRequestData();
 
-    $paymentType = $this->normalizePaymentType($request['payment_type']);
-    $price = (float) $request['price'];
-    $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
-    $emiMonths = max(0, (int) $request['emi_month']);
-    $serviceInterval = max(0, (int) $request['service_interval']);
-    $totalServices = max(0, (int) $request['total_services']);
+        $paymentType = $this->normalizePaymentType($request['payment_type']);
+        $price = (float) $request['price'];
+        $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
+        $emiMonths = max(0, (int) $request['emi_month']);
+        $serviceInterval = max(0, (int) $request['service_interval']);
+        $totalServices = max(0, (int) $request['total_services']);
 
-    // ✅ Validation
-    if ($request['product_name'] === '' || $request['customer_mobile'] === '' || $request['date_of_purchase'] === '' || $request['price'] === '') {
-        return $this->errorResponse(400, 'Customer mobile, product name, purchase date and price are required.');
-    }
-
-    if (!$this->isValidDate($request['date_of_purchase'])) {
-        return $this->errorResponse(400, 'Purchase date must be in Y-m-d format.');
-    }
-
-    if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
-        return $this->errorResponse(400, 'Start service date must be in Y-m-d format.');
-    }
-
-    if (strlen($request['customer_mobile']) < 10) {
-        return $this->errorResponse(400, 'Please enter a valid customer mobile number.');
-    }
-
-    if ($price <= 0) {
-        return $this->errorResponse(400, 'Price must be greater than 0.');
-    }
-
-    if ($downPayment < 0 || $downPayment > $price) {
-        return $this->errorResponse(400, 'Down payment must be between 0 and order price.');
-    }
-
-    // ✅ EMI validation
-    if ($paymentType === 1) {
-        if ($emiMonths <= 0 || $request['emi_date'] === '') {
-            return $this->errorResponse(400, 'EMI month and EMI date are required for EMI orders.');
+        // ✅ Validation
+        if ($request['product_name'] === '' || $request['customer_mobile'] === '' || $request['date_of_purchase'] === '' || $request['price'] === '') {
+            return $this->errorResponse(400, 'Customer mobile, product name, purchase date and price are required.');
         }
 
-        if (!$this->isValidDate($request['emi_date'])) {
-            return $this->errorResponse(400, 'EMI date must be in Y-m-d format.');
+        if (!$this->isValidDate($request['date_of_purchase'])) {
+            return $this->errorResponse(400, 'Purchase date must be in Y-m-d format.');
         }
-    }
 
-    // ✅ Customer handling
-    $customerId = (int) $request['customer_id'];
-
-    if ($customerId > 0) {
-        $customer = $this->getOwnedCustomer($customerId, (int) $user->id);
-        if (!$customer) {
-            return $this->errorResponse(400, 'Customer not found.');
+        if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
+            return $this->errorResponse(400, 'Start service date must be in Y-m-d format.');
         }
-    } else {
-        $customer = $this->db
-            ->where('mobile', $request['customer_mobile'])
-            ->where('store_id', (int) $user->id)
-            ->get('customers')
-            ->row();
 
-        if (!$customer) {
-            if ($request['customer_name'] === '') {
-                return $this->errorResponse(400, 'Customer name is required.');
+        if (strlen($request['customer_mobile']) < 10) {
+            return $this->errorResponse(400, 'Please enter a valid customer mobile number.');
+        }
+
+        if ($price <= 0) {
+            return $this->errorResponse(400, 'Price must be greater than 0.');
+        }
+
+        if ($downPayment < 0 || $downPayment > $price) {
+            return $this->errorResponse(400, 'Down payment must be between 0 and order price.');
+        }
+
+        // ✅ EMI validation
+        if ($paymentType === 1) {
+            if ($emiMonths <= 0 || $request['emi_date'] === '') {
+                return $this->errorResponse(400, 'EMI month and EMI date are required for EMI orders.');
             }
 
-            $this->db->insert('customers', [
-                'store_id' => (int) $user->id,
-                'name' => $request['customer_name'],
-                'mobile' => $request['customer_mobile'],
-                'address' => $request['address'],
-            ]);
-
-            $customerId = (int) $this->db->insert_id();
-        } else {
-            $customerId = (int) $customer->id;
+            if (!$this->isValidDate($request['emi_date'])) {
+                return $this->errorResponse(400, 'EMI date must be in Y-m-d format.');
+            }
         }
-    }
 
-    // ✅ EMI Calculation
-    $emiAmount = ($paymentType === 1 && $emiMonths > 0)
-        ? round(($price - $downPayment) / $emiMonths, 2)
-        : 0;
+        // ✅ Customer handling
+        $customerId = (int) $request['customer_id'];
 
-    $this->db->trans_start();
+        if ($customerId > 0) {
+            $customer = $this->getOwnedCustomer($customerId, (int) $user->id);
+            if (!$customer) {
+                return $this->errorResponse(400, 'Customer not found.');
+            }
+        } else {
+            $customer = $this->db
+                ->where('mobile', $request['customer_mobile'])
+                ->where('store_id', (int) $user->id)
+                ->get('customers')
+                ->row();
 
-    // ✅ Insert Order
-    $this->db->insert('orders', [
-        'store_id' => (int) $user->id,
-        'customer_id' => $customerId,
-        'product_name' => $request['product_name'],
-        'product_modal' => $request['product_modal'],
-        'date_of_purchase' => $request['date_of_purchase'],
-        'price' => $price,
-        'down_payment' => $downPayment,
-        'emi_amount' => $emiAmount,
-        'emi_duration' => $emiMonths,
-        'payment_type' => $paymentType,
-        'service_interval' => $serviceInterval,
-        'total_services' => $totalServices,
-    ]);
+            if (!$customer) {
+                if ($request['customer_name'] === '') {
+                    return $this->errorResponse(400, 'Customer name is required.');
+                }
 
-    $orderId = (int) $this->db->insert_id();
+                $this->db->insert('customers', [
+                    'store_id' => (int) $user->id,
+                    'name' => $request['customer_name'],
+                    'mobile' => $request['customer_mobile'],
+                    'address' => $request['address'],
+                ]);
 
-    // ✅ 🔥 EXACT WEB LOGIC FOR SERVICE START DATE
-    $purchaseDate = $request['date_of_purchase'];
-    $startServiceDate = $request['start_service_date'];
+                $customerId = (int) $this->db->insert_id();
+            } else {
+                $customerId = (int) $customer->id;
+            }
+        }
 
-    if (empty($startServiceDate)) {
-        $startServiceDate = date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($purchaseDate)));
-    }
+        // ✅ EMI Calculation
+        $emiAmount = ($paymentType === 1 && $emiMonths > 0)
+            ? round(($price - $downPayment) / $emiMonths, 2)
+            : 0;
 
-    for ($i = 1; $i <= $totalServices; $i++) {
-        $serviceDate = date(
-            'Y-m-d',
-            strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
-        );
+        $this->db->trans_start();
 
-        $this->db->insert('service_log', [
-            'order_id' => $orderId,
+        // ✅ Insert Order
+        $this->db->insert('orders', [
+            'store_id' => (int) $user->id,
             'customer_id' => $customerId,
-            'service_number' => $i,
-            'assign_to' => 0,
-            'status' => 0,
-            'customer_status' => 0,
-            'service_date' => $serviceDate,
-            'created_at' => date('Y-m-d H:i:s'),
+            'product_name' => $request['product_name'],
+            'product_modal' => $request['product_modal'],
+            'date_of_purchase' => $request['date_of_purchase'],
+            'price' => $price,
+            'down_payment' => $downPayment,
+            'emi_amount' => $emiAmount,
+            'emi_duration' => $emiMonths,
+            'payment_type' => $paymentType,
+            'service_interval' => $serviceInterval,
+            'total_services' => $totalServices,
         ]);
-    }
 
-    // ✅ EMI Logic (same as before)
-    if ($paymentType === 1) {
-        for ($i = 1; $i <= $emiMonths; $i++) {
-            $this->db->insert('emi_logs', [
+        $orderId = (int) $this->db->insert_id();
+
+        // ✅ 🔥 EXACT WEB LOGIC FOR SERVICE START DATE
+        $purchaseDate = $request['date_of_purchase'];
+        $startServiceDate = $request['start_service_date'];
+
+        if (empty($startServiceDate)) {
+            $startServiceDate = date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($purchaseDate)));
+        }
+
+        for ($i = 1; $i <= $totalServices; $i++) {
+            $serviceDate = date(
+                'Y-m-d',
+                strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
+            );
+
+            $this->db->insert('service_log', [
                 'order_id' => $orderId,
                 'customer_id' => $customerId,
-                'emi_number' => $i,
+                'service_number' => $i,
+                'assign_to' => 0,
                 'status' => 0,
-                'status_customer' => 0,
-                'emi_date' => date(
-                    'Y-m-d',
-                    strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
-                ),
+                'customer_status' => 0,
+                'service_date' => $serviceDate,
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
         }
+
+        // ✅ EMI Logic (same as before)
+        if ($paymentType === 1) {
+            for ($i = 1; $i <= $emiMonths; $i++) {
+                $this->db->insert('emi_logs', [
+                    'order_id' => $orderId,
+                    'customer_id' => $customerId,
+                    'emi_number' => $i,
+                    'status' => 0,
+                    'status_customer' => 0,
+                    'emi_date' => date(
+                        'Y-m-d',
+                        strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
+                    ),
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
+
+        $this->db->trans_complete();
+
+        $order = $this->getOrderById($orderId, (int) $user->id);
+
+        http_response_code(200);
+        echo json_encode([
+            'code' => 200,
+            'status' => true,
+            'message' => 'Order added successfully.',
+            'data' => $this->buildOrderPayload($order),
+        ]);
     }
-
-    $this->db->trans_complete();
-
-    $order = $this->getOrderById($orderId, (int) $user->id);
-
-    http_response_code(200);
-    echo json_encode([
-        'code' => 200,
-        'status' => true,
-        'message' => 'Order added successfully.',
-        'data' => $this->buildOrderPayload($order),
-    ]);
-}
 
     public function check_customer_mobile()
     {

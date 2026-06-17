@@ -1,5 +1,5 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 class Publiccomplaint extends CI_Controller
 {
@@ -112,85 +112,85 @@ class Publiccomplaint extends CI_Controller
             'complain_details' => $details
         ]);
 
-      // ✅ Get inserted complaint ID
-$complaint_id = $this->db->insert_id();
+        // ✅ Get inserted complaint ID
+        $complaint_id = $this->db->insert_id();
 
-// ✅ Prepare notification data
-$type    = 'complaint';
-$title   = 'New Complaint Received';
-$message = $customer->name . ' raised a complaint for ' . $order->product_name;
+        // ✅ Prepare notification data
+        $type    = 'complaint';
+        $title   = 'New Complaint Received';
+        $message = $customer->name . ' raised a complaint for ' . $order->product_name;
 
-// ✅ Insert Notification
-$this->db->insert('notifications', [
-    'store_id'     => (int) $customer->store_id,
-    'type'         => $type,
-    'title'        => $title,
-    'message'      => $message,
-    'reference_id' => $complaint_id,
-    'is_read'      => 0,
-    'created_at'   => date('Y-m-d H:i:s')
-]);
+        // ✅ Insert Notification
+        $this->db->insert('notifications', [
+            'store_id'     => (int) $customer->store_id,
+            'type'         => $type,
+            'title'        => $title,
+            'message'      => $message,
+            'reference_id' => $complaint_id,
+            'is_read'      => 0,
+            'created_at'   => date('Y-m-d H:i:s')
+        ]);
 
-// ✅ Get notification ID
-$notification_id = $this->db->insert_id();
+        // ✅ Get notification ID
+        $notification_id = $this->db->insert_id();
 
-// ✅ Send Push Notification (to STORE OWNER)
-$this->send_expo_push(
-    $customer->store_id, // assuming store_id = user_id
-    $title,
-    $message,
-    [
-        'type' => $type,
-        'complaint_id' => $complaint_id,
-        'notification_id' => $notification_id
-    ]
-);
+        // ✅ Send Push Notification (to STORE OWNER)
+        $this->send_expo_push(
+            $customer->store_id, // assuming store_id = user_id
+            $title,
+            $message,
+            [
+                'type' => $type,
+                'complaint_id' => $complaint_id,
+                'notification_id' => $notification_id
+            ]
+        );
 
         $this->session->set_flashdata('success', 'Complaint submitted successfully.');
         redirect(site_url('complaint/' . $customer_id));
     }
 
-    private function send_expo_push($user_id,$title,$message,$data=[])
-{
+    private function send_expo_push($user_id, $title, $message, $data = [])
+    {
 
-    $tokenRow = $this->db
-        ->where('store_id',$user_id)
-        ->get('user_devices')
-        ->row();
+        $tokenRow = $this->db
+            ->where('store_id', $user_id)
+            ->get('user_devices')
+            ->row();
 
-    if(!$tokenRow){
-        return false;
+        if (!$tokenRow) {
+            return false;
+        }
+
+        $expo_token = $tokenRow->fcm_token;
+
+        $payload = [
+            'to' => $expo_token,
+            'title' => $title,
+            'body' => $message,
+            'sound' => 'default',
+            'priority' => 'high',
+            'data' => $data
+        ];
+
+        $ch = curl_init('https://exp.host/--/api/v2/push/send');
+
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json',
+                'Content-Type: application/json'
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload)
+        ]);
+
+        $result = curl_exec($ch);
+
+        curl_close($ch);
+
+        return $result;
     }
-
-    $expo_token = $tokenRow->fcm_token;
-
-    $payload = [
-        'to'=>$expo_token,
-        'title'=>$title,
-        'body'=>$message,
-        'sound'=>'default',
-        'priority'=>'high',
-        'data'=>$data
-    ];
-
-    $ch = curl_init('https://exp.host/--/api/v2/push/send');
-
-    curl_setopt_array($ch,[
-        CURLOPT_POST=>true,
-        CURLOPT_RETURNTRANSFER=>true,
-        CURLOPT_HTTPHEADER=>[
-            'Accept: application/json',
-            'Content-Type: application/json'
-        ],
-        CURLOPT_POSTFIELDS=>json_encode($payload)
-    ]);
-
-    $result = curl_exec($ch);
-
-    curl_close($ch);
-
-    return $result;
-}
 
     public function order($order_id = 0)
     {

@@ -228,12 +228,12 @@
 				<div class="login-heading">
 					<h5><?= isset($user_data['store_name']) ? $user_data['store_name'] : 'Filter Book' ?> Panel Login
 					</h5>
-					<p>Login with admin or super admin details to continue.</p>
+					<p>Enter your mobile number to receive OTP.</p>
 				</div>
 			</div>
 
 			<div class="login-form-wrap">
-				<form id="loginForm" class="row g-3 needs-validation" action="<?= site_url('admin/login') ?>"
+				<form id="loginForm" class="row g-3 needs-validation" action="<?= site_url('admin/send-login-otp') ?>"
 					method="post" novalidate>
 
 					<div class="col-12">
@@ -242,7 +242,7 @@
 						<div class="invalid-feedback">Please enter your mobile number.</div>
 					</div>
 
-					<div class="col-12">
+					<!-- <div class="col-12">
 						<div class="d-flex justify-content-between">
 							<label class="form-label">Password</label>
 							<a href="<?= site_url('forgot_password') ?>" id="forgotPasswordLink"
@@ -254,14 +254,14 @@
 							<span class="input-group-text"><i class='bx bx-hide'></i></span>
 						</div>
 						<div class="invalid-feedback">Password is required.</div>
-					</div>
+					</div> -->
 
 					<div class="col-12">
-						<button type="submit" class="btn btn-primary w-100">Sign In</button>
+						<button type="submit" class="btn btn-primary w-100">Send OTP</button>
 					</div>
 
 					<div class="login-footer-note">
-						New here? <a href="<?= site_url('admin/sign_up'); ?>" class="forgot-link">Create account</a>
+						New here? <a href="<?= site_url('admin/sign_up'); ?>" class="forgot-link">Create Account</a>
 					</div>
 				</form>
 			</div>
@@ -274,25 +274,7 @@
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 	<script>
-		$(document).ready(function () {
-			var $passwordField = $('input[name="password"]');
-			$passwordField.attr('placeholder', '');
-			$passwordField.attr('autocomplete', 'new-password');
-			$passwordField.val('');
-
-			// Password Toggle
-			$("#show_hide_password span").on('click', function (e) {
-				let input = $(this).siblings('input');
-				let icon = $(this).find('i');
-				if (input.attr("type") == "text") {
-					input.attr('type', 'password');
-					icon.addClass("bx-hide").removeClass("bx-show");
-				} else {
-					input.attr('type', 'text');
-					icon.removeClass("bx-hide").addClass("bx-show");
-				}
-			});
-
+		$(document).ready(function() {
 			// Intl-Tel-Input
 			var input = document.querySelector("#inputMobile");
 			var iti = window.intlTelInput(input, {
@@ -302,23 +284,24 @@
 			});
 
 			// Form Submit Logic
-			$("#loginForm").on("submit", function (e) {
-				var mobileValue = (input.value || '').replace(/\D/g, '');
-				var passwordValue = ($passwordField.val() || '').trim();
+			$("#loginForm").on("submit", function(e) {
 
-				if (mobileValue === '' || passwordValue === '' || this.checkValidity() === false) {
+				var mobileValue =
+					(input.value || '')
+					.replace(/\D/g, '');
+
+				if (
+					mobileValue.length !== 10 ||
+					this.checkValidity() === false
+				) {
 					e.preventDefault();
 					e.stopPropagation();
 				}
-				$(this).addClass('was-validated');
-				// Number processing
-				input.value = mobileValue;
-			});
 
-			// Auto-hide Alerts
-			setTimeout(() => {
-				$('.alert').fadeOut('slow');
-			}, 4000);
+				input.value = mobileValue;
+
+				$(this).addClass('was-validated');
+			});
 
 		});
 	</script>

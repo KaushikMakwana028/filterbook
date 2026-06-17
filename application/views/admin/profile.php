@@ -1361,119 +1361,119 @@
 
 
 
-                        <div class="form-body">
-                            <div class="form-grid">
+                    <div class="form-body">
+                        <div class="form-grid">
 
-                                <!-- SECTION: Basic Info -->
-                                <div class="form-section">
-                                    <span class="form-section-label">Basic Information</span>
-                                    <div class="form-section-line"></div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Store Name <span class="required">*</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fas fa-store input-icon"></i>
-                                        <input type="text" name="store_name" class="form-control"
-                                            value="<?= htmlspecialchars($user->store_name) ?>"
-                                            placeholder="Enter store name" required>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Full Name <span class="required">*</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fas fa-user input-icon"></i>
-                                        <input type="text" name="name" class="form-control"
-                                            value="<?= htmlspecialchars($user->name) ?>" placeholder="Enter full name"
-                                            required>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Email Address <span class="required">*</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fas fa-envelope input-icon"></i>
-                                        <input type="email" name="email" class="form-control"
-                                            value="<?= htmlspecialchars($user->email) ?>"
-                                            placeholder="Enter email address" required>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Mobile Number
-                                        <span class="label-hint">10 digits only</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fas fa-phone input-icon"></i>
-                                        <input type="text" name="mobile" class="form-control"
-                                            value="<?= htmlspecialchars($displayMobile) ?>"
-                                            placeholder="Enter 10 digit mobile number" maxlength="10"
-                                            inputmode="numeric" pattern="[0-9]{10}">
-                                    </div>
-                                </div>
-
-                                <div class="form-group full-width">
-                                    <label class="form-label">
-                                        Store Address
-                                        <span class="label-hint">Optional</span>
-                                    </label>
-                                    <textarea name="address" class="form-control"
-                                        style="padding-left: 40px;"
-                                        placeholder="Enter your store address"
-                                        rows="2"><?= htmlspecialchars($user->address ?? '') ?></textarea>
-                                </div>
-
-                                <!-- SECTION: Social Links -->
-                                <div class="form-section">
-                                    <span class="form-section-label">Social Links</span>
-                                    <div class="form-section-line"></div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Instagram
-                                        <span class="label-hint">Optional</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fab fa-instagram input-icon" style="color: #e11d48;"></i>
-                                        <input type="url" name="instagram" class="form-control"
-                                            value="<?= htmlspecialchars($user->instagram ?? '') ?>"
-                                            placeholder="https://instagram.com/yourpage">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        Facebook
-                                        <span class="label-hint">Optional</span>
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <i class="fab fa-facebook-f input-icon" style="color: #2563eb;"></i>
-                                        <input type="url" name="facebook" class="form-control"
-                                            value="<?= htmlspecialchars($user->facebook ?? '') ?>"
-                                            placeholder="https://facebook.com/yourpage">
-                                    </div>
-                                </div>
-
+                            <!-- SECTION: Basic Info -->
+                            <div class="form-section">
+                                <span class="form-section-label">Basic Information</span>
+                                <div class="form-section-line"></div>
                             </div>
-                        </div>
 
-                        <div class="form-footer">
-                            <button type="reset" class="btn btn-secondary" id="resetBtn">
-                                <i class="fas fa-undo"></i> Reset
-                            </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-check"></i> Save Changes
-                            </button>
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Store Name <span class="required">*</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-store input-icon"></i>
+                                    <input type="text" name="store_name" class="form-control"
+                                        value="<?= htmlspecialchars($user->store_name) ?>"
+                                        placeholder="Enter store name" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Full Name <span class="required">*</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-user input-icon"></i>
+                                    <input type="text" name="name" class="form-control"
+                                        value="<?= htmlspecialchars($user->name) ?>" placeholder="Enter full name"
+                                        required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Email Address <span class="required">*</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-envelope input-icon"></i>
+                                    <input type="email" name="email" class="form-control"
+                                        value="<?= htmlspecialchars($user->email) ?>"
+                                        placeholder="Enter email address" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Mobile Number
+                                    <span class="label-hint">10 digits only</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fas fa-phone input-icon"></i>
+                                    <input type="text" name="mobile" class="form-control"
+                                        value="<?= htmlspecialchars($displayMobile) ?>"
+                                        placeholder="Enter 10 digit mobile number" maxlength="10"
+                                        inputmode="numeric" pattern="[0-9]{10}">
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label class="form-label">
+                                    Store Address
+                                    <span class="label-hint">Optional</span>
+                                </label>
+                                <textarea name="address" class="form-control"
+                                    style="padding-left: 40px;"
+                                    placeholder="Enter your store address"
+                                    rows="2"><?= htmlspecialchars($user->address ?? '') ?></textarea>
+                            </div>
+
+                            <!-- SECTION: Social Links -->
+                            <div class="form-section">
+                                <span class="form-section-label">Social Links</span>
+                                <div class="form-section-line"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Instagram
+                                    <span class="label-hint">Optional</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fab fa-instagram input-icon" style="color: #e11d48;"></i>
+                                    <input type="url" name="instagram" class="form-control"
+                                        value="<?= htmlspecialchars($user->instagram ?? '') ?>"
+                                        placeholder="https://instagram.com/yourpage">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    Facebook
+                                    <span class="label-hint">Optional</span>
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="fab fa-facebook-f input-icon" style="color: #2563eb;"></i>
+                                    <input type="url" name="facebook" class="form-control"
+                                        value="<?= htmlspecialchars($user->facebook ?? '') ?>"
+                                        placeholder="https://facebook.com/yourpage">
+                                </div>
+                            </div>
+
                         </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <button type="reset" class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Save Changes
+                        </button>
+                    </div>
 
                 </div>
 

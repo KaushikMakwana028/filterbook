@@ -173,14 +173,17 @@ class Login extends CI_Controller
 	private function requireAdminSession()
 	{
 		$admin = $this->session->userdata('admin');
+		$adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : (is_object($admin) ? (int) ($admin->id ?? 0) : 0);
+		$role = is_array($admin) ? (int) ($admin['role'] ?? 0) : (is_object($admin) ? (int) ($admin->role ?? 0) : 0);
 
-		if (!$admin) {
+		if ($adminId <= 0 || $role !== 2) {
+			$this->session->unset_userdata('admin');
 			$this->session->set_flashdata('error', 'Please sign in first.');
 			redirect(site_url('admin/login'));
 		}
 
 		$this->load->library('subscription_guard');
-		$this->subscription_guard->enforce((int) $admin['id']);
+		$this->subscription_guard->enforce($adminId);
 
 		return $admin;
 	}
@@ -188,23 +191,29 @@ class Login extends CI_Controller
 	private function getExistingPanelSessionUrl()
 	{
 		if ($this->session->userdata('super_admin')) {
-			return site_url('super-admin/dashboard');
+			$superAdmin = $this->session->userdata('super_admin');
+			$superAdminId = is_array($superAdmin) ? (int) ($superAdmin['id'] ?? 0) : (is_object($superAdmin) ? (int) ($superAdmin->id ?? 0) : 0);
+			$role = is_array($superAdmin) ? (int) ($superAdmin['role'] ?? 0) : (is_object($superAdmin) ? (int) ($superAdmin->role ?? 0) : 0);
+
+			if ($superAdminId > 0 && $role === 1) {
+				return site_url('super-admin/dashboard');
+			}
 		}
 
 		if ($this->session->userdata('admin')) {
 			$admin = $this->session->userdata('admin');
 			$adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : (is_object($admin) ? (int) ($admin->id ?? 0) : 0);
+			$role = is_array($admin) ? (int) ($admin['role'] ?? 0) : (is_object($admin) ? (int) ($admin->role ?? 0) : 0);
 
-			if ($adminId > 0) {
+			if ($adminId > 0 && $role === 2) {
 				$this->load->model('Plan_model');
 				$planSummary = $this->Plan_model->get_plan_summary($adminId);
 
 				if (!empty($planSummary['is_expired'])) {
 					return site_url('admin/plan');
 				}
+				return site_url('admin/dashboard');
 			}
-
-			return site_url('admin/dashboard');
 		}
 
 		return '';
@@ -233,7 +242,6 @@ class Login extends CI_Controller
 	public function index()
 	{
 		$this->form_validation->set_rules('mobile', 'mobile', 'trim|required');
-		$this->form_validation->set_rules('password', 'password', 'trim|required');
 
 		if ($this->form_validation->run() === true) {
 			$plainPassword = $this->input->post('password');
@@ -315,28 +323,22 @@ class Login extends CI_Controller
 			$this->form_validation->set_rules('store_name', 'Store Name', 'trim|required');
 			$this->form_validation->set_rules('email', 'Email Address', 'trim|required|valid_email');
 			$this->form_validation->set_rules('mobile', 'Mobile Number', 'trim|required');
-			$this->form_validation->set_rules('password', 'Password', 'trim|required|min_length[6]');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'trim|required|matches[password]');
 
 			if ($this->form_validation->run() !== true) {
 				$this->load->view('admin/sign_up.php', $data);
 				return;
 			}
 
-			$password = $this->input->post('password');
-			$confirm_password = $this->input->post('confirm_password');
 			$mobile = $this->normalizeMobile($this->input->post('mobile'));
 			$email = trim((string) $this->input->post('email'));
 			$username = trim((string) $this->input->post('username'));
 			$storeName = trim((string) $this->input->post('store_name'));
 
-			if ($username === '' || $storeName === '' || $email === '' || $mobile === '' || $password === '' || $confirm_password === '') {
+			if ($username === '' || $storeName === '' || $email === '' || $mobile === '') {
 				$data['custom_errors']['username'] = $username === '' ? 'Username is required.' : '';
 				$data['custom_errors']['store_name'] = $storeName === '' ? 'Store name is required.' : '';
 				$data['custom_errors']['email'] = $email === '' ? 'Email address is required.' : '';
 				$data['custom_errors']['mobile'] = $mobile === '' ? 'Mobile number is required.' : '';
-				$data['custom_errors']['password'] = $password === '' ? 'Password is required.' : '';
-				$data['custom_errors']['confirm_password'] = $confirm_password === '' ? 'Confirm password is required.' : '';
 				$this->load->view('admin/sign_up.php', $data);
 				return;
 			}
@@ -349,12 +351,6 @@ class Login extends CI_Controller
 
 			if (strlen($mobile) < 10) {
 				$data['custom_errors']['mobile'] = 'Please enter a valid mobile number.';
-				$this->load->view('admin/sign_up.php', $data);
-				return;
-			}
-
-			if ($password !== $confirm_password) {
-				$data['custom_errors']['confirm_password'] = 'Password and confirm password do not match.';
 				$this->load->view('admin/sign_up.php', $data);
 				return;
 			}
@@ -382,30 +378,140 @@ class Login extends CI_Controller
 				'mobile' => $mobile,
 				'role' => 2,
 				'isActive' => 1,
-				'password' => md5($password),
 				'created_on' => date('Y-m-d H:i:s'),
 			);
 
-			$insert_id = $this->general_model->insert('users', $data);
+			$this->session->set_userdata(
+				'register_form_data',
+				$data
+			);
 
-			if ($insert_id) {
-				$this->session->set_flashdata('success', 'Register successfully!');
-				$user = $this->general_model->getOne('users', array('id' => $insert_id));
+			$otp = rand(100000, 999999);
 
-				$this->load->model('Plan_model');
-				$this->Plan_model->get_or_create_subscription((int) $insert_id);
+			$this->session->set_userdata(
+				'register_otp',
+				$otp
+			);
 
-				$this->session->set_userdata('admin', $this->buildUserSession($user));
-				$this->session->unset_userdata('super_admin');
-				redirect(site_url('admin/dashboard'));
-			}
+			$this->_send_otp_via_sms(
+				$mobile,
+				$otp
+			);
 
-			$data['custom_errors']['general'] = 'Something went wrong. Try again after sometime.';
-			$this->load->view('admin/sign_up.php', $data);
+			$data['otp_type'] = 'register';
+			$data['mobile']   = $mobile;
+
+			$this->load->view(
+				'admin/otp_view',
+				$data
+			);
+
 			return;
 		}
 
 		$this->load->view('admin/sign_up.php', $data);
+	}
+
+	public function verify_register_otp()
+	{
+		$entered_otp = $this->input->post('otp');
+
+		$session_otp =
+			$this->session->userdata('register_otp');
+
+		$form_data =
+			$this->session->userdata('register_form_data');
+
+		if (!$form_data || !$session_otp) {
+
+			redirect('admin/sign_up');
+		}
+
+		if ($entered_otp != $session_otp) {
+
+			$data['error'] = 'Invalid OTP';
+			$data['otp_type'] = 'register';
+			$data['mobile'] = $form_data['mobile'];
+
+			$this->load->view('admin/otp_view', $data);
+
+			return;
+		}
+
+		$insert_id =
+			$this->general_model->insert(
+				'users',
+				$form_data
+			);
+
+		$user = $this->db
+			->where('id', $insert_id)
+			->get('users')
+			->row();
+
+		$this->session->set_userdata(
+			'admin',
+			$this->buildUserSession($user)
+		);
+
+		$this->session->unset_userdata(
+			'register_otp'
+		);
+
+		$this->session->unset_userdata(
+			'register_form_data'
+		);
+
+		redirect('admin/dashboard');
+	}
+
+
+	public function resend_otp($type = 'login')
+	{
+		if ($type == 'register') {
+			$form_data =
+				$this->session
+				->userdata('register_form_data');
+
+			$mobile = $form_data['mobile'];
+
+			$otp = rand(100000, 999999);
+
+			$this->session->set_userdata(
+				'register_otp',
+				$otp
+			);
+
+			$this->_send_otp_via_sms(
+				$mobile,
+				$otp
+			);
+		} else {
+			$mobile =
+				$this->session
+				->userdata('login_mobile');
+
+			$otp = rand(100000, 999999);
+
+			$this->session->set_userdata(
+				'login_otp',
+				$otp
+			);
+
+			$this->_send_otp_via_sms(
+				$mobile,
+				$otp
+			);
+		}
+
+		$data['success'] = 'OTP resent';
+		$data['otp_type'] = $type;
+		$data['mobile'] = $mobile;
+
+		$this->load->view(
+			'admin/otp_view',
+			$data
+		);
 	}
 
 	public function logout()
@@ -426,173 +532,169 @@ class Login extends CI_Controller
 	}
 
 	public function reset_password_page()
-{
-    $token = $this->input->get('token');
+	{
+		$token = $this->input->get('token');
 
-    // No token → redirect
-    if (empty($token)) {
-        $this->session->set_flashdata('error', 'Invalid or missing reset link.');
-        redirect(site_url('admin/login'));
-        return;
-    }
+		// No token → redirect
+		if (empty($token)) {
+			$this->session->set_flashdata('error', 'Invalid or missing reset link.');
+			redirect(site_url('admin/login'));
+			return;
+		}
 
-    // Decode & validate token
-    $decoded = json_decode(base64_decode(urldecode($token)), true);
+		// Decode & validate token
+		$decoded = json_decode(base64_decode(urldecode($token)), true);
 
-    if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
-        $this->session->set_flashdata('error', 'Invalid reset link.');
-        redirect(site_url('admin/login'));
-        return;
-    }
+		if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
+			$this->session->set_flashdata('error', 'Invalid reset link.');
+			redirect(site_url('admin/login'));
+			return;
+		}
 
-    // Check expiry
-    if (time() > $decoded['expire']) {
-        $data['step']    = 'expired';
-        $data['token']   = $token;
-        $this->load->view('admin/forgot_password', $data);
-        return;
-    }
+		// Check expiry
+		if (time() > $decoded['expire']) {
+			$data['step']    = 'expired';
+			$data['token']   = $token;
+			$this->load->view('admin/forgot_password', $data);
+			return;
+		}
 
-    // Check user exists
-    $user = $this->db->get_where('users', ['id' => $decoded['user_id']])->row_array();
+		// Check user exists
+		$user = $this->db->get_where('users', ['id' => $decoded['user_id']])->row_array();
 
-    if (!$user) {
-        $this->session->set_flashdata('error', 'User not found.');
-        redirect(site_url('admin/login'));
-        return;
-    }
+		if (!$user) {
+			$this->session->set_flashdata('error', 'User not found.');
+			redirect(site_url('admin/login'));
+			return;
+		}
 
-    // All good → show reset form
-    $data['step']    = 'reset';
-    $data['token']   = $token;
-    $data['user_id'] = $decoded['user_id'];
-    $this->load->view('admin/forgot_password', $data);
-}
+		// All good → show reset form
+		$data['step']    = 'reset';
+		$data['token']   = $token;
+		$data['user_id'] = $decoded['user_id'];
+		$this->load->view('admin/forgot_password', $data);
+	}
 	public function reset_password()
-{
-    header('Content-Type: application/json');
+	{
+		header('Content-Type: application/json');
 
-    /* -------------------------
+		/* -------------------------
        ONLY ALLOW POST
     ------------------------- */
-    // $methodError = $this->ensureMethod('POST');
-    // if ($methodError !== null) {
-    //     return $methodError;
-    // }
+		// $methodError = $this->ensureMethod('POST');
+		// if ($methodError !== null) {
+		//     return $methodError;
+		// }
 
-    /* -------------------------
+		/* -------------------------
        GET INPUT
     ------------------------- */
-    $input = json_decode(file_get_contents('php://input'), true);
-    $token    = trim((string)($input['token'] ?? ''));
-    $password = trim((string)($input['password'] ?? ''));
-    $confirm  = trim((string)($input['confirm_password'] ?? ''));
+		$input = json_decode(file_get_contents('php://input'), true);
+		$token    = trim((string)($input['token'] ?? ''));
+		$password = trim((string)($input['password'] ?? ''));
+		$confirm  = trim((string)($input['confirm_password'] ?? ''));
 
-    /* -------------------------
+		/* -------------------------
        VALIDATION
     ------------------------- */
-    if (empty($token)) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Reset token is required',
-            'data'    => null
-        ]));
-    }
+		if (empty($token)) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Reset token is required',
+				'data'    => null
+			]));
+		}
 
-    if (empty($password)) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Password is required',
-            'data'    => null
-        ]));
-    }
+		if (empty($password)) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Password is required',
+				'data'    => null
+			]));
+		}
 
-    if (strlen($password) < 6) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Password must be at least 6 characters',
-            'data'    => null
-        ]));
-    }
+		if (strlen($password) < 6) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Password must be at least 6 characters',
+				'data'    => null
+			]));
+		}
 
-    if ($password !== $confirm) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Passwords do not match',
-            'data'    => null
-        ]));
-    }
+		if ($password !== $confirm) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Passwords do not match',
+				'data'    => null
+			]));
+		}
 
-    /* -------------------------
+		/* -------------------------
        DECODE & VALIDATE TOKEN
     ------------------------- */
-    $decoded = json_decode(base64_decode($token), true);
+		$decoded = json_decode(base64_decode($token), true);
 
-    if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Invalid reset token',
-            'data'    => null
-        ]));
-    }
+		if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Invalid reset token',
+				'data'    => null
+			]));
+		}
 
-    if (time() > $decoded['expire']) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Reset link has expired. Please request a new one',
-            'data'    => null
-        ]));
-    }
+		if (time() > $decoded['expire']) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'Reset link has expired. Please request a new one',
+				'data'    => null
+			]));
+		}
 
-    /* -------------------------
+		/* -------------------------
        CHECK USER EXISTS
     ------------------------- */
-    $user = $this->db
-        ->get_where('users', ['id' => $decoded['user_id']])
-        ->row_array();
+		$user = $this->db
+			->get_where('users', ['id' => $decoded['user_id']])
+			->row_array();
 
-    if (!$user) {
-        return $this->output->set_output(json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'User not found',
-            'data'    => null
-        ]));
-    }
+		if (!$user) {
+			return $this->output->set_output(json_encode([
+				'code'    => 400,
+				'status'  => false,
+				'message' => 'User not found',
+				'data'    => null
+			]));
+		}
 
-    /* -------------------------
+		/* -------------------------
        UPDATE PASSWORD (MD5)
     ------------------------- */
-    $this->db->where('id', $decoded['user_id']);
-    $this->db->update('users', [
-        'password' => md5($password)
-    ]);
+		$this->db->where('id', $decoded['user_id']);
+		if ($this->db->affected_rows() < 1) {
+			return $this->output->set_output(json_encode([
+				'code'    => 500,
+				'status'  => false,
+				'message' => 'Failed to update password. Please try again',
+				'data'    => null
+			]));
+		}
 
-    if ($this->db->affected_rows() < 1) {
-        return $this->output->set_output(json_encode([
-            'code'    => 500,
-            'status'  => false,
-            'message' => 'Failed to update password. Please try again',
-            'data'    => null
-        ]));
-    }
-
-    /* -------------------------
+		/* -------------------------
        SUCCESS
     ------------------------- */
-    return $this->output->set_output(json_encode([
-        'code'    => 200,
-        'status'  => true,
-        'message' => 'Password updated successfully. You can now login.',
-        'data'    => null
-    ]));
-}
+		return $this->output->set_output(json_encode([
+			'code'    => 200,
+			'status'  => true,
+			'message' => 'Password updated successfully. You can now login.',
+			'data'    => null
+		]));
+	}
 
 	public function change_password()
 	{
@@ -606,18 +708,6 @@ class Login extends CI_Controller
 	public function change_password_update()
 	{
 		$admin = $this->requireAdminSession();
-		$password = (string) $this->input->post('password');
-		$confirmPassword = (string) $this->input->post('confirm_password');
-
-		if ($password === '' || $confirmPassword === '') {
-			$this->session->set_flashdata('error', 'Password and confirm password are required.');
-			redirect(site_url('change_password'));
-		}
-
-		if ($password !== $confirmPassword) {
-			$this->session->set_flashdata('error', 'Password and confirm password do not match.');
-			redirect(site_url('change_password'));
-		}
 
 		$user = $this->db
 			->where('id', (int) $admin['id'])
@@ -631,7 +721,6 @@ class Login extends CI_Controller
 		}
 
 		$this->db->where('id', (int) $user->id);
-		$updated = $this->db->update('users', ['password' => md5($password)]);
 
 		if ($updated) {
 			$this->session->set_flashdata('success', 'Password changed successfully.');
@@ -642,12 +731,10 @@ class Login extends CI_Controller
 		redirect(site_url('change_password'));
 	}
 
-	
+
 
 	public function update_password()
 	{
-		$password = $this->input->post('password');
-		$confirm_password = $this->input->post('confirm_password');
 		$store_id = $this->input->post('store_id');
 		$hashed_password = md5($password);
 		$this->db->where('id', $store_id);
@@ -658,5 +745,140 @@ class Login extends CI_Controller
 		} else {
 			echo json_encode(['status' => 'error', 'message' => 'Failed to update password']);
 		}
+	}
+
+	private function _send_otp_via_sms($mobileNo, $otp)
+	{
+		$message = "Hi $mobileNo\n\nYour Verification OTP is $otp Do not share this OTP with anyone for security reasons.\n\nRegards\nOMKARENT";
+
+		$params = [
+			'user'      => 'Fitcketsp',
+			'key'       => '81a6b2f99cXX',
+			'mobile'    => '91' . $mobileNo,
+			'message'   => $message,
+			'senderid'  => 'OENTER',
+			'accusage'  => '1',
+			'entityid'  => '1401487200000053882',
+			'tempid'    => '1407168611506367587'
+		];
+
+		$url = 'http://mobicomm.dove-sms.com/submitsms.jsp?' . http_build_query($params);
+
+		$ch = curl_init();
+
+		curl_setopt($ch, CURLOPT_URL, $url);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+		$response = curl_exec($ch);
+
+		if (curl_errno($ch)) {
+			curl_close($ch);
+			return false;
+		}
+
+		curl_close($ch);
+
+		return true;
+	}
+
+
+	public function send_login_otp()
+	{
+		$mobile = preg_replace('/\D/', '', $this->input->post('mobile'));
+
+		if (strlen($mobile) != 10) {
+
+			$this->session->set_flashdata('error', 'Invalid mobile number');
+			redirect('admin/login');
+		}
+
+		$user = $this->db
+			->where('mobile', $mobile)
+			->where_in('role', [1, 2])
+			->where('isActive', 1)
+			->get('users')
+			->row();
+
+		if (!$user) {
+
+			$this->session->set_flashdata(
+				'error',
+				'Mobile number not registered.'
+			);
+
+			redirect('admin/sign_up');
+		}
+
+		$otp = rand(100000, 999999);
+
+		$this->session->set_userdata('login_otp', $otp);
+		$this->session->set_userdata('login_mobile', $mobile);
+
+		if (!$this->_send_otp_via_sms($mobile, $otp)) {
+
+			$this->session->set_flashdata(
+				'error',
+				'OTP sending failed'
+			);
+
+			redirect('admin/login');
+		}
+
+		$data['otp_type'] = 'login';
+		$data['mobile']   = $mobile;
+
+		$this->load->view('admin/otp_view', $data);
+	}
+
+
+	public function verify_login_otp()
+	{
+		$otp = $this->input->post('otp');
+
+		$session_otp = $this->session->userdata('login_otp');
+
+		$mobile = $this->session->userdata('login_mobile');
+
+		if (!$session_otp || !$mobile) {
+
+			$this->session->set_flashdata(
+				'error',
+				'Session expired'
+			);
+
+			redirect('admin/login');
+		}
+
+		if ($otp != $session_otp) {
+
+			$data['error'] = 'Invalid OTP';
+			$data['otp_type'] = 'login';
+			$data['mobile'] = $mobile;
+
+			$this->load->view('admin/otp_view', $data);
+			return;
+		}
+
+		$user = $this->db
+			->where('mobile', $mobile)
+			->where_in('role', [1, 2])
+			->where('isActive', 1)
+			->get('users')
+			->row();
+
+		if (!$user) {
+
+			$this->session->set_flashdata(
+				'error',
+				'Account not found'
+			);
+
+			redirect('admin/login');
+		}
+
+		$this->session->unset_userdata('login_otp');
+		$this->session->unset_userdata('login_mobile');
+
+		$this->redirectUserByRole($user);
 	}
 }

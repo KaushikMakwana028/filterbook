@@ -1,5 +1,5 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 class Customer_model extends CI_Model
 {
@@ -23,8 +23,8 @@ class Customer_model extends CI_Model
         return $this->db->select('id, name, mobile, address')
             ->where('store_id', (int) $store_id)
             ->group_start()
-                ->like('name', $query)
-                ->or_like('mobile', $query)
+            ->like('name', $query)
+            ->or_like('mobile', $query)
             ->group_end()
             ->limit(10)
             ->get('customers')

@@ -78,6 +78,7 @@
                 background: var(--bg-primary) !important;
                 color: var(--text-primary) !important;
             }
+
             .acs-wrap {
                 max-width: 960px;
                 margin: 0 auto;
@@ -213,6 +214,7 @@
             .acs-field {
                 position: relative;
             }
+
             .customer-suggestions-list {
                 position: absolute;
                 top: 100%;
@@ -340,78 +342,80 @@
 </div>
 
 <script>
-$(document).ready(function() {
-    var nameInput = $('#customer_name');
-    var mobileInput = $('#mobile');
-    var addressInput = $('#address');
-    
-    var nameSuggestions = $('<div class="customer-suggestions-list"></div>');
-    var mobileSuggestions = $('<div class="customer-suggestions-list"></div>');
-    
-    nameInput.after(nameSuggestions);
-    mobileInput.after(mobileSuggestions);
-    
-    var searchUrl = "<?= site_url('admin/service/search_customers') ?>";
-    var timer = null;
+    $(document).ready(function() {
+        var nameInput = $('#customer_name');
+        var mobileInput = $('#mobile');
+        var addressInput = $('#address');
 
-    function handleSearch(input, dropdown) {
-        var query = input.val().trim();
-        if (query.length < 2) {
-            dropdown.hide().empty();
-            return;
-        }
+        var nameSuggestions = $('<div class="customer-suggestions-list"></div>');
+        var mobileSuggestions = $('<div class="customer-suggestions-list"></div>');
 
-        clearTimeout(timer);
-        timer = setTimeout(function() {
-            $.ajax({
-                url: searchUrl,
-                type: 'GET',
-                data: { q: query },
-                dataType: 'json',
-                success: function(data) {
-                    dropdown.empty();
-                    if (data.length > 0) {
-                        data.forEach(function(cust) {
-                            var item = $('<div class="customer-suggestion-item"></div>');
-                            item.append('<div class="customer-suggestion-name">' + cust.name + '</div>');
-                            item.append('<div class="customer-suggestion-details"><span><i class="bx bx-phone"></i> ' + cust.mobile + '</span><span><i class="bx bx-map"></i> ' + (cust.address || 'N/A') + '</span></div>');
-                            
-                            item.on('click', function(e) {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                
-                                $('#customer_id').val(cust.id);
-                                nameInput.val(cust.name);
-                                mobileInput.val(cust.mobile);
-                                addressInput.val(cust.address || '');
-                                
-                                $('.customer-suggestions-list').hide().empty();
+        nameInput.after(nameSuggestions);
+        mobileInput.after(mobileSuggestions);
+
+        var searchUrl = "<?= site_url('admin/service/search_customers') ?>";
+        var timer = null;
+
+        function handleSearch(input, dropdown) {
+            var query = input.val().trim();
+            if (query.length < 2) {
+                dropdown.hide().empty();
+                return;
+            }
+
+            clearTimeout(timer);
+            timer = setTimeout(function() {
+                $.ajax({
+                    url: searchUrl,
+                    type: 'GET',
+                    data: {
+                        q: query
+                    },
+                    dataType: 'json',
+                    success: function(data) {
+                        dropdown.empty();
+                        if (data.length > 0) {
+                            data.forEach(function(cust) {
+                                var item = $('<div class="customer-suggestion-item"></div>');
+                                item.append('<div class="customer-suggestion-name">' + cust.name + '</div>');
+                                item.append('<div class="customer-suggestion-details"><span><i class="bx bx-phone"></i> ' + cust.mobile + '</span><span><i class="bx bx-map"></i> ' + (cust.address || 'N/A') + '</span></div>');
+
+                                item.on('click', function(e) {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+
+                                    $('#customer_id').val(cust.id);
+                                    nameInput.val(cust.name);
+                                    mobileInput.val(cust.mobile);
+                                    addressInput.val(cust.address || '');
+
+                                    $('.customer-suggestions-list').hide().empty();
+                                });
+                                dropdown.append(item);
                             });
-                            dropdown.append(item);
-                        });
-                        dropdown.show();
-                    } else {
-                        dropdown.hide();
+                            dropdown.show();
+                        } else {
+                            dropdown.hide();
+                        }
                     }
-                }
-            });
-        }, 250);
-    }
-
-    nameInput.on('input', function() {
-        $('#customer_id').val('');
-        handleSearch(nameInput, nameSuggestions);
-    });
-
-    mobileInput.on('input', function() {
-        $('#customer_id').val('');
-        handleSearch(mobileInput, mobileSuggestions);
-    });
-
-    $(document).on('click', function(e) {
-        if (!$(e.target).closest('.acs-field').length) {
-            $('.customer-suggestions-list').hide();
+                });
+            }, 250);
         }
+
+        nameInput.on('input', function() {
+            $('#customer_id').val('');
+            handleSearch(nameInput, nameSuggestions);
+        });
+
+        mobileInput.on('input', function() {
+            $('#customer_id').val('');
+            handleSearch(mobileInput, mobileSuggestions);
+        });
+
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.acs-field').length) {
+                $('.customer-suggestions-list').hide();
+            }
+        });
     });
-});
 </script>

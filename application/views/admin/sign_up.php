@@ -186,7 +186,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-6">
+                            <!-- <div class="col-md-6">
                                 <label class="form-label">Password</label>
                                 <div class="input-group has-validation" id="show_hide_password">
                                     <input type="password"
@@ -210,7 +210,7 @@
                                 <div class="invalid-feedback">
                                     <?= $confirmPasswordError !== '' ? strip_tags($confirmPasswordError) : 'Confirm password is required and must match password.'; ?>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="col-12 mt-4">
                                 <button type="submit" class="btn btn-primary w-100 shadow-sm">Complete
@@ -235,10 +235,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/intlTelInput.min.js"></script>
 
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             // Password Toggle Logic
             function togglePassword(containerId) {
-                $(`#${containerId} a`).on('click', function (e) {
+                $(`#${containerId} a`).on('click', function(e) {
                     e.preventDefault();
                     let input = $(`#${containerId} input`);
                     let icon = $(`#${containerId} i`);
@@ -262,27 +262,22 @@
                 utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/utils.js"
             });
 
-            input.addEventListener('input', function () {
+            input.addEventListener('input', function() {
                 this.value = this.value.replace(/\D/g, '').slice(0, 10);
                 $(this).removeClass('is-invalid');
             });
 
-            $('#registerForm input').on('input', function () {
+            $('#registerForm input').on('input', function() {
                 $(this).removeClass('is-invalid');
             });
 
             // Form Submit Logic
-            $("#registerForm").on("submit", function (e) {
+            $("#registerForm").on("submit", function(e) {
                 var mobileNumber = (input.value || '').replace(/\D/g, '');
-                var password = ($("#passInput").val() || '').trim();
-                var confirmPassword = ($('input[name="confirm_password"]').val() || '').trim();
 
                 if (
                     !this.checkValidity() ||
-                    mobileNumber.length < 10 ||
-                    password.length < 6 ||
-                    confirmPassword === '' ||
-                    password !== confirmPassword
+                    mobileNumber.length < 10
                 ) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -294,7 +289,9 @@
 
             // Auto-hide alerts
             setTimeout(() => {
-                $(".alert").fadeOut(500, function () { $(this).remove(); });
+                $(".alert").fadeOut(500, function() {
+                    $(this).remove();
+                });
             }, 4000);
         });
     </script>

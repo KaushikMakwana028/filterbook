@@ -176,6 +176,7 @@
         background: rgba(245, 158, 11, 0.12) !important;
         color: #fbbf24 !important;
     }
+
     .emi-edit-wrapper {
         max-width: 900px;
         margin: 30px auto;

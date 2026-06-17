@@ -905,16 +905,29 @@
             }
 
             @media print {
-                body, .page-wrapper, .page-content, .adm-wrapper {
+
+                body,
+                .page-wrapper,
+                .page-content,
+                .adm-wrapper {
                     background: #fff !important;
                     margin: 0 !important;
                     padding: 0 !important;
                     box-shadow: none !important;
                 }
-                .adm-sidebar, .adm-topbar, .adm-overlay, .cv-wrap, .cv-topbar, .cv-top-btns, footer, .cv-actions {
+
+                .adm-sidebar,
+                .adm-topbar,
+                .adm-overlay,
+                .cv-wrap,
+                .cv-topbar,
+                .cv-top-btns,
+                footer,
+                .cv-actions {
                     display: none !important;
                     visibility: hidden !important;
                 }
+
                 .printable-invoice {
                     display: block !important;
                     visibility: visible !important;
@@ -926,12 +939,14 @@
                     top: 0 !important;
                     padding: 10px !important;
                 }
+
                 .invoice-header {
                     display: flex !important;
                     justify-content: space-between !important;
                     align-items: center !important;
                     margin-bottom: 20px !important;
                 }
+
                 .invoice-vendor-details {
                     text-align: right !important;
                 }
@@ -939,7 +954,7 @@
         </style>
 
         <?php
-        $CI =& get_instance();
+        $CI = &get_instance();
         $store = null;
         $adminSession = $CI->session->userdata('admin');
         if ($adminSession) {
@@ -959,9 +974,9 @@
                     <p style="font-size: 12px; color: #475569; margin: 2px 0;">Phone: <?= htmlspecialchars($store->mobile ?? '') ?> &nbsp;|&nbsp; Email: <?= htmlspecialchars($store->email ?? '') ?></p>
                 </div>
             </div>
-            
+
             <div style="border-bottom: 2px solid #e2e8f0; margin: 15px 0;"></div>
-            
+
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px;">
                 <div>
                     <h4 style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px;">Bill To:</h4>
@@ -975,7 +990,7 @@
                     <p style="font-size: 13px; color: #475569; margin: 2px 0;"><strong>Date:</strong> <?= date('d M Y') ?></p>
                 </div>
             </div>
-            
+
             <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
                 <thead>
                     <tr style="background-color: #f8fafc; border-bottom: 1px solid #cbd5e1;">
@@ -988,7 +1003,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($orders as $order): 
+                    <?php foreach ($orders as $order):
                         $orderQrText = site_url('order/view/' . $order->id);
                         $orderQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($orderQrText);
                     ?>
@@ -1005,7 +1020,7 @@
                     <?php endforeach; ?>
                 </tbody>
             </table>
-            
+
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div style="max-width: 350px;">
                     <p style="font-size: 12px; color: #64748b; font-style: italic;">Scan the QR code next to your product to view full details, including Service schedule, EMI log, and raise complaints directly.</p>
@@ -1015,7 +1030,7 @@
                     <p style="font-size: 16px; color: #0f172a; margin: 4px 0; border-top: 1px solid #e2e8f0; padding-top: 6px;"><strong>Grand Total:</strong> ₹<?= number_format((float)$total_value, 2) ?></p>
                 </div>
             </div>
-            
+
             <div style="margin-top: 50px; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 15px;">
                 <p style="font-size: 14px; font-weight: 600; color: #475569;">Thank you for your business!</p>
             </div>
@@ -1147,9 +1162,9 @@
                                             <span class="cv-svc"><i class="bx bx-wrench"></i>
                                                 <?= (int) $order->total_services ?></span>
                                         </td>
-                                        <?php 
-                                            $scrQrText = site_url('order/view/' . $order->id);
-                                            $scrQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($scrQrText);
+                                        <?php
+                                        $scrQrText = site_url('order/view/' . $order->id);
+                                        $scrQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($scrQrText);
                                         ?>
                                         <td style="text-align:center">
                                             <a href="<?= $scrQrText ?>" target="_blank" title="Scan QR to View Details & Complain">

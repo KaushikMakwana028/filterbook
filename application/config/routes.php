@@ -1,5 +1,5 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
 | -------------------------------------------------------------------------
@@ -80,6 +80,12 @@ $route['admin/plan/create-qr'] = 'admin/plan/create_qr';
 $route['admin/plan/check-qr-status'] = 'admin/plan/check_qr_status';
 $route['admin/plan/verify-payment'] = 'admin/plan/verify_payment';
 $route['admin/plan/payment-failed'] = 'admin/plan/payment_failed';
+
+$route['admin/send-login-otp'] = 'admin/login/send_login_otp';
+$route['admin/verify-login-otp'] = 'admin/login/verify_login_otp';
+$route['admin/register-send-otp'] = 'admin/login/sign_up';
+$route['admin/verify-register-otp'] = 'admin/login/verify_register_otp';
+$route['admin/resend-otp/(:any)'] = 'admin/login/resend_otp/$1';
 
 $route['admin/(:any)'] = 'admin/$1';
 $route['admin/(:any)/(:any)'] = 'admin/$1/$2';
@@ -170,8 +176,11 @@ $route['delete_account'] = 'landing/delete_account';
 
 // API ROUTE 
 $route['api'] = 'api/api/index';
-$route['api/register'] = 'api/auth/register';
-$route['api/login'] = 'api/auth/login';
+$route['api/register/send-otp']   = 'api/auth/register_send_otp';
+$route['api/register/verify-otp'] = 'api/auth/verify_register_otp';
+
+$route['api/login/send-otp']      = 'api/auth/login_send_otp';
+$route['api/login/verify-otp']    = 'api/auth/verify_login_otp';
 $route['api/forgot-password'] = 'api/auth/forgot_password';
 $route['api/me'] = 'api/auth/me';
 $route['api/logout'] = 'api/auth/logout';

@@ -1253,240 +1253,489 @@ class Auth extends CI_Controller
         ];
     }
 
-   public function register()
+ public function register_send_otp()
 {
-    $methodError = $this->ensureMethod('POST');
 
-    if ($methodError !== null) {
+$this->ensureMethod('POST');
 
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Invalid request method.',
-            ]));
-    }
+$this->output->set_content_type('application/json');
 
-    /* -------------------------
-       GET JSON INPUT
-    ------------------------- */
+$data = json_decode($this->input->raw_input_stream, true);
 
-    $data = json_decode(file_get_contents('php://input'), true);
+$name       = trim($data['name'] ?? '');
+$store_name = trim($data['store_name'] ?? '');
+$email      = trim($data['email'] ?? '');
+$mobile     = trim($data['mobile'] ?? '');
 
-    $name             = trim((string)($data['name'] ?? ''));
-    $store_name       = trim((string)($data['store_name'] ?? ''));
-    $email            = trim((string)($data['email'] ?? ''));
-    $mobile           = trim((string)($data['mobile'] ?? ''));
-    $password         = trim((string)($data['password'] ?? ''));
-    $confirm_password = trim((string)($data['confirm_password'] ?? ''));
-
-    /* -------------------------
-       VALIDATION
-    ------------------------- */
-
-    if (
-        empty($name) ||
-        empty($store_name) ||
-        empty($email) ||
-        empty($mobile) ||
-        empty($password)
-    ) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Name, store name, email, mobile and password are required.',
-            ]));
-    }
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Please enter valid email address.',
-            ]));
-    }
-
-    if (strlen($mobile) < 10) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Please enter valid mobile number.',
-            ]));
-    }
-
-    if (!empty($confirm_password) && $password !== $confirm_password) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Password and confirm password do not match.',
-            ]));
-    }
-
-    /* -------------------------
-       CHECK MOBILE EXIST
-    ------------------------- */
-
-    $mobile_exist = $this->db
-        ->where('mobile', $mobile)
-        ->get('users')
-        ->row();
-
-    if ($mobile_exist) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Mobile number already registered.',
-            ]));
-    }
-
-    /* -------------------------
-       CHECK EMAIL EXIST
-    ------------------------- */
-
-    $email_exist = $this->db
-        ->where('email', $email)
-        ->get('users')
-        ->row();
-
-    if ($email_exist) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Email address already registered.',
-            ]));
-    }
-
-    /* -------------------------
-       INSERT USER
-    ------------------------- */
-
-    $insert_data = [
-        'name'        => $name,
-        'store_name'  => $store_name,
-        'email'       => $email,
-        'mobile'      => $mobile,
-        'password'    => md5($password),
-        'role'        => 2,
-        'isActive'    => 1,
-        'created_on'  => date('Y-m-d H:i:s'),
-    ];
-
-    $this->db->insert('users', $insert_data);
-
-    $user_id = (int)$this->db->insert_id();
-
-    /* -------------------------
-       CREATE FREE TRIAL PLAN
-    ------------------------- */
-
-    $start_date = date('Y-m-d');
-    $end_date   = date('Y-m-d', strtotime('+1 day'));
-
-    $plan_data = [
-        'user_id'        => $user_id,
-        'plan_code'      => 'trial',
-        'plan_name'      => 'Free Trial',
-        'duration_days'  => 1,
-        'amount'         => 0,
-        'is_trial'       => 1,
-        'status'         => 'trial',
-        'start_date'     => $start_date,
-        'start_at'       => date('Y-m-d H:i:s'),
-        'end_date'       => $end_date,
-        'end_at'         => date('Y-m-d H:i:s', strtotime('+1 day')),
-        'created_at'     => date('Y-m-d H:i:s'),
-        'updated_at'     => date('Y-m-d H:i:s'),
-    ];
-
-    $this->db->insert('user_subscriptions', $plan_data);
-
-    /* -------------------------
-       GET USER
-    ------------------------- */
-
-    $user = $this->db
-        ->where('id', $user_id)
-        ->get('users')
-        ->row();
-
-    /* -------------------------
-       PROFILE IMAGE
-    ------------------------- */
-
-    $defaultImage = 'https://filterbook.visiontechnolabs.com/assets/images/filter.jpeg';
-
-    $profileImage = $defaultImage;
-
-    if (!empty($user->profile_image)) {
-
-        if (filter_var($user->profile_image, FILTER_VALIDATE_URL)) {
-
-            $profileImage = $user->profile_image;
-
-        } else {
-
-            $profileImage = base_url($user->profile_image);
-        }
-    }
-
-    /* -------------------------
-       USER RESPONSE
-    ------------------------- */
-
-    $userPayload = [
-        'id'            => (int)$user->id,
-        'name'          => (string)$user->name,
-        'store_name'    => (string)$user->store_name,
-        'email'         => (string)$user->email,
-        'mobile'        => (string)$user->mobile,
-        'created_on'    => (string)$user->created_on,
-        'profile_image' => $profileImage,
-        'role'          => (int)$user->role,
-
-        'has_plan'      => true,
-
-        'plan_details'  => [
-            'plan_name' => 'Free Trial',
-            'start_date'=> $start_date,
-            'end_date'  => $end_date,
-        ]
-    ];
-
-    /* -------------------------
-       SUCCESS RESPONSE
-    ------------------------- */
-
+if (
+    empty($name) ||
+    empty($store_name) ||
+    empty($email) ||
+    empty($mobile)
+) {
     return $this->output
-        ->set_status_header(200)
+        ->set_status_header(400)
         ->set_output(json_encode([
-            'code'       => 200,
-            'status'     => true,
-            'message'    => 'Registered successfully.',
-            'token'      => $this->issueToken($user),
-            'token_type' => 'Bearer',
-            'data'       => $userPayload,
+            'code' => 400,
+            'status' => false,
+            'message' => 'Name, store name, email and mobile are required.'
         ]));
 }
-   
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Please enter valid email address.'
+        ]));
+}
+
+if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Please enter valid mobile number.'
+        ]));
+}
+
+if ($this->db->where('mobile', $mobile)->get('users')->row()) {
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Mobile number already registered.'
+        ]));
+}
+
+if ($this->db->where('email', $email)->get('users')->row()) {
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Email address already registered.'
+        ]));
+}
+
+$otp = '123456';
+
+$this->db->where('mobile', $mobile)->delete('user_register_otps');
+
+$this->db->insert('user_register_otps', [
+    'name' => $name,
+    'store_name' => $store_name,
+    'email' => $email,
+    'mobile' => $mobile,
+    'otp' => $otp,
+    'expires_at' => date('Y-m-d H:i:s', strtotime('+10 minutes')),
+    'created_at' => date('Y-m-d H:i:s')
+]);
+
+return $this->output
+    ->set_status_header(200)
+    ->set_output(json_encode([
+        'code' => 200,
+        'status' => true,
+        'message' => 'OTP sent successfully.',
+        'masked_mobile' => '******' . substr($mobile, -4)
+    ]));
+
+}
+public function verify_register_otp()
+{
+$this->ensureMethod('POST');
+
+$this->output->set_content_type('application/json');
+
+$data = json_decode($this->input->raw_input_stream, true);
+
+$mobile = trim($data['mobile'] ?? '');
+$otp    = trim($data['otp'] ?? '');
+
+if (empty($mobile) || empty($otp)) {
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Mobile and OTP are required.'
+        ]));
+}
+
+$otp_row = $this->db
+    ->where('mobile', $mobile)
+    ->where('otp', $otp)
+    ->order_by('id', 'DESC')
+    ->get('user_register_otps')
+    ->row();
+
+if (!$otp_row) {
+    return $this->output
+        ->set_status_header(401)
+        ->set_output(json_encode([
+            'code' => 401,
+            'status' => false,
+            'message' => 'Invalid OTP.'
+        ]));
+}
+
+if (strtotime($otp_row->expires_at) < time()) {
+    return $this->output
+        ->set_status_header(401)
+        ->set_output(json_encode([
+            'code' => 401,
+            'status' => false,
+            'message' => 'OTP expired.'
+        ]));
+}
+
+$this->db->insert('users', [
+    'name' => $otp_row->name,
+    'store_name' => $otp_row->store_name,
+    'email' => $otp_row->email,
+    'mobile' => $otp_row->mobile,
+    'password' => '',
+    'role' => 2,
+    'isActive' => 1,
+    'created_on' => date('Y-m-d H:i:s')
+]);
+
+$user_id = $this->db->insert_id();
+
+$start_date = date('Y-m-d');
+$end_date   = date('Y-m-d', strtotime('+1 day'));
+
+$this->db->insert('user_subscriptions', [
+    'user_id' => $user_id,
+    'plan_code' => 'trial',
+    'plan_name' => 'Free Trial',
+    'duration_days' => 1,
+    'amount' => 0,
+    'is_trial' => 1,
+    'status' => 'trial',
+    'start_date' => $start_date,
+    'start_at' => date('Y-m-d H:i:s'),
+    'end_date' => $end_date,
+    'end_at' => date('Y-m-d H:i:s', strtotime('+1 day')),
+    'created_at' => date('Y-m-d H:i:s'),
+    'updated_at' => date('Y-m-d H:i:s')
+]);
+
+$user = $this->db->where('id', $user_id)->get('users')->row();
+
+$this->db->where('mobile', $mobile)->delete('user_register_otps');
+
+$userPayload = $this->buildUserPayload($user);
+
+$userPayload['has_plan'] = true;
+$userPayload['plan_details'] = [
+    'plan_name' => 'Free Trial',
+    'start_date' => $start_date,
+    'end_date' => $end_date
+];
+
+return $this->output
+    ->set_status_header(200)
+    ->set_output(json_encode([
+        'code' => 200,
+        'status' => true,
+        'message' => 'Registered successfully.',
+        'token' => $this->issueToken($user),
+        'token_type' => 'Bearer',
+        'data' => $userPayload
+    ]));
+
+
+}
+public function login_send_otp()
+{
+$this->ensureMethod('POST');
+
+
+$this->output->set_content_type('application/json');
+
+$input_data = json_decode($this->input->raw_input_stream, true);
+
+$mobile = trim($input_data['mobile'] ?? '');
+
+// =========================
+// VALIDATION
+// =========================
+if (
+    empty($mobile) ||
+    !preg_match('/^[0-9]{10}$/', $mobile)
+) {
+
+    return $this->output
+        ->set_status_header(422)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 422,
+            'message' => 'Valid mobile number is required',
+            'data' => null
+        ]));
+}
+
+// =========================
+// CHECK USER
+// =========================
+$user = $this->db
+    ->where('mobile', $mobile)
+    ->get('users')
+    ->row();
+
+if (!$user) {
+
+    return $this->output
+        ->set_status_header(404)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 404,
+            'message' => 'User not found',
+            'data' => null
+        ]));
+}
+
+// =========================
+// ACCOUNT ACTIVE CHECK
+// =========================
+if (
+    isset($user->isActive) &&
+    (string)$user->isActive === '0'
+) {
+
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 400,
+            'message' => 'Your account is inactive. Please contact administrator.',
+            'data' => null
+        ]));
+}
+
+// =========================
+// GENERATE OTP
+// =========================
+
+// Production
+$otp = rand(100000, 999999);
+
+// Testing
+// $otp = '123456';
+
+// =========================
+// DELETE OLD OTP
+// =========================
+$this->db
+    ->where('mobile', $mobile)
+    ->delete('user_login_otps');
+
+// =========================
+// INSERT OTP
+// =========================
+$this->db->insert('user_login_otps', [
+    'mobile' => $mobile,
+    'otp' => $otp,
+    'expires_at' => date(
+        'Y-m-d H:i:s',
+        strtotime('+10 minutes')
+    ),
+    'created_at' => date('Y-m-d H:i:s')
+]);
+
+// =========================
+// SEND SMS HERE
+// =========================
+$this->send_otp_via_sms($mobile, $otp);
+
+return $this->output
+    ->set_status_header(200)
+    ->set_output(json_encode([
+        'status' => true,
+        'code' => 200,
+        'message' => 'OTP sent successfully',
+        'masked_mobile' => '******' . substr($mobile, -4)
+
+        // For testing only
+        // ,'otp' => $otp
+    ]));
+
+
+}
+public function verify_login_otp()
+{
+$this->ensureMethod('POST');
+
+
+$this->output->set_content_type('application/json');
+
+$input_data = json_decode($this->input->raw_input_stream, true);
+
+$mobile = trim($input_data['mobile'] ?? '');
+$otp    = trim($input_data['otp'] ?? '');
+
+// =========================
+// VALIDATION
+// =========================
+if (
+    empty($mobile) ||
+    empty($otp)
+) {
+
+    return $this->output
+        ->set_status_header(422)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 422,
+            'message' => 'Mobile and OTP are required',
+            'data' => null
+        ]));
+}
+
+// =========================
+// CHECK USER
+// =========================
+$user = $this->db
+    ->where('mobile', $mobile)
+    ->get('users')
+    ->row();
+
+if (!$user) {
+
+    return $this->output
+        ->set_status_header(404)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 404,
+            'message' => 'User not found',
+            'data' => null
+        ]));
+}
+
+// =========================
+// ACCOUNT ACTIVE CHECK
+// =========================
+if (
+    isset($user->isActive) &&
+    (string)$user->isActive === '0'
+) {
+
+    return $this->output
+        ->set_status_header(400)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 400,
+            'message' => 'Your account is inactive. Please contact administrator.',
+            'data' => null
+        ]));
+}
+
+// =========================
+// VERIFY OTP
+// =========================
+$otp_row = $this->db
+    ->where('mobile', $mobile)
+    ->where('otp', $otp)
+    ->order_by('id', 'DESC')
+    ->get('user_login_otps')
+    ->row();
+
+if (!$otp_row) {
+
+    return $this->output
+        ->set_status_header(401)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 401,
+            'message' => 'Invalid OTP',
+            'data' => null
+        ]));
+}
+
+// =========================
+// OTP EXPIRY CHECK
+// =========================
+if (
+    strtotime($otp_row->expires_at) < time()
+) {
+
+    return $this->output
+        ->set_status_header(401)
+        ->set_output(json_encode([
+            'status' => false,
+            'code' => 401,
+            'message' => 'OTP expired',
+            'data' => null
+        ]));
+}
+
+// =========================
+// DELETE USED OTP
+// =========================
+$this->db
+    ->where('mobile', $mobile)
+    ->delete('user_login_otps');
+
+// =========================
+// BUILD USER PAYLOAD
+// =========================
+$userPayload = $this->buildUserPayload($user);
+
+if (isset($userPayload['subscription'])) {
+    unset($userPayload['subscription']);
+}
+
+$userPayload['has_plan'] = false;
+$userPayload['plan_details'] = null;
+
+// =========================
+// ACTIVE/TRIAL PLAN CHECK
+// =========================
+$plan = $this->db
+    ->from('user_subscriptions')
+    ->where('user_id', (int)$user->id)
+    ->group_start()
+        ->where('status', 'active')
+        ->or_where('status', 'trial')
+    ->group_end()
+    ->where('end_date >=', date('Y-m-d'))
+    ->order_by('id', 'DESC')
+    ->get()
+    ->row();
+
+if ($plan) {
+
+    $userPayload['has_plan'] = true;
+
+    $userPayload['plan_details'] = [
+        'plan_name' => (string)$plan->plan_name,
+        'start_date' => (string)$plan->start_date,
+        'end_date' => (string)$plan->end_date,
+    ];
+}
+
+// =========================
+// SUCCESS RESPONSE
+// =========================
+return $this->output
+    ->set_status_header(200)
+    ->set_output(json_encode([
+        'code'    => 200,
+        'status'  => true,
+        'message' => 'Login successful.',
+        'token'   => $this->issueToken($user),
+        'data'    => $userPayload,
+    ]));
+
+
+}
+
 public function login()
 {
     $methodError = $this->ensureMethod('POST');
@@ -1610,6 +1859,76 @@ public function login()
             'token'   => $this->issueToken($user),
             'data'    => $userPayload,
         ]));
+}
+public function send_otp_via_sms($mobileNo, $otp)
+{
+
+    $message = "Hi $mobileNo\n\nYour Verification OTP is $otp Do not share this OTP with anyone for security reasons.\n\nRegards\nOMKARENT";
+
+
+
+    $params = [
+
+        'user' => 'Fitcketsp',
+
+        'key' => '81a6b2f99cXX',
+
+        'mobile' => '91' . $mobileNo,
+
+        'message' => $message,
+
+        'senderid' => 'OENTER',
+
+        'accusage' => '1',
+
+        'entityid' => '1401487200000053882',
+
+        'tempid' => '1407168611506367587'
+
+    ];
+
+
+
+    $url = 'http://mobicomm.dove-sms.com/submitsms.jsp?' . http_build_query($params);
+
+
+
+    $ch = curl_init();
+
+    curl_setopt($ch, CURLOPT_URL, $url);
+
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+    $response = curl_exec($ch);
+
+
+
+    if (curl_errno($ch)) {
+
+        log_message('error', 'OTP SMS cURL Error: ' . curl_error($ch));
+
+        curl_close($ch);
+
+        return false;
+    }
+
+
+
+    curl_close($ch);
+
+    log_message('info', "OTP sent to $mobileNo. Response: $response");
+
+    // echo "<pre>";
+
+    // print_r($response);
+
+    // exit;
+
+    // redirect('provider/dashboard');
+
+
+
+    return $response;
 }
     public function me()
     {

@@ -3,372 +3,272 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-            /* ══════════════════════════════════════
-   Color Fix — Match site primary color
-══════════════════════════════════════ */
-            .sv-toolbar-title i,
-            .sv-toolbar-count,
-            .sv-filter-tab.active,
-            .sv-pagination-info {
-                color: var(--primary, #6366f1) !important;
+            /* ──────────────────────────────────────
+               TOKENS & SCHEME
+               ────────────────────────────────────── */
+            .sv-page {
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
+                --primary-light: #EEF2FF;
+                --text: #1F2937;
+                --text-secondary: #6B7280;
+                --text-muted: #9CA3AF;
+                --border: #E5E7EB;
+                --border-light: #F3F4F6;
+                --bg: #F9FAFB;
+                --white: #FFFFFF;
+                --success: #059669;
+                --success-bg: #ECFDF5;
+                --warning: #D97706;
+                --warning-bg: #FFFBEB;
+                --danger: #DC2626;
+                --danger-bg: #FEF2F2;
+                --info: #2563EB;
+                --info-bg: #EFF6FF;
+                --radius: 8px;
+                --radius-lg: 12px;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
             }
 
-            .sv-toolbar-count {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            [data-theme="dark"] .sv-page {
+                --text: var(--text-primary);
+                --text-secondary: #94a3b8;
+                --text-muted: #64748b;
+                --border: var(--border-color);
+                --border-light: rgba(255, 255, 255, 0.06);
+                --bg: var(--bg-tertiary);
+                --white: var(--bg-secondary);
             }
 
-            .sv-filter-tab.active {
-                color: var(--primary, #6366f1) !important;
+            .sv-page,
+            .sv-page *,
+            .sv-page *::before,
+            .sv-page *::after {
+                box-sizing: border-box;
             }
 
-            .sv-add-btn {
-                background: var(--primary, #6366f1) !important;
+            .sv-page {
+                font-family: 'Inter', -apple-system, sans-serif;
+                color: var(--text);
+                line-height: 1.5;
             }
 
-            .sv-add-btn:hover {
-                background: var(--primary-dark, #4f46e5) !important;
+            .sv-page-content {
+                background: var(--bg);
+                border-radius: 16px;
+                padding: 1.25rem 1.25rem 1.5rem;
             }
 
-            .sv-per-page select:focus,
-            .sv-search input:focus {
-                border-color: var(--primary-light, #818cf8) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08) !important;
+            /* ──────────────────────────────────────
+               PAGE HEADER
+               ────────────────────────────────────── */
+            .sv-page-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+                gap: 1rem;
             }
 
-            .sv-act-btn.view {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            .sv-page-header-left h1 {
+                font-size: 1.625rem;
+                font-weight: 700;
+                color: var(--text);
+                letter-spacing: -0.02em;
+                margin: 0;
             }
 
-            .sv-act-btn.view:hover {
-                background: rgba(99, 102, 241, 0.18) !important;
+            .sv-page-header-left p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin: 0.25rem 0 0;
             }
 
-            .sv-product-ico {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            .sv-page-header-right {
+                display: flex;
+                gap: 0.75rem;
             }
 
-            .sv-page-btn.active {
-                background: var(--primary, #6366f1) !important;
-                border-color: var(--primary, #6366f1) !important;
+            /* ──────────────────────────────────────
+               BUTTONS
+               ────────────────────────────────────── */
+            .sv-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.625rem 1.25rem;
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-weight: 500;
+                font-family: inherit;
+                cursor: pointer;
+                transition: var(--transition);
+                border: none;
+                white-space: nowrap;
+                text-decoration: none;
             }
 
-            .sv-page-btn:hover:not(.active):not(.disabled) {
-                color: var(--primary, #6366f1) !important;
+            .sv-btn-primary {
+                background: var(--primary);
+                color: var(--white);
+                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
             }
 
-            /* ══════════════════════════════════════
-   DARK THEME — Services Page
-══════════════════════════════════════ */
-            [data-theme="dark"] .sv-card {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
+            .sv-btn-primary:hover {
+                background: var(--primary-hover);
+                color: var(--white);
+                text-decoration: none;
             }
 
-            [data-theme="dark"] .sv-toolbar {
-                border-color: var(--border-color) !important;
+            .sv-btn-secondary {
+                background: var(--white);
+                color: var(--text);
+                border: 1px solid var(--border);
             }
 
-            [data-theme="dark"] .sv-toolbar-title {
-                color: var(--text-primary) !important;
+            .sv-btn-secondary:hover {
+                background: var(--bg);
+                border-color: #D1D5DB;
+                text-decoration: none;
+                color: var(--text);
             }
 
-            [data-theme="dark"] .sv-per-page {
-                color: var(--text-secondary) !important;
+            .sv-btn-sm {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8125rem;
             }
 
-            [data-theme="dark"] .sv-per-page select,
-            [data-theme="dark"] .sv-search input {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-primary) !important;
+            .sv-records-pill {
+                border-radius: 999px;
+                cursor: default;
+                font-weight: 600;
+                color: var(--text-secondary);
+                background: var(--white);
+                border: 1px solid var(--border);
             }
 
-            [data-theme="dark"] .sv-search input::placeholder {
-                color: var(--text-tertiary) !important;
+            .sv-records-pill i {
+                color: var(--primary);
             }
 
-            [data-theme="dark"] .sv-search .search-icon {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .sv-filter-tabs {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .sv-filter-tab {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .sv-filter-tab.active {
-                background: var(--bg-secondary) !important;
-                color: var(--primary) !important;
-            }
-
-            [data-theme="dark"] .sv-table th {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .sv-table td {
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .sv-table tbody tr:hover {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .sv-row-num {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-customer-name {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .sv-customer-mobile {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .sv-product-name {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-svc-num {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-date {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-date i {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .sv-pagination-wrap {
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .sv-pagination-info strong {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .sv-page-btn {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-empty h4 {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .sv-empty p,
-            [data-theme="dark"] .sv-no-results {
-                color: var(--text-tertiary) !important;
-            }
-
-            .sv-wrap {
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 0 16px;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            }
-
-            .sv-card {
-                background: #fff;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                overflow: hidden;
-                margin-bottom: 20px;
-            }
-
+            /* ──────────────────────────────────────
+               TOOLBAR
+               ────────────────────────────────────── */
             .sv-toolbar {
                 display: flex;
-                align-items: center;
                 justify-content: space-between;
-                padding: 16px 20px;
-                border-bottom: 1px solid #f1f5f9;
-                gap: 14px;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
                 flex-wrap: wrap;
             }
 
             .sv-toolbar-left {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-            }
-
-            .sv-toolbar-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 17px;
-                font-weight: 700;
-                color: #1e293b;
-            }
-
-            .sv-toolbar-title i {
-                font-size: 20px;
-                color: #7c3aed;
-            }
-
-            .sv-toolbar-count {
-                background: #f3f0ff;
-                color: #7c3aed;
-                padding: 3px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
+                gap: 0.75rem;
+                flex: 1;
+                flex-wrap: wrap;
             }
 
             .sv-toolbar-right {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .sv-search {
+                position: relative;
+                max-width: 280px;
+                flex: 1;
+                min-width: 180px;
+            }
+
+            .sv-search input {
+                width: 100%;
+                padding: 0.625rem 1rem 0.625rem 2.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-family: inherit;
+                background: var(--white);
+                color: var(--text);
+                transition: var(--transition);
+            }
+
+            .sv-search input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+            }
+
+            .sv-search input::placeholder {
+                color: var(--text-muted);
+            }
+
+            .sv-search .search-icon {
+                position: absolute;
+                left: 0.875rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 0.8125rem;
+            }
+
+            /* ── All shared select styles ── */
+            .sv-select {
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+            }
+
+            [data-theme="dark"] .sv-select {
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+            }
+
+            .sv-select:focus {
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
             }
 
             .sv-per-page {
                 display: flex;
                 align-items: center;
                 gap: 6px;
-                font-size: 13px;
-                color: #64748b;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
                 font-weight: 500;
             }
 
-            .sv-per-page select {
-                padding: 7px 28px 7px 10px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: inherit;
-                color: #1e293b;
-                background: #f8fafc;
-                cursor: pointer;
-                outline: none;
-                transition: all 0.15s ease;
-                appearance: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 8px center;
-            }
-
-            .sv-per-page select:focus {
-                border-color: #c4b5fd;
-                box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
-            }
-
-            .sv-filter-tabs {
-                display: flex;
-                gap: 2px;
-                background: #f1f5f9;
-                border-radius: 8px;
-                padding: 3px;
-                border: 1px solid #e2e8f0;
-            }
-
-            .sv-filter-tab {
-                padding: 6px 14px;
-                border: none;
-                background: transparent;
-                border-radius: 6px;
-                cursor: pointer;
-                font-size: 12px;
-                font-weight: 700;
-                color: #94a3b8;
-                font-family: inherit;
-                transition: all 0.15s ease;
-                white-space: nowrap;
-            }
-
-            .sv-filter-tab.active {
-                background: #fff;
-                color: #7c3aed;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-            }
-
-            .sv-filter-tab:hover:not(.active) {
-                color: #64748b;
-            }
-
-            .sv-search {
-                position: relative;
-                min-width: 240px;
-            }
-
-            .sv-search input {
-                width: 100%;
-                padding: 8px 14px 8px 36px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 500;
-                font-family: inherit;
-                outline: none;
-                background: #f8fafc;
-                color: #1e293b;
-                transition: all 0.15s ease;
-            }
-
-            .sv-search input::placeholder {
-                color: #94a3b8;
-            }
-
-            .sv-search input:focus {
-                border-color: #c4b5fd;
-                background: #fff;
-                box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
-            }
-
-            .sv-search .search-icon {
-                position: absolute;
-                left: 11px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: #94a3b8;
-                font-size: 16px;
-                pointer-events: none;
-            }
-
-            .sv-add-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 8px 16px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                background: #7c3aed;
-                color: #fff;
-                border: none;
-                cursor: pointer;
-                transition: all 0.15s ease;
-            }
-
-            .sv-add-btn:hover {
-                background: #6d28d9;
-                color: #fff;
-                text-decoration: none;
-            }
-
-            .sv-add-btn i {
-                font-size: 16px;
+            /* ──────────────────────────────────────
+               TABLE CARD
+               ────────────────────────────────────── */
+            .sv-table-card {
+                background: var(--white);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow);
+                overflow: hidden;
             }
 
             .sv-table-wrap {
                 overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
             }
 
             .sv-table {
@@ -376,42 +276,53 @@
                 border-collapse: collapse;
             }
 
-            .sv-table th {
-                background: #f8fafc;
-                font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
+            .sv-table thead {
+                background: var(--bg);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .sv-table thead th {
+                padding: 0.75rem 1.25rem;
+                text-align: left;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--text-secondary);
                 text-transform: uppercase;
                 letter-spacing: 0.06em;
-                padding: 12px 16px;
-                text-align: left;
-                border-bottom: 1px solid #e2e8f0;
                 white-space: nowrap;
+                transition: var(--transition);
+                border: none;
             }
 
-            .sv-table td {
-                padding: 14px 16px;
-                font-size: 13px;
-                color: #334155;
-                border-bottom: 1px solid #f1f5f9;
-                font-weight: 500;
-                vertical-align: middle;
+            .sv-table tbody tr {
+                border-bottom: 1px solid var(--border-light);
+                transition: var(--transition);
+                background: var(--white);
             }
 
-            .sv-table tbody tr:last-child td {
-                border-bottom: 0;
+            .sv-table tbody tr:last-child {
+                border-bottom: none;
             }
 
             .sv-table tbody tr:hover {
-                background: #fafbfd;
+                background: var(--bg);
             }
 
+            .sv-table tbody td {
+                padding: 1rem 1.25rem;
+                font-size: 0.875rem;
+                vertical-align: middle;
+                color: var(--text);
+                border: none;
+            }
+
+            /* Row Number */
             .sv-row-num {
                 width: 28px;
                 height: 28px;
                 border-radius: 6px;
-                background: #f1f5f9;
-                color: #64748b;
+                background: var(--border-light);
+                color: var(--text-secondary);
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
@@ -419,24 +330,32 @@
                 font-weight: 700;
             }
 
+            [data-theme="dark"] .sv-row-num {
+                background: rgba(255, 255, 255, 0.08);
+                color: var(--text-secondary);
+            }
+
+            /* Customer Cell */
             .sv-customer-cell {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 0.875rem;
             }
 
             .sv-avatar {
-                width: 38px;
-                height: 38px;
+                width: 2.625rem;
+                height: 2.625rem;
                 border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 12px;
-                font-weight: 800;
+                font-size: 0.8125rem;
+                font-weight: 700;
                 flex-shrink: 0;
-                color: #fff;
+                color: var(--white);
                 text-transform: uppercase;
+                letter-spacing: 0.03em;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             }
 
             .sv-avatar.violet {
@@ -473,37 +392,41 @@
 
             .sv-customer-name {
                 font-weight: 600;
-                color: #1e293b;
-                font-size: 13px;
+                color: var(--text);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 200px;
                 display: block;
-                margin-bottom: 1px;
+                font-size: 0.9375rem;
             }
 
             .sv-customer-mobile {
-                font-size: 12px;
-                color: #94a3b8;
-                font-weight: 500;
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                margin-top: 0.125rem;
                 display: flex;
                 align-items: center;
-                gap: 3px;
+                gap: 0.25rem;
             }
 
             .sv-customer-mobile i {
-                font-size: 12px;
+                color: var(--text-muted);
             }
 
+            /* Product Cell */
             .sv-product-cell {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 0.5rem;
             }
 
             .sv-product-ico {
                 width: 32px;
                 height: 32px;
                 border-radius: 8px;
-                background: #f3f0ff;
-                color: #7c3aed;
+                background: var(--primary-light);
+                color: var(--primary);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -511,12 +434,16 @@
                 flex-shrink: 0;
             }
 
-            .sv-product-name {
-                font-weight: 600;
-                color: #334155;
-                font-size: 13px;
+            [data-theme="dark"] .sv-product-ico {
+                background: rgba(99, 102, 241, 0.15);
             }
 
+            .sv-product-name {
+                font-weight: 500;
+                color: var(--text);
+            }
+
+            /* Service number */
             .sv-svc-num {
                 display: inline-flex;
                 align-items: center;
@@ -525,182 +452,187 @@
                 border-radius: 6px;
                 font-size: 12px;
                 font-weight: 700;
-                background: #f1f5f9;
-                color: #64748b;
+                background: var(--border-light);
+                color: var(--text-secondary);
+                border: 1px solid var(--border);
             }
 
-            .sv-svc-num i {
-                font-size: 13px;
-            }
-
+            /* Date */
             .sv-date {
                 display: flex;
                 align-items: center;
                 gap: 5px;
                 font-size: 13px;
-                color: #64748b;
+                color: var(--text-secondary);
                 white-space: nowrap;
             }
 
             .sv-date i {
-                font-size: 14px;
-                color: #94a3b8;
+                color: var(--text-muted);
             }
 
+            /* Badge */
             .sv-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 12px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            .sv-badge i {
-                font-size: 13px;
+                gap: 0.375rem;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                white-space: nowrap;
             }
 
             .sv-badge.done {
-                background: #ecfdf5;
-                color: #059669;
+                background: var(--success-bg);
+                color: var(--success);
             }
 
             .sv-badge.pending {
-                background: #fffbeb;
-                color: #d97706;
+                background: var(--warning-bg);
+                color: var(--warning);
             }
 
+            [data-theme="dark"] .sv-badge.done {
+                background: rgba(5, 150, 105, 0.16);
+                color: #34d399;
+            }
+
+            [data-theme="dark"] .sv-badge.pending {
+                background: rgba(217, 119, 6, 0.16);
+                color: #fbbf24;
+            }
+
+            /* Action Buttons */
             .sv-actions {
                 display: flex;
                 align-items: center;
-                gap: 4px;
+                gap: 0.25rem;
                 justify-content: center;
             }
 
             .sv-act-btn {
-                width: 32px;
-                height: 32px;
-                border-radius: 8px;
                 display: inline-flex;
                 align-items: center;
-                justify-content: center;
-                text-decoration: none;
-                font-size: 16px;
-                transition: all 0.15s ease;
-                border: none;
+                gap: 0.35rem;
+                padding: 0.4rem 0.8rem;
+                border-radius: var(--radius);
+                font-size: 0.8125rem;
+                font-weight: 500;
+                border: 1px solid var(--border);
+                background: var(--white);
+                color: var(--text-secondary);
+                transition: var(--transition);
                 cursor: pointer;
+                text-decoration: none;
             }
 
-            .sv-act-btn.view {
-                background: #f3f0ff;
-                color: #7c3aed;
+            .sv-act-btn:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+                background: var(--primary-light);
+                text-decoration: none;
             }
 
-            .sv-act-btn.view:hover {
-                background: #ede9fe;
-            }
-
+            /* Empty / No Results */
             .sv-empty {
-                padding: 48px 20px;
                 text-align: center;
+                padding: 4rem 2rem;
             }
 
             .sv-empty i {
-                font-size: 36px;
-                color: #cbd5e1;
-                margin-bottom: 10px;
+                font-size: 2.5rem;
+                color: var(--text-muted);
                 display: block;
+                margin-bottom: 1rem;
             }
 
             .sv-empty h4 {
-                margin: 0 0 4px;
-                font-size: 15px;
+                font-size: 1rem;
                 font-weight: 600;
-                color: #475569;
+                color: var(--text);
+                margin: 0 0 0.25rem 0;
             }
 
             .sv-empty p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
                 margin: 0;
-                font-size: 13px;
-                color: #94a3b8;
             }
 
             .sv-no-results {
-                display: none;
                 text-align: center;
-                padding: 36px 20px;
-                color: #94a3b8;
-                font-size: 13px;
+                padding: 3rem 2rem;
+                color: var(--text-muted);
+                font-size: 0.875rem;
                 font-weight: 500;
             }
 
             .sv-no-results i {
-                font-size: 24px;
+                font-size: 1.75rem;
                 display: block;
-                margin-bottom: 6px;
-                color: #cbd5e1;
+                margin-bottom: 0.5rem;
+                color: var(--border);
             }
 
+            /* ──────────────────────────────────────
+               FOOTER / PAGINATION
+               ────────────────────────────────────── */
             .sv-pagination-wrap {
                 display: flex;
-                align-items: center;
                 justify-content: space-between;
-                padding: 14px 20px;
-                border-top: 1px solid #f1f5f9;
-                gap: 12px;
+                align-items: center;
+                padding: 0.875rem 1.25rem;
+                border-top: 1px solid var(--border);
                 flex-wrap: wrap;
+                gap: 0.75rem;
             }
 
             .sv-pagination-info {
-                font-size: 13px;
-                color: #7c3aed;
-                font-weight: 500;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
             }
 
             .sv-pagination-info strong {
-                color: #1e293b;
-                font-weight: 700;
+                color: var(--text);
+                font-weight: 600;
             }
 
             .sv-pagination {
                 display: flex;
                 align-items: center;
-                gap: 4px;
-                list-style: none;
-                margin: 0;
-                padding: 0;
+                gap: 0.25rem;
             }
 
             .sv-page-btn {
-                min-width: 34px;
-                height: 34px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                display: inline-flex;
+                min-width: 2rem;
+                height: 2rem;
+                padding: 0 0.4rem;
+                border: 1px solid var(--border);
+                background: var(--white);
+                border-radius: var(--radius);
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: flex;
                 align-items: center;
                 justify-content: center;
-                background: #fff;
-                color: #475569;
-                font-size: 13px;
-                font-weight: 600;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                transition: var(--transition);
                 font-family: inherit;
-                cursor: pointer;
-                transition: all 0.15s ease;
                 text-decoration: none;
-                padding: 0 4px;
             }
 
             .sv-page-btn:hover:not(.active):not(.disabled) {
-                background: #f8fafc;
-                border-color: #cbd5e1;
-                color: #7c3aed;
+                background: var(--bg);
+                border-color: #D1D5DB;
+                color: var(--text);
             }
 
             .sv-page-btn.active {
-                background: #7c3aed;
-                color: #fff;
-                border-color: #7c3aed;
+                background: var(--primary);
+                border-color: var(--primary);
+                color: var(--white);
             }
 
             .sv-page-btn.disabled {
@@ -709,473 +641,218 @@
                 pointer-events: none;
             }
 
-            .sv-page-btn.nav-btn {
-                font-size: 16px;
-                color: #64748b;
-            }
-
+            /* ══════════════════════════════════════════
+               MOBILE — TABLE BECOMES CARDS
+               ══════════════════════════════════════════ */
             @media (max-width: 768px) {
-                .sv-toolbar {
+                .sv-page-content {
+                    padding: 0.875rem 0.75rem 1.25rem;
+                }
+
+                .sv-page-header {
                     flex-direction: column;
-                    align-items: stretch;
-                    padding: 14px 16px;
-                    gap: 10px;
+                    gap: 0.75rem;
+                    margin-bottom: 1rem;
                 }
 
-                .sv-toolbar-left {
-                    justify-content: space-between;
+                .sv-page-header-left h1 {
+                    font-size: 1.3rem;
                 }
 
-                .sv-toolbar-right {
-                    flex-direction: column;
-                    gap: 8px;
-                }
-
-                .sv-search {
-                    min-width: unset;
+                .sv-page-header-right {
                     width: 100%;
                 }
 
-                .sv-filter-tabs {
-                    width: 100%;
-                }
-
-                .sv-filter-tab {
-                    flex: 1;
-                    text-align: center;
-                }
-
-                .sv-per-page {
-                    width: 100%;
-                    justify-content: space-between;
-                }
-
-                .sv-per-page select {
-                    flex: 1;
-                    max-width: 120px;
-                }
-
-                .sv-add-btn {
+                .sv-page-header-right .sv-btn {
                     width: 100%;
                     justify-content: center;
                 }
 
+                .sv-toolbar {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 0.625rem;
+                    margin-bottom: 0.875rem;
+                }
+
+                .sv-toolbar-left {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 0.625rem;
+                }
+
+                .sv-search {
+                    max-width: 100%;
+                }
+
+                /* Mobile: month + status dropdowns side by side */
+                .sv-mobile-row {
+                    display: flex;
+                    gap: 0.625rem;
+                    align-items: center;
+                }
+
+                .sv-mobile-row .sv-per-page {
+                    flex: 1;
+                }
+
+                .sv-mobile-row .sv-per-page select,
+                .sv-mobile-row .sv-select {
+                    width: 100%;
+                }
+
+                .sv-toolbar-right {
+                    justify-content: space-between;
+                }
+
+                .sv-table-card {
+                    background: transparent;
+                    border: none;
+                    box-shadow: none;
+                    border-radius: 0;
+                }
+
                 .sv-table-wrap {
-                    overflow-x: auto;
-                    overflow-y: hidden;
-                    -webkit-overflow-scrolling: touch;
+                    overflow: visible;
                 }
 
-                .sv-table {
-                    min-width: 860px;
+                .sv-table thead {
+                    display: none;
                 }
 
-                .sv-table th,
-                .sv-table td {
-                    padding: 12px 10px;
-                    font-size: 12px;
+                .sv-table,
+                .sv-table tbody {
+                    display: block;
+                    width: 100%;
                 }
 
-                .sv-table th {
-                    font-size: 10px;
+                .sv-table tbody tr.sv-data-row {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 0.875rem 1rem;
+                    margin-bottom: 0.625rem;
                 }
 
-                .sv-customer-cell {
-                    gap: 8px;
-                    min-width: 180px;
+                .sv-table tbody tr.sv-data-row td {
+                    display: none;
+                    padding: 0;
+                    border: none;
+                    font-size: 0.875rem;
                 }
 
-                .sv-avatar {
-                    width: 34px;
-                    height: 34px;
-                    border-radius: 9px;
-                    font-size: 11px;
+                /* Hide row # on mobile */
+                .sv-table tbody tr.sv-data-row td:nth-child(1) {
+                    display: none;
                 }
 
-                .sv-customer-name,
-                .sv-product-name {
-                    font-size: 12px;
+                /* Customer — top of card */
+                .sv-table tbody tr.sv-data-row td:nth-child(2) {
+                    display: block;
+                    padding-bottom: 0.75rem;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 0.625rem;
                 }
 
-                .sv-customer-mobile,
-                .sv-svc-num,
-                .sv-date,
-                .sv-badge {
-                    font-size: 11px;
+                .sv-table tbody tr.sv-data-row td:nth-child(2) .sv-customer-name {
+                    max-width: 100%;
                 }
 
-                .sv-product-cell {
-                    min-width: 150px;
+                /* Labelled rows */
+                .sv-table tbody tr.sv-data-row td:nth-child(3),
+                .sv-table tbody tr.sv-data-row td:nth-child(4),
+                .sv-table tbody tr.sv-data-row td:nth-child(5),
+                .sv-table tbody tr.sv-data-row td:nth-child(6) {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    padding: 0.25rem 0;
                 }
 
-                .sv-product-ico {
-                    width: 30px;
-                    height: 30px;
-                    border-radius: 8px;
-                    font-size: 14px;
+                .sv-table tbody tr.sv-data-row td:nth-child(3)::before,
+                .sv-table tbody tr.sv-data-row td:nth-child(4)::before,
+                .sv-table tbody tr.sv-data-row td:nth-child(5)::before,
+                .sv-table tbody tr.sv-data-row td:nth-child(6)::before {
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    white-space: nowrap;
+                    min-width: 84px;
+                    margin-top: 2px;
+                }
+
+                .sv-table tbody tr.sv-data-row td:nth-child(3)::before {
+                    content: "Product:";
+                }
+
+                .sv-table tbody tr.sv-data-row td:nth-child(4)::before {
+                    content: "Service No:";
+                }
+
+                .sv-table tbody tr.sv-data-row td:nth-child(5)::before {
+                    content: "Date:";
+                }
+
+                .sv-table tbody tr.sv-data-row td:nth-child(6)::before {
+                    content: "Status:";
+                }
+
+                /* Actions footer */
+                .sv-table tbody tr.sv-data-row td:nth-child(7) {
+                    display: flex;
+                    justify-content: flex-end;
+                    padding-top: 0.625rem;
+                    margin-top: 0.5rem;
+                    border-top: 1px solid var(--border-light);
+                }
+
+                .sv-table tbody tr:not(.sv-data-row) {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                }
+
+                .sv-table tbody tr:not(.sv-data-row) td {
+                    display: block;
+                    border: none;
+                    padding: 0;
                 }
 
                 .sv-pagination-wrap {
                     flex-direction: column;
                     align-items: center;
+                    gap: 0.625rem;
+                    padding: 0.75rem 0;
+                    border-top: none;
+                    background: transparent;
+                }
+
+                .sv-pagination-info {
+                    font-size: 0.75rem;
                     text-align: center;
                 }
             }
 
             @media (max-width: 480px) {
-                .sv-wrap {
-                    padding: 0 8px;
+                .sv-page-content {
+                    padding: 0.75rem 0.5rem 1rem;
                 }
 
-                .sv-toolbar {
-                    padding: 12px;
+                .sv-page-btn {
+                    min-width: 1.75rem;
+                    height: 1.75rem;
+                    font-size: 0.75rem;
                 }
-
-                .sv-toolbar-title {
-                    font-size: 15px;
-                }
-
-                .sv-toolbar-title i {
-                    font-size: 18px;
-                }
-
-                .sv-toolbar-count {
-                    font-size: 11px;
-                    padding: 2px 8px;
-                }
-            }
-
-            /* ── Card depth & background ── */
-            .sv-wrap {
-                padding: 0;
-            }
-
-            .sv-card {
-                background: #fff !important;
-                border-color: #e0e7ff !important;
-                box-shadow: 0 4px 24px rgba(99, 102, 241, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04) !important;
-                border-radius: 16px !important;
-            }
-
-            /* ── Toolbar background ── */
-            .sv-toolbar {
-                background: linear-gradient(90deg, #f5f3ff 0%, #eef2ff 100%) !important;
-                border-bottom-color: #e0e7ff !important;
-                border-radius: 16px 16px 0 0;
-                padding: 14px 20px !important;
-            }
-
-            /* ── Title stronger ── */
-            .sv-toolbar-title {
-                font-size: 18px !important;
-                background: linear-gradient(135deg, #6366f1, #7c3aed);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-            }
-
-            .sv-toolbar-title i {
-                -webkit-text-fill-color: initial;
-                background: none;
-            }
-
-            /* ── Count pill ── */
-            .sv-toolbar-count {
-                background: linear-gradient(135deg, #ede9fe, #eef2ff) !important;
-                border: 1px solid #c7d2fe;
-                font-size: 12px !important;
-                border-radius: 8px !important;
-            }
-
-            /* ── Filter tabs ── */
-            .sv-filter-tabs {
-                background: rgba(255, 255, 255, 0.7) !important;
-                border-color: #c7d2fe !important;
-                border-radius: 10px !important;
-                backdrop-filter: blur(4px);
-            }
-
-            .sv-filter-tab.active {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                color: #fff !important;
-                box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3) !important;
-            }
-
-            /* ── Search input ── */
-            .sv-search input {
-                background: rgba(255, 255, 255, 0.9) !important;
-                border-color: #c7d2fe !important;
-                border-radius: 10px !important;
-            }
-
-            .sv-search input:focus {
-                background: #fff !important;
-                border-color: #818cf8 !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
-            }
-
-            /* ── Per-page & month selects ── */
-            .sv-per-page select {
-                background: rgba(255, 255, 255, 0.9) !important;
-                border-color: #c7d2fe !important;
-                border-radius: 10px !important;
-            }
-
-            /* ── Add button ── */
-            .sv-add-btn {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                border-radius: 10px !important;
-                box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35) !important;
-                padding: 9px 18px !important;
-            }
-
-            .sv-add-btn:hover {
-                background: linear-gradient(135deg, #4f46e5, #6d28d9) !important;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4) !important;
-            }
-
-            /* ── Table header ── */
-            .sv-table th {
-                background: linear-gradient(90deg, #eef2ff, #f5f3ff) !important;
-                color: #6366f1 !important;
-                border-bottom: 2px solid #e0e7ff !important;
-                font-size: 10.5px !important;
-                letter-spacing: 0.08em !important;
-            }
-
-            /* ── Row hover ── */
-            .sv-table tbody tr:hover {
-                background: linear-gradient(90deg, #f5f3ff 0%, #eef2ff 100%) !important;
-            }
-
-            .sv-table td {
-                border-bottom-color: #f0f0ff !important;
-            }
-
-            /* ── Row number ── */
-            .sv-row-num {
-                background: linear-gradient(135deg, #ede9fe, #eef2ff) !important;
-                color: #6366f1 !important;
-                font-weight: 700 !important;
-                border-radius: 8px !important;
-            }
-
-            /* ── Avatar shadow ── */
-            .sv-avatar {
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-            }
-
-            /* ── Customer name ── */
-            .sv-customer-name {
-                color: #1e293b !important;
-                font-size: 13.5px !important;
-            }
-
-            .sv-customer-mobile {
-                color: #818cf8 !important;
-            }
-
-            .sv-customer-mobile i {
-                color: #a5b4fc !important;
-            }
-
-            /* ── Product icon ── */
-            .sv-product-ico {
-                background: linear-gradient(135deg, #ede9fe, #eef2ff) !important;
-                color: #6366f1 !important;
-                border-radius: 10px !important;
-                box-shadow: 0 1px 4px rgba(99, 102, 241, 0.15);
-            }
-
-            /* ── Service number ── */
-            .sv-svc-num {
-                background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important;
-                color: #6366f1 !important;
-                border: 1px solid #e0e7ff;
-                border-radius: 8px !important;
-                font-weight: 700 !important;
-            }
-
-            /* ── Date ── */
-            .sv-date {
-                color: #4b5563 !important;
-                font-weight: 600 !important;
-            }
-
-            .sv-date i {
-                color: #818cf8 !important;
-            }
-
-            /* ── Badges ── */
-            .sv-badge {
-                border-radius: 8px !important;
-                font-size: 12px !important;
-                padding: 5px 12px !important;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-            }
-
-            .sv-badge.pending {
-                background: linear-gradient(135deg, #fef3c7, #fffbeb) !important;
-                color: #b45309 !important;
-                border: 1px solid #fde68a;
-            }
-
-            .sv-badge.done {
-                background: linear-gradient(135deg, #d1fae5, #ecfdf5) !important;
-                color: #065f46 !important;
-                border: 1px solid #a7f3d0;
-            }
-
-            /* ── View action button ── */
-            .sv-act-btn.view {
-                background: linear-gradient(135deg, #ede9fe, #eef2ff) !important;
-                color: #6366f1 !important;
-                border: 1px solid #c7d2fe !important;
-                border-radius: 10px !important;
-                box-shadow: 0 1px 4px rgba(99, 102, 241, 0.1);
-                transition: all 0.18s ease !important;
-            }
-
-            .sv-act-btn.view:hover {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                color: #fff !important;
-                border-color: transparent !important;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3) !important;
-            }
-
-            /* ── Pagination ── */
-            .sv-pagination-wrap {
-                background: linear-gradient(90deg, #f5f3ff, #eef2ff) !important;
-                border-top-color: #e0e7ff !important;
-            }
-
-            .sv-pagination-info {
-                color: #6b7280 !important;
-                font-weight: 500 !important;
-            }
-
-            .sv-pagination-info strong {
-                color: #6366f1 !important;
-            }
-
-            .sv-page-btn {
-                border-radius: 8px !important;
-                border-color: #e0e7ff !important;
-            }
-
-            .sv-page-btn.active {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                border-color: transparent !important;
-                box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3) !important;
-            }
-
-            .sv-page-btn:hover:not(.active):not(.disabled) {
-                background: #ede9fe !important;
-                border-color: #c7d2fe !important;
-                color: #6366f1 !important;
-            }
-
-            /* ══ DARK THEME OVERRIDES ══ */
-            [data-theme="dark"] .sv-card {
-                border-color: rgba(99, 102, 241, 0.2) !important;
-                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
-            }
-
-            [data-theme="dark"] .sv-toolbar {
-                background: linear-gradient(90deg, rgba(99, 102, 241, 0.12), rgba(124, 58, 237, 0.08)) !important;
-                border-bottom-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .sv-filter-tabs {
-                background: rgba(255, 255, 255, 0.05) !important;
-                border-color: rgba(99, 102, 241, 0.25) !important;
-            }
-
-            [data-theme="dark"] .sv-filter-tab.active {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                color: #fff !important;
-            }
-
-            [data-theme="dark"] .sv-table th {
-                background: linear-gradient(90deg, rgba(99, 102, 241, 0.12), rgba(124, 58, 237, 0.08)) !important;
-                color: #818cf8 !important;
-                border-bottom-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .sv-table tbody tr:hover {
-                background: rgba(99, 102, 241, 0.08) !important;
-            }
-
-            [data-theme="dark"] .sv-table td {
-                border-bottom-color: rgba(99, 102, 241, 0.08) !important;
-            }
-
-            [data-theme="dark"] .sv-row-num {
-                background: rgba(99, 102, 241, 0.15) !important;
-                color: #a5b4fc !important;
-            }
-
-            [data-theme="dark"] .sv-customer-mobile {
-                color: #6366f1 !important;
-            }
-
-            [data-theme="dark"] .sv-svc-num {
-                background: rgba(99, 102, 241, 0.15) !important;
-                border-color: rgba(99, 102, 241, 0.25) !important;
-                color: #a5b4fc !important;
-            }
-
-            [data-theme="dark"] .sv-date i {
-                color: #6366f1 !important;
-            }
-
-            [data-theme="dark"] .sv-badge.pending {
-                background: rgba(245, 158, 11, 0.15) !important;
-                border-color: rgba(245, 158, 11, 0.3) !important;
-                color: #fcd34d !important;
-            }
-
-            [data-theme="dark"] .sv-badge.done {
-                background: rgba(16, 185, 129, 0.15) !important;
-                border-color: rgba(16, 185, 129, 0.3) !important;
-                color: #6ee7b7 !important;
-            }
-
-            [data-theme="dark"] .sv-act-btn.view {
-                background: rgba(99, 102, 241, 0.15) !important;
-                border-color: rgba(99, 102, 241, 0.3) !important;
-                color: #a5b4fc !important;
-            }
-
-            [data-theme="dark"] .sv-act-btn.view:hover {
-                background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
-                color: #fff !important;
-            }
-
-            [data-theme="dark"] .sv-pagination-wrap {
-                background: linear-gradient(90deg, rgba(99, 102, 241, 0.08), rgba(124, 58, 237, 0.05)) !important;
-                border-top-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .sv-pagination-info strong {
-                color: #818cf8 !important;
-            }
-
-            [data-theme="dark"] .sv-page-btn {
-                border-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .sv-page-btn:hover:not(.active):not(.disabled) {
-                background: rgba(99, 102, 241, 0.15) !important;
-                border-color: rgba(99, 102, 241, 0.35) !important;
             }
         </style>
 
         <?php
-        $totalRows = !empty($services) ? count($services) : 0;
-        $doneCount = 0;
+        $totalRows    = !empty($services) ? count($services) : 0;
+        $doneCount    = 0;
         $pendingCount = 0;
         $currentMonth = (int) date('n');
         $monthOptions = [
@@ -1194,184 +871,282 @@
         ];
         if (!empty($services)) {
             foreach ($services as $s) {
-                $isDone = ((string) ($s->status ?? 0) === '1' || strtolower((string) ($s->status ?? '')) === 'done');
-                if ($isDone)
-                    $doneCount++;
-                else
-                    $pendingCount++;
+                $isDone = ((string)($s->status ?? 0) === '1' || strtolower((string)($s->status ?? '')) === 'done');
+                $isDone ? $doneCount++ : $pendingCount++;
             }
         }
         $avatarColors = ['violet', 'teal', 'rose', 'amber', 'blue', 'emerald', 'sky', 'pink'];
         ?>
 
-        <div class="sv-wrap">
-            <div class="sv-card">
-                <div class="sv-toolbar">
-                    <div class="sv-toolbar-left">
-                        <div class="sv-toolbar-title">
-                            <i class="bx bx-wrench"></i> Services
-                        </div>
-                        <span class="sv-toolbar-count" id="svToolbarCount"><?= $totalRows ?> records</span>
+        <div class="sv-page">
+            <div class="sv-page-content">
+
+                <!-- Page Header -->
+                <div class="sv-page-header">
+                    <div class="sv-page-header-left">
+                        <h1>Services</h1>
+                        <p>Track and manage customer service schedules and history</p>
                     </div>
-                    <div class="sv-toolbar-right">
-                        <div class="sv-per-page">
-                            <span>Show</span>
-                            <select id="svPerPage">
-                                <option value="15" selected>15</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="all">All</option>
-                            </select>
-                        </div>
-                        <div class="sv-per-page">
-                            <span>Month</span>
-                            <select id="svMonthFilter">
-                                <?php foreach ($monthOptions as $monthNumber => $monthLabel): ?>
-                                    <option value="<?= $monthNumber ?>" <?= $monthNumber === $currentMonth ? 'selected' : '' ?>>
-                                        <?= $monthLabel ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="sv-filter-tabs" id="svFilterTabs">
-                            <button class="sv-filter-tab active" data-filter="all">All (<?= $totalRows ?>)</button>
-                            <button class="sv-filter-tab" data-filter="pending">Pending (<?= $pendingCount ?>)</button>
-                            <button class="sv-filter-tab" data-filter="done">Done (<?= $doneCount ?>)</button>
-                        </div>
-                        <div class="sv-search">
-                            <input type="text" id="svSearchInput" placeholder="Search name, mobile, product...">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
-                        <a href="<?= site_url('admin/service/add') ?>" class="sv-add-btn">
+                    <div class="sv-page-header-right">
+                        <a href="<?= site_url('admin/service/add') ?>" class="sv-btn sv-btn-primary">
                             <i class="bx bx-plus"></i> Add Service
                         </a>
                     </div>
                 </div>
 
-                <div class="sv-table-wrap" id="svTableView">
-                    <table class="sv-table" id="svTable">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Customer</th>
-                                <th>Product</th>
-                                <th>Service No.</th>
-                                <th>Service Date</th>
-                                <th>Status</th>
-                                <th style="text-align:center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="svTableBody">
-                            <?php if (!empty($services)): ?>
-                                <?php foreach ($services as $index => $s):
-                                    $isDone = ((string) ($s->status ?? 0) === '1' || strtolower((string) ($s->status ?? '')) === 'done');
-                                    $statusClass = $isDone ? 'done' : 'pending';
-                                    $statusLabel = $isDone ? 'Done' : 'Pending';
-                                    $monthValue = !empty($s->service_date) ? (int) date('n', strtotime($s->service_date)) : 0;
-                                    $initials = strtoupper(substr(trim($s->customer_name ?? 'CU'), 0, 2));
-                                    $colorClass = $avatarColors[$index % count($avatarColors)];
-                                ?>
-                                    <tr class="sv-data-row" data-status="<?= $statusClass ?>" data-month="<?= $monthValue ?>">
-                                        <td><span class="sv-row-num"></span></td>
-                                        <td>
-                                            <div class="sv-customer-cell">
-                                                <div class="sv-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?>
+                <!-- Toolbar -->
+                <div class="sv-toolbar">
+                    <div class="sv-toolbar-left">
+
+                        <!-- Search -->
+                        <div class="sv-search">
+                            <input type="text" id="svSearchInput" placeholder="Search name, mobile, product...">
+                            <i class="bx bx-search search-icon"></i>
+                        </div>
+
+                        <!-- Desktop: Month · Status · Show inline -->
+                        <div class="sv-desktop-row" style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                            <div class="sv-per-page">
+                                <span>Month</span>
+                                <select id="svMonthFilter" class="sv-select">
+                                    <?php foreach ($monthOptions as $num => $label): ?>
+                                        <option value="<?= $num ?>" <?= $num === $currentMonth ? 'selected' : '' ?>>
+                                            <?= $label ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+
+                            <!-- STATUS DROPDOWN (replaces the old All/Pending/Done tabs) -->
+                            <div class="sv-per-page">
+                                <span>Status</span>
+                                <select id="svStatusFilter" class="sv-select">
+                                    <option value="all">All (<?= $totalRows ?>)</option>
+                                    <option value="pending">Pending (<?= $pendingCount ?>)</option>
+                                    <option value="done">Done (<?= $doneCount ?>)</option>
+                                </select>
+                            </div>
+
+                            <div class="sv-per-page">
+                                <span>Show</span>
+                                <select id="svPerPage" class="sv-select">
+                                    <option value="15" selected>15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Mobile: Month + Status on one row, Show on next -->
+                        <div class="sv-mobile-row" style="display:none;">
+                            <div class="sv-per-page" style="flex:1;">
+                                <span>Month</span>
+                                <select id="svMonthFilterMob" class="sv-select">
+                                    <?php foreach ($monthOptions as $num => $label): ?>
+                                        <option value="<?= $num ?>" <?= $num === $currentMonth ? 'selected' : '' ?>>
+                                            <?= $label ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="sv-per-page" style="flex:1;">
+                                <span>Status</span>
+                                <select id="svStatusFilterMob" class="sv-select">
+                                    <option value="all">All (<?= $totalRows ?>)</option>
+                                    <option value="pending">Pending (<?= $pendingCount ?>)</option>
+                                    <option value="done">Done (<?= $doneCount ?>)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="sv-mobile-show" style="display:none;">
+                            <div class="sv-per-page">
+                                <span>Show</span>
+                                <select id="svPerPageMob" class="sv-select">
+                                    <option value="15" selected>15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="all">All</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="sv-toolbar-right">
+                        <span class="sv-btn sv-btn-secondary sv-btn-sm sv-records-pill">
+                            <i class="bx bx-list-ul"></i>
+                            <span id="svToolbarCount"><?= $totalRows ?></span> records
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Table Card -->
+                <div class="sv-table-card">
+                    <div class="sv-table-wrap" id="svTableView">
+                        <table class="sv-table" id="svTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Service No.</th>
+                                    <th>Service Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align:center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="svTableBody">
+                                <?php if (!empty($services)): ?>
+                                    <?php foreach ($services as $index => $s):
+                                        $isDone      = ((string)($s->status ?? 0) === '1' || strtolower((string)($s->status ?? '')) === 'done');
+                                        $statusClass = $isDone ? 'done' : 'pending';
+                                        $statusLabel = $isDone ? 'Done' : 'Pending';
+                                        $monthValue  = !empty($s->service_date) ? (int) date('n', strtotime($s->service_date)) : 0;
+                                        $initials    = strtoupper(substr(trim($s->customer_name ?? 'CU'), 0, 2));
+                                        $colorClass  = $avatarColors[$index % count($avatarColors)];
+                                    ?>
+                                        <tr class="sv-data-row"
+                                            data-status="<?= $statusClass ?>"
+                                            data-month="<?= $monthValue ?>">
+
+                                            <td><span class="sv-row-num"></span></td>
+
+                                            <td>
+                                                <div class="sv-customer-cell">
+                                                    <div class="sv-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
+                                                    <div>
+                                                        <span class="sv-customer-name"><?= htmlspecialchars($s->customer_name ?? ('Customer #' . ($s->customer_id ?? ''))) ?></span>
+                                                        <span class="sv-customer-mobile">
+                                                            <i class="bx bx-phone"></i>
+                                                            <?= htmlspecialchars($s->customer_mobile ?? '-') ?>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <span
-                                                        class="sv-customer-name"><?= htmlspecialchars($s->customer_name ?? ('Customer #' . ($s->customer_id ?? ''))) ?></span>
-                                                    <span class="sv-customer-mobile">
-                                                        <i class="bx bx-phone"></i>
-                                                        <?= htmlspecialchars($s->customer_mobile ?? '-') ?>
-                                                    </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="sv-product-cell">
+                                                    <div class="sv-product-ico"><i class="bx bx-devices"></i></div>
+                                                    <span class="sv-product-name"><?= htmlspecialchars($s->product_name ?? '-') ?></span>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="sv-product-cell">
-                                                <div class="sv-product-ico"><i class="bx bx-devices"></i></div>
-                                                <span
-                                                    class="sv-product-name"><?= htmlspecialchars($s->product_name ?? '-') ?></span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="sv-svc-num">
-                                                <i class="bx bx-hash"></i>
-                                                <?= isset($s->service_number) ? (int) $s->service_number : '-' ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="sv-date">
-                                                <i class="bx bx-calendar"></i>
-                                                <?= !empty($s->service_date) ? date('d M Y', strtotime($s->service_date)) : '—' ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="sv-badge <?= $statusClass ?>">
-                                                <i class="bx <?= $isDone ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
-                                                <?= $statusLabel ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="sv-actions">
-                                                <a href="<?= site_url('admin/service/view/' . $s->id) ?>"
-                                                    class="sv-act-btn view" title="View">
-                                                    <i class="bx bx-show"></i>
-                                                </a>
+                                            </td>
+
+                                            <td>
+                                                <span class="sv-svc-num">
+                                                    <i class="bx bx-hash"></i>
+                                                    <?= isset($s->service_number) ? (int) $s->service_number : '-' ?>
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="sv-date">
+                                                    <i class="bx bx-calendar"></i>
+                                                    <?= !empty($s->service_date) ? date('d M Y', strtotime($s->service_date)) : '—' ?>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="sv-badge <?= $statusClass ?>">
+                                                    <i class="bx <?= $isDone ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
+                                                    <?= $statusLabel ?>
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="sv-actions">
+                                                    <a href="<?= site_url('admin/service/view/' . $s->id) ?>" class="sv-act-btn" title="View">
+                                                        <i class="bx bx-show"></i> View
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr class="sv-empty-row">
+                                        <td colspan="7">
+                                            <div class="sv-empty">
+                                                <i class="bx bx-wrench"></i>
+                                                <h4>No Services Found</h4>
+                                                <p>Service records will appear here once services are scheduled.</p>
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr class="sv-empty-row">
-                                    <td colspan="7">
-                                        <div class="sv-empty">
-                                            <i class="bx bx-wrench"></i>
-                                            <h4>No Services Found</h4>
-                                            <p>Service records will appear here once services are scheduled.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="sv-no-results" id="svNoResults" style="display:none;">
+                        <i class="bx bx-search-alt"></i>
+                        No services match your search or filter.
+                    </div>
+
+                    <div class="sv-pagination-wrap" id="svPaginationWrap" style="display:none;">
+                        <div class="sv-pagination-info" id="svPaginationInfo"></div>
+                        <div class="sv-pagination" id="svPagination"></div>
+                    </div>
                 </div>
 
-                <div class="sv-no-results" id="svNoResults">
-                    <i class="bx bx-search-alt"></i>
-                    No services match your search or filter.
-                </div>
-
-                <div class="sv-pagination-wrap" id="svPaginationWrap" style="display:none;">
-                    <div class="sv-pagination-info" id="svPaginationInfo"></div>
-                    <div class="sv-pagination" id="svPagination"></div>
-                </div>
             </div>
         </div>
 
         <script>
             (function() {
+                /* ── State ── */
                 let currentPage = 1;
                 let currentFilter = 'all';
+                let currentMonth = '<?= $currentMonth ?>';
                 let searchQuery = '';
 
+                /* ── Element references ── */
                 const allRows = Array.from(document.querySelectorAll('.sv-data-row'));
-                const perPageSelect = document.getElementById('svPerPage');
-                const monthFilterSelect = document.getElementById('svMonthFilter');
+
+                // Desktop controls
+                const perPageSel = document.getElementById('svPerPage');
+                const monthSel = document.getElementById('svMonthFilter');
+                const statusSel = document.getElementById('svStatusFilter');
+
+                // Mobile controls
+                const perPageMobSel = document.getElementById('svPerPageMob');
+                const monthMobSel = document.getElementById('svMonthFilterMob');
+                const statusMobSel = document.getElementById('svStatusFilterMob');
+
                 const searchInput = document.getElementById('svSearchInput');
-                const filterTabs = document.getElementById('svFilterTabs');
                 const noResults = document.getElementById('svNoResults');
                 const toolbarCount = document.getElementById('svToolbarCount');
                 const paginationWrap = document.getElementById('svPaginationWrap');
                 const paginationInfo = document.getElementById('svPaginationInfo');
                 const paginationDiv = document.getElementById('svPagination');
+                const tableView = document.getElementById('svTableView');
 
-                if (allRows.length === 0) return;
+                /* ── Responsive show/hide ── */
+                function applyLayout() {
+                    const isMobile = window.innerWidth <= 768;
+                    document.querySelector('.sv-desktop-row').style.display = isMobile ? 'none' : 'flex';
+                    document.querySelector('.sv-mobile-row').style.display = isMobile ? 'flex' : 'none';
+                    document.querySelector('.sv-mobile-show').style.display = isMobile ? 'block' : 'none';
+                }
+                applyLayout();
+                window.addEventListener('resize', applyLayout);
 
+                /* ── Helpers ── */
                 function getPerPage() {
-                    const val = perPageSelect.value;
+                    const isMobile = window.innerWidth <= 768;
+                    const val = isMobile ? (perPageMobSel ? perPageMobSel.value : '15') : (perPageSel ? perPageSel.value : '15');
                     return val === 'all' ? 99999 : parseInt(val);
+                }
+
+                function syncDesktopToMobile() {
+                    if (monthMobSel) monthMobSel.value = monthSel.value;
+                    if (statusMobSel) statusMobSel.value = statusSel.value;
+                }
+
+                function syncMobileToDesktop() {
+                    if (monthSel) monthSel.value = monthMobSel.value;
+                    if (statusSel) statusSel.value = statusMobSel.value;
                 }
 
                 function getFilteredRows() {
@@ -1380,12 +1155,13 @@
                         const rowMonth = row.getAttribute('data-month');
                         const text = row.textContent.toLowerCase();
                         const matchFilter = currentFilter === 'all' || status === currentFilter;
-                        const matchMonth = !monthFilterSelect.value || rowMonth === monthFilterSelect.value;
+                        const matchMonth = !currentMonth || rowMonth === currentMonth;
                         const matchSearch = !searchQuery || text.includes(searchQuery);
                         return matchFilter && matchMonth && matchSearch;
                     });
                 }
 
+                /* ── Render ── */
                 function render() {
                     const filtered = getFilteredRows();
                     const perPage = getPerPage();
@@ -1399,66 +1175,44 @@
                     const end = Math.min(start + perPage, total);
                     const pageRows = filtered.slice(start, end);
 
-                    // Hide all rows first
+                    // Hide all, show page slice + number them
                     allRows.forEach(r => r.style.display = 'none');
-
-                    // Show only current page rows and set row numbers
                     pageRows.forEach((row, i) => {
                         row.style.display = '';
-                        row.querySelector('.sv-row-num').textContent = start + i + 1;
+                        const numEl = row.querySelector('.sv-row-num');
+                        if (numEl) numEl.textContent = start + i + 1;
                     });
 
-                    // Update count
-                    toolbarCount.textContent = total + ' records';
-
-                    // No results
+                    toolbarCount.textContent = total;
                     noResults.style.display = total === 0 ? 'block' : 'none';
-                    document.getElementById('svTableView').style.display = total === 0 ? 'none' : '';
+                    tableView.style.display = total === 0 ? 'none' : '';
 
-                    // Pagination visibility
-                    if (total > 0 && totalPages > 1) {
-                        paginationWrap.style.display = '';
-                    } else if (total > 0) {
-                        paginationWrap.style.display = '';
-                    } else {
-                        paginationWrap.style.display = 'none';
-                    }
+                    paginationWrap.style.display = total > 0 ? '' : 'none';
 
-                    // Pagination info
                     const showStart = total > 0 ? start + 1 : 0;
-                    const showEnd = end;
-                    paginationInfo.innerHTML = 'Showing <strong>' + showStart + '</strong> to <strong>' + showEnd + '</strong> of <strong>' + total + '</strong> services';
+                    paginationInfo.innerHTML =
+                        'Showing <strong>' + showStart + '</strong> to <strong>' + end + '</strong> of <strong>' + total + '</strong> services';
 
-                    // Build pagination buttons
+                    buildPagination(totalPages);
+                }
+
+                function buildPagination(totalPages) {
                     paginationDiv.innerHTML = '';
-
                     if (totalPages <= 1) return;
 
-                    // Prev
-                    addPageBtn('<i class="bx bx-chevron-left"></i>', currentPage > 1 ? currentPage - 1 : null, 'nav-btn');
+                    addPageBtn('<i class="bx bx-chevron-left"></i>', currentPage > 1 ? currentPage - 1 : null);
 
-                    // Page numbers
-                    const maxVisible = 7;
                     let pages = [];
-
-                    if (totalPages <= maxVisible) {
+                    if (totalPages <= 7) {
                         for (let i = 1; i <= totalPages; i++) pages.push(i);
                     } else {
                         pages.push(1);
                         if (currentPage > 3) pages.push('...');
-
-                        let rangeStart = Math.max(2, currentPage - 1);
-                        let rangeEnd = Math.min(totalPages - 1, currentPage + 1);
-
-                        if (currentPage <= 3) {
-                            rangeEnd = Math.min(4, totalPages - 1);
-                        }
-                        if (currentPage >= totalPages - 2) {
-                            rangeStart = Math.max(totalPages - 3, 2);
-                        }
-
-                        for (let i = rangeStart; i <= rangeEnd; i++) pages.push(i);
-
+                        let rs = Math.max(2, currentPage - 1);
+                        let re = Math.min(totalPages - 1, currentPage + 1);
+                        if (currentPage <= 3) re = Math.min(4, totalPages - 1);
+                        if (currentPage >= totalPages - 2) rs = Math.max(totalPages - 3, 2);
+                        for (let i = rs; i <= re; i++) pages.push(i);
                         if (currentPage < totalPages - 2) pages.push('...');
                         pages.push(totalPages);
                     }
@@ -1467,27 +1221,25 @@
                         if (p === '...') {
                             const dots = document.createElement('span');
                             dots.className = 'sv-page-btn disabled';
-                            dots.textContent = '...';
+                            dots.textContent = '…';
                             paginationDiv.appendChild(dots);
                         } else {
-                            addPageBtn(p, p, p === currentPage ? 'active' : '');
+                            addPageBtn(p, p, p === currentPage);
                         }
                     });
 
-                    // Next
-                    addPageBtn('<i class="bx bx-chevron-right"></i>', currentPage < totalPages ? currentPage + 1 : null, 'nav-btn');
+                    addPageBtn('<i class="bx bx-chevron-right"></i>', currentPage < totalPages ? currentPage + 1 : null);
                 }
 
-                function addPageBtn(label, page, extraClass) {
+                function addPageBtn(label, page, isActive) {
                     const btn = document.createElement('button');
-                    btn.className = 'sv-page-btn' + (extraClass ? ' ' + extraClass : '') + (!page ? ' disabled' : '');
+                    btn.className = 'sv-page-btn' + (isActive ? ' active' : '') + (!page ? ' disabled' : '');
                     btn.innerHTML = label;
-                    if (page && extraClass !== 'active') {
+                    if (page && !isActive) {
                         btn.onclick = function() {
                             currentPage = page;
                             render();
-                            // Scroll to top of table
-                            document.querySelector('.sv-card').scrollIntoView({
+                            document.querySelector('.sv-table-card').scrollIntoView({
                                 behavior: 'smooth',
                                 block: 'start'
                             });
@@ -1496,50 +1248,75 @@
                     paginationDiv.appendChild(btn);
                 }
 
-                // Events
+                /* ── Event Listeners ── */
+
+                // Search
                 searchInput.addEventListener('input', function() {
                     searchQuery = this.value.toLowerCase().trim();
                     currentPage = 1;
                     render();
                 });
 
-                perPageSelect.addEventListener('change', function() {
+                // Desktop: Per page
+                if (perPageSel) perPageSel.addEventListener('change', function() {
                     currentPage = 1;
                     render();
                 });
 
-                monthFilterSelect.addEventListener('change', function() {
+                // Desktop: Month
+                if (monthSel) monthSel.addEventListener('change', function() {
+                    currentMonth = this.value;
+                    syncDesktopToMobile();
                     currentPage = 1;
                     render();
                 });
 
-                filterTabs.addEventListener('click', function(e) {
-                    const tab = e.target.closest('.sv-filter-tab');
-                    if (!tab) return;
-                    filterTabs.querySelectorAll('.sv-filter-tab').forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-                    currentFilter = tab.getAttribute('data-filter');
+                // Desktop: Status
+                if (statusSel) statusSel.addEventListener('change', function() {
+                    currentFilter = this.value;
+                    syncDesktopToMobile();
                     currentPage = 1;
                     render();
                 });
 
-                // Keyboard nav
+                // Mobile: Per page
+                if (perPageMobSel) perPageMobSel.addEventListener('change', function() {
+                    currentPage = 1;
+                    render();
+                });
+
+                // Mobile: Month
+                if (monthMobSel) monthMobSel.addEventListener('change', function() {
+                    currentMonth = this.value;
+                    syncMobileToDesktop();
+                    currentPage = 1;
+                    render();
+                });
+
+                // Mobile: Status
+                if (statusMobSel) statusMobSel.addEventListener('change', function() {
+                    currentFilter = this.value;
+                    syncMobileToDesktop();
+                    currentPage = 1;
+                    render();
+                });
+
+                // Keyboard navigation
                 document.addEventListener('keydown', function(e) {
                     if (document.activeElement === searchInput) return;
-                    const filtered = getFilteredRows();
-                    const perPage = getPerPage();
-                    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-
+                    const total = getFilteredRows().length;
+                    const totalPages = Math.max(1, Math.ceil(total / getPerPage()));
                     if (e.key === 'ArrowLeft' && currentPage > 1) {
                         currentPage--;
                         render();
-                    } else if (e.key === 'ArrowRight' && currentPage < totalPages) {
+                    }
+                    if (e.key === 'ArrowRight' && currentPage < totalPages) {
                         currentPage++;
                         render();
                     }
                 });
 
-                // Init
+                /* ── Init ── */
                 render();
             })();
         </script>

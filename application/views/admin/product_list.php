@@ -324,26 +324,30 @@
             }
 
             .pd-per-page select {
-                padding: 7px 28px 7px 10px;
-                border: 1px solid var(--gray-200);
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: inherit;
-                color: var(--gray-800);
-                background: var(--gray-50);
-                cursor: pointer;
-                outline: none;
-                appearance: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 8px center;
-                transition: var(--transition);
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+            }
+
+            [data-theme="dark"] .pd-per-page select {
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
             }
 
             .pd-per-page select:focus {
-                border-color: #a5b4fc;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
             }
 
             /* ── Filter Button ── */
@@ -1813,6 +1817,165 @@
             .pd-filter-overlay.show {
                 display: block;
             }
+
+            /* ══════════════════════════════
+               STANDARD TABLE-TO-CARD THEME & RESPONSIVENESS OVERRIDES
+               ══════════════════════════════ */
+            .pd-wrap {
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
+                --primary-light: #EEF2FF;
+                --text: #1F2937;
+                --text-secondary: #6B7280;
+                --text-muted: #9CA3AF;
+                --border: #E5E7EB;
+                --border-light: #F3F4F6;
+                --bg: #F9FAFB;
+                --white: #FFFFFF;
+                --success: #059669;
+                --success-bg: #ECFDF5;
+                --warning: #D97706;
+                --warning-bg: #FFFBEB;
+                --danger: #DC2626;
+                --danger-bg: #FEF2F2;
+                --info: #2563EB;
+                --info-bg: #EFF6FF;
+                --radius: 8px;
+                --radius-lg: 12px;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
+            }
+
+            [data-theme="dark"] .pd-wrap {
+                --text: var(--text-primary);
+                --text-secondary: #94a3b8;
+                --text-muted: #64748b;
+                --border: var(--border-color);
+                --border-light: rgba(255, 255, 255, 0.06);
+                --bg: var(--bg-tertiary);
+                --white: var(--bg-secondary);
+            }
+
+            /* Apply main background */
+            .page-content {
+                background-color: var(--bg) !important;
+            }
+
+            @media (max-width: 768px) {
+                .pd-wrap {
+                    padding: 0.875rem 0.75rem 1.25rem !important;
+                }
+
+                .pd-card {
+                    background: transparent !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                }
+
+                .pd-toolbar {
+                    background: transparent !important;
+                    padding: 0.625rem 0 !important;
+                    border-bottom: none !important;
+                }
+
+                .pd-table-wrap {
+                    overflow: visible !important;
+                }
+
+                .pd-table thead {
+                    display: none !important;
+                }
+
+                .pd-table,
+                .pd-table tbody,
+                .pd-table tr,
+                .pd-table td {
+                    display: block !important;
+                    width: 100% !important;
+                }
+
+                .pd-table tbody tr.pd-data-row {
+                    background: var(--white) !important;
+                    border: 1px solid var(--border) !important;
+                    border-radius: 12px !important;
+                    padding: 0.875rem 1rem !important;
+                    margin-bottom: 0.625rem !important;
+                    box-shadow: var(--shadow) !important;
+                    position: relative !important;
+                }
+
+                .pd-table tbody tr.pd-data-row td {
+                    display: none !important;
+                    padding: 0 !important;
+                    border: none !important;
+                    background: transparent !important;
+                }
+
+                /* Checkbox absolute position */
+                .pd-table tbody tr.pd-data-row td:nth-child(1) {
+                    display: block !important;
+                    position: absolute !important;
+                    top: 14px !important;
+                    right: 14px !important;
+                    width: auto !important;
+                    z-index: 2 !important;
+                }
+
+                /* Product info - header block */
+                .pd-table tbody tr.pd-data-row td:nth-child(3) {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 12px !important;
+                    border-bottom: 1px solid var(--border-light) !important;
+                    padding-bottom: 0.75rem !important;
+                    margin-bottom: 0.625rem !important;
+                }
+
+                /* Standard details row items with labels */
+                .pd-table tbody tr.pd-data-row td:nth-child(4),
+                .pd-table tbody tr.pd-data-row td:nth-child(5),
+                .pd-table tbody tr.pd-data-row td:nth-child(6),
+                .pd-table tbody tr.pd-data-row td:nth-child(7),
+                .pd-table tbody tr.pd-data-row td:nth-child(8),
+                .pd-table tbody tr.pd-data-row td:nth-child(9) {
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 0.5rem !important;
+                    padding: 0.25rem 0 !important;
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(4)::before,
+                .pd-table tbody tr.pd-data-row td:nth-child(5)::before,
+                .pd-table tbody tr.pd-data-row td:nth-child(6)::before,
+                .pd-table tbody tr.pd-data-row td:nth-child(7)::before,
+                .pd-table tbody tr.pd-data-row td:nth-child(8)::before,
+                .pd-table tbody tr.pd-data-row td:nth-child(9)::before {
+                    font-size: 0.7rem !important;
+                    font-weight: 600 !important;
+                    color: var(--text-muted) !important;
+                    text-transform: uppercase !important;
+                    letter-spacing: 0.04em !important;
+                    white-space: nowrap !important;
+                    min-width: 80px !important;
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(4)::before { content: "Category:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(5)::before { content: "Added By:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(6)::before { content: "Brand:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(7)::before { content: "Unit:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(8)::before { content: "Qty:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(9)::before { content: "Price:"; }
+
+                /* Actions cell */
+                .pd-table tbody tr.pd-data-row td:nth-child(10) {
+                    display: flex !important;
+                    justify-content: flex-end !important;
+                    padding-top: 0.625rem !important;
+                    margin-top: 0.5rem !important;
+                    border-top: 1px solid var(--border-light) !important;
+                }
+            }
         </style>
 
         <?php
@@ -2180,92 +2343,8 @@
                     </div>
                 </div>
 
-                <!-- ═══════ MOBILE CARDS ═══════ -->
-                <div class="pd-mobile-cards" id="pdMobileCards">
-                    <?php if (!empty($products)): ?>
-                        <?php foreach ($products as $row):
-                            $hue = ($row->id * 47) % 360;
-                            $initials = strtoupper(substr($row->name, 0, 2));
-                            $unitLower = strtolower($row->unit ?? '');
-                            $unitClass = in_array($unitLower, ['pcs', 'box', 'liter']) ? 'pd-unit-' . $unitLower : 'pd-unit-default';
-                            $displayPrice = $row->sell_price !== null ? (float) $row->sell_price : (float) $row->purchase_price;
-                            ?>
-                            <div class="pd-mobile-card pd-data-row-mobile" data-name="<?= strtolower($row->name) ?>"
-                                data-category="<?= strtolower($row->category_name) ?>"
-                                data-brand="<?= strtolower($row->brand ?? '') ?>" data-unit="<?= $unitLower ?>"
-                                data-price="<?= $displayPrice ?>">
-                                <div class="pd-mobile-card-header">
-                                    <div class="pd-mobile-avatar" style="--hue:<?= $hue ?>">
-                                        <?= $initials ?>
-                                    </div>
-                                    <div class="pd-mobile-info">
-                                        <span class="pd-mobile-name"><?= htmlspecialchars($row->name) ?></span>
-                                        <span class="pd-mobile-id">ID:
-                                            #<?= str_pad($row->id, 4, '0', STR_PAD_LEFT) ?></span>
-                                    </div>
-                                    <div class="pd-mobile-price">
-                                        <small>Price</small>
-                                        <span
-                                            class="pd-mobile-price-value">$<?= number_format($displayPrice, 2) ?></span>
-                                    </div>
-                                </div>
-                                <div class="pd-mobile-meta">
-                                    <span class="pd-category-tag">
-                                        <i class="bx bx-folder"></i> <?= htmlspecialchars($row->category_name) ?>
-                                    </span>
-                                    <span class="pd-unit-badge <?= $unitClass ?>">
-                                        <?= strtoupper($row->unit) ?>
-                                    </span>
-                                    <span class="pd-qty-badge"><?= $row->quantity ?> qty</span>
-                                </div>
-                                <div class="pd-mobile-footer">
-                                    <div class="pd-mobile-footer-left">
-                                        <span class="pd-user-badge">
-                                            <i class="bx bx-user"></i>
-                                            <?= $row->user_name ? htmlspecialchars($row->user_name) : 'Unknown' ?>
-                                        </span>
-                                        <?php if ($row->brand): ?>
-                                            <span class="pd-brand-badge">
-                                                <i class="bx bx-store"></i> <?= htmlspecialchars($row->brand) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="pd-actions">
-                                        <button class="pd-act-btn pd-act-view pd-view-trigger" title="View"
-                                            data-id="<?= $row->id ?>" data-name="<?= htmlspecialchars($row->name) ?>"
-                                            data-category="<?= htmlspecialchars($row->category_name) ?>"
-                                            data-brand="<?= htmlspecialchars($row->brand ?? '') ?>"
-                                            data-unit="<?= strtoupper($row->unit) ?>"
-                                            data-price="<?= number_format($displayPrice, 2) ?>"
-                                            data-purchase-price="<?= number_format((float) $row->purchase_price, 2) ?>"
-                                            data-sell-price="<?= $row->sell_price !== null ? number_format((float) $row->sell_price, 2) : '' ?>"
-                                            data-qty="<?= $row->quantity ?>"
-                                            data-user="<?= htmlspecialchars($row->user_name ?? 'Unknown') ?>">
-                                            <i class="bx bx-show"></i>
-                                        </button>
-                                        <a href="<?= base_url('index.php/admin/product/edit/' . $row->id) ?>"
-                                            class="pd-act-btn pd-act-edit" title="Edit">
-                                            <i class="bx bx-edit-alt"></i>
-                                        </a>
-                                        <button class="pd-act-btn pd-act-delete pd-delete-trigger" title="Delete"
-                                            data-id="<?= $row->id ?>" data-name="<?= htmlspecialchars($row->name) ?>">
-                                            <i class="bx bx-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <div class="pd-empty">
-                            <div class="pd-empty-icon"><i class="bx bx-package"></i></div>
-                            <h4>No Products Found</h4>
-                            <p>Get started by adding your first product.</p>
-                            <a href="<?= base_url('index.php/admin/product/add') ?>" class="pd-btn pd-btn-primary">
-                                <i class="bx bx-plus"></i> Add Product
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <!-- ═══════ MOBILE CARDS (Removed in favor of responsive table-to-card layout) ═══════ -->
+                <div class="pd-mobile-cards" id="pdMobileCards" style="display: none !important;"></div>
 
                 <!-- No Results -->
                 <div class="pd-no-results" id="pdNoResults">

@@ -18,17 +18,14 @@ class Dashboard extends CI_Controller
         $this->load->model('Plan_model');
         $this->load->model('general_model');
 
-        $admin = $this->session->userdata('admin');
-        $adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : 0;
-        $role = is_array($admin) ? (int) ($admin['role'] ?? 0) : 0;
+        if (!$this->session->userdata('admin')) {
+            redirect(site_url('admin/login'));
+        }
 
-        if ($adminId <= 0 || $role !== 2) {
-            if ($role === 1) {
-                redirect(site_url('super-admin/dashboard'));
-            } else {
-                $this->session->unset_userdata('admin');
-                redirect(site_url('admin/login'));
-            }
+        $admin = $this->session->userdata('admin');
+
+        if ((int) ($admin['role'] ?? 0) !== 2) {
+            redirect(site_url('super-admin/dashboard'));
         }
 
         // ✅ Expired - redirect to plan page with alert, NO logout
@@ -42,7 +39,7 @@ class Dashboard extends CI_Controller
             return;
         }
 
-        $this->subscription_guard->enforce($adminId);
+        $this->subscription_guard->enforce((int) $admin['id']);
     }
 
 

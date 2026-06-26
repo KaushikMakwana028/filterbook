@@ -1,2004 +1,1341 @@
 <div class="page-wrapper">
     <div class="page-content">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-            :root {
-                --primary: #6366f1;
-                --primary-dark: #4f46e5;
-                --primary-deeper: #4338ca;
-                --primary-light: #eef2ff;
-                --primary-50: rgba(99, 102, 241, 0.05);
-                --primary-100: rgba(99, 102, 241, 0.1);
-                --primary-200: rgba(99, 102, 241, 0.2);
-                --success: #10b981;
-                --success-dark: #059669;
-                --success-light: #ecfdf5;
-                --danger: #ef4444;
-                --danger-dark: #dc2626;
-                --danger-light: #fef2f2;
-                --warning: #f59e0b;
-                --warning-dark: #d97706;
-                --warning-light: #fffbeb;
-                --slate-25: #fcfcfd;
-                --slate-50: #f8fafc;
-                --slate-100: #f1f5f9;
-                --slate-200: #e2e8f0;
-                --slate-300: #cbd5e1;
-                --slate-400: #94a3b8;
-                --slate-500: #64748b;
-                --slate-600: #475569;
-                --slate-700: #334155;
-                --slate-800: #1e293b;
-                --slate-900: #0f172a;
-                --radius-xs: 8px;
-                --radius-sm: 12px;
-                --radius: 16px;
-                --radius-md: 20px;
-                --radius-lg: 24px;
-                --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-                --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-                --shadow: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.03);
-                --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.03);
-                --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.03);
-                --shadow-primary: 0 4px 20px rgba(99, 102, 241, 0.22);
-                --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-                --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-                --transition-spring: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-            }
-
-            .page-wrapper,
-            .page-content {
-                background: transparent !important;
-            }
-
-            /* ── Dark theme overrides ── */
-            [data-theme="dark"] {
-                --slate-25: rgba(255, 255, 255, 0.02);
-                --slate-50: var(--bg-tertiary);
-                --slate-100: rgba(255, 255, 255, 0.05);
-                --slate-200: var(--border-color);
-                --slate-300: #334155;
-                --slate-400: #64748b;
-                --slate-500: #94a3b8;
-                --slate-600: #cbd5e1;
-                --slate-700: #e2e8f0;
-                --slate-800: #f1f5f9;
-                --slate-900: #f8fafc;
-            }
-
-            [data-theme="dark"] .tbl-card,
-            [data-theme="dark"] .amc-page-header {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-card-header {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-card-header h4,
-            [data-theme="dark"] .page-title {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .tbl-count {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .tbl-toolbar {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-filter-group,
-            [data-theme="dark"] .tbl-view-toggle {
-                background: var(--bg-primary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-filter-btn {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .tbl-filter-btn.active {
-                background: var(--bg-secondary) !important;
-                color: var(--primary) !important;
-            }
-
-            [data-theme="dark"] .tbl-view-btn {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .tbl-view-btn.active {
-                background: var(--bg-secondary) !important;
-                color: var(--primary) !important;
-            }
-
-            [data-theme="dark"] .tbl-search input {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .tbl-search input::placeholder {
-                color: #475569 !important;
-            }
-
-            [data-theme="dark"] .tbl-card table thead th {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-card table tbody td {
-                color: var(--text-secondary) !important;
-                border-color: rgba(255, 255, 255, 0.04) !important;
-            }
-
-            [data-theme="dark"] .tbl-card tbody tr:hover {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .client-name {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .client-meta {
-                color: #64748b !important;
-            }
-
-            [data-theme="dark"] .av-status {
-                border-color: var(--bg-secondary) !important;
-            }
-
-            [data-theme="dark"] .product-name {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .product-model {
-                color: #64748b !important;
-            }
-
-            [data-theme="dark"] .product-icon-box {
-                background: rgba(99, 102, 241, 0.15) !important;
-            }
-
-            [data-theme="dark"] .date-val {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .date-progress {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .amount-val {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .amount-sub {
-                color: #64748b !important;
-            }
-
-            [data-theme="dark"] .act-btn {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .tbl-footer {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .tbl-footer-info {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .tbl-footer-info strong {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .btn-export {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .grid-item {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .g-row {
-                border-color: rgba(255, 255, 255, 0.05) !important;
-            }
-
-            [data-theme="dark"] .g-row-label {
-                color: #64748b !important;
-            }
-
-            [data-theme="dark"] .g-row-value {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .grid-item-foot {
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .btn-hero {
-                background: var(--primary) !important;
-                color: #fff !important;
-                border-color: transparent !important;
-            }
-
-            [data-theme="dark"] .no-results-state h4 {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .no-results-state p {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] #tableView table tbody tr.amc-row {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .page-sub {
-                color: var(--text-secondary) !important;
-            }
-
-
-            /* ══════════════════════════════════════════
-               PAGE HEADER — compact, integrated
-            ══════════════════════════════════════════ */
-            .amc-page-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 16px;
-                background: #fff;
-                border: 1px solid rgba(226, 232, 240, 0.8);
-                border-radius: var(--radius-md);
-                padding: 18px 24px;
-                margin-bottom: 20px;
-                flex-wrap: wrap;
-            }
-
-            .page-header-left {
-                display: flex;
-                align-items: center;
-                gap: 14px;
-            }
-
-            .page-header-icon {
-                width: 46px;
-                height: 46px;
-                border-radius: var(--radius-sm);
-                background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-                display: grid;
-                place-items: center;
-                font-size: 22px;
-                color: var(--primary);
-                flex-shrink: 0;
-            }
-
-            .page-title {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 1.08rem;
-                font-weight: 800;
-                color: var(--slate-900);
-                letter-spacing: -0.3px;
-                line-height: 1.2;
-            }
-
-            .page-sub {
-                font-size: 0.76rem;
-                color: var(--slate-400);
-                font-weight: 500;
-                margin-top: 2px;
-            }
-
-            .page-header-right {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            /* Quick stat pills */
-            .header-pills {
-                display: flex;
-                gap: 8px;
-            }
-
-            .h-pill {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                padding: 7px 16px;
-                border-radius: var(--radius-sm);
-                border: 1px solid var(--slate-200);
-                background: var(--slate-50);
-                min-width: 64px;
-                transition: var(--transition);
-            }
-
-            .h-pill:hover {
-                border-color: var(--primary);
-                background: var(--primary-light);
-            }
-
-            .h-pill-val {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 1.1rem;
-                font-weight: 800;
-                color: var(--slate-900);
-                line-height: 1;
-            }
-
-            .h-pill-lbl {
-                font-size: 0.62rem;
-                font-weight: 700;
-                color: var(--slate-400);
-                text-transform: uppercase;
-                letter-spacing: 0.4px;
-                margin-top: 3px;
-            }
-
-            .h-pill.active .h-pill-val {
-                color: var(--success-dark);
-            }
-
-            .h-pill.expired .h-pill-val {
-                color: var(--danger-dark);
-            }
-
-            [data-theme="dark"] .h-pill {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .h-pill-val {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .h-pill-lbl {
-                color: var(--text-secondary) !important;
-            }
-
-            .btn-hero {
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                background: var(--primary);
-                color: #fff;
-                padding: 10px 20px;
-                border-radius: var(--radius-sm);
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 0.83rem;
-                font-weight: 700;
-                text-decoration: none;
-                border: none;
-                cursor: pointer;
-                box-shadow: var(--shadow-primary);
-                transition: var(--transition);
-                letter-spacing: -0.1px;
-                white-space: nowrap;
-            }
-
-            .btn-hero:hover {
-                background: var(--primary-dark);
-                transform: translateY(-2px);
-                box-shadow: 0 6px 24px rgba(99, 102, 241, 0.32);
-                color: #fff;
-                text-decoration: none;
-            }
-
-            .btn-hero i {
-                font-size: 18px;
-            }
-
-
-            /* ══════════════════════════════════════════
-               ALERTS
-            ══════════════════════════════════════════ */
-            .alert {
-                border-radius: var(--radius-sm);
-                padding: 12px 18px;
-                font-size: 0.84rem;
-                font-weight: 500;
-                margin-bottom: 16px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .alert-success {
-                background: var(--success-light);
-                color: var(--success-dark);
-                border: 1px solid rgba(16, 185, 129, 0.15);
-            }
-
-            .alert-danger {
-                background: var(--danger-light);
-                color: var(--danger-dark);
-                border: 1px solid rgba(239, 68, 68, 0.15);
-            }
-
-
-            /* ══════════════════════════════════════════
-               TABLE CARD
-            ══════════════════════════════════════════ */
-            .tbl-card {
-                background: #fff;
-                border-radius: var(--radius-md);
-                border: 1px solid rgba(226, 232, 240, 0.8);
-                overflow: hidden;
-                transition: var(--transition);
-                margin-bottom: 24px;
-            }
-
-            /* ── Card header ── */
-            .tbl-card-header {
-                padding: 16px 22px;
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                border-bottom: 1px solid var(--slate-100);
-                background: linear-gradient(180deg, var(--slate-25), #fff);
-                flex-wrap: wrap;
-            }
-
-            .tbl-card-header-icon {
-                width: 36px;
-                height: 36px;
-                border-radius: var(--radius-xs);
-                display: grid;
-                place-items: center;
-                font-size: 18px;
-            }
-
-            .tbl-card-header-icon.indigo {
-                background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-                color: #6366f1;
-            }
-
-            .tbl-card-header h4 {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 0.92rem;
-                font-weight: 800;
-                color: var(--slate-900);
-                letter-spacing: -0.2px;
-            }
-
-            .tbl-count {
-                font-size: 0.65rem;
-                font-weight: 700;
-                color: var(--slate-400);
-                background: var(--slate-100);
-                padding: 3px 10px;
-                border-radius: 14px;
-                letter-spacing: 0.3px;
-            }
-
-            .tbl-spacer {
-                flex: 1;
-            }
-
-            /* ── Compact Toolbar ── */
-            .tbl-toolbar {
-                padding: 12px 22px;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                border-bottom: 1px solid var(--slate-100);
-                background: var(--slate-25);
-                flex-wrap: wrap;
-            }
-
-            .tbl-search {
-                position: relative;
-                flex: 1;
-                min-width: 200px;
-                max-width: 320px;
-            }
-
-            .tbl-search input {
-                width: 100%;
-                padding: 8px 14px 8px 36px;
-                border-radius: var(--radius-xs);
-                border: 1.5px solid var(--slate-200);
-                font-size: 0.8rem;
-                font-family: 'Inter', sans-serif;
-                font-weight: 500;
-                transition: var(--transition);
-                background: #fff;
-                color: var(--slate-800);
-            }
-
-            .tbl-search input::placeholder {
-                color: var(--slate-400);
-            }
-
-            .tbl-search input:focus {
-                border-color: var(--primary);
-                outline: none;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
-            }
-
-            .tbl-search i {
-                position: absolute;
-                left: 11px;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--slate-400);
-                font-size: 15px;
-            }
-
-            .tbl-filter-group {
-                display: flex;
-                background: var(--slate-100);
-                border-radius: var(--radius-xs);
-                padding: 3px;
-                gap: 2px;
-                border: 1px solid var(--slate-200);
-            }
-
-            .tbl-filter-btn {
-                border-radius: 6px;
-                padding: 6px 14px;
-                font-size: 0.72rem;
-                font-weight: 700;
-                letter-spacing: 0.2px;
-                border: none;
-                color: var(--slate-500);
-                background: transparent;
-                cursor: pointer;
-                transition: var(--transition-fast);
-                display: inline-flex;
-                align-items: center;
-                gap: 5px;
-                font-family: 'Inter', sans-serif;
-            }
-
-            .tbl-filter-btn:hover {
-                color: var(--slate-700);
-                background: rgba(255, 255, 255, 0.6);
-            }
-
-            .tbl-filter-btn.active {
-                background: #fff;
-                color: var(--primary);
-                box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
-            }
-
-            .tbl-filter-btn .f-count {
-                font-size: 0.63rem;
-                font-weight: 800;
-                background: var(--slate-200);
-                padding: 1px 6px;
-                border-radius: 10px;
-                color: var(--slate-500);
-                transition: var(--transition-fast);
-            }
-
-            .tbl-filter-btn.active .f-count {
-                background: rgba(99, 102, 241, 0.1);
-                color: var(--primary);
-            }
-
-            .tbl-view-toggle {
-                display: flex;
-                background: var(--slate-100);
-                border-radius: var(--radius-xs);
-                padding: 3px;
-                gap: 2px;
-                border: 1px solid var(--slate-200);
-                margin-left: auto;
-            }
-
-            .tbl-view-btn {
-                width: 30px;
-                height: 30px;
-                border-radius: 6px;
-                border: none;
-                background: transparent;
-                color: var(--slate-400);
-                cursor: pointer;
-                transition: var(--transition-fast);
-                display: grid;
-                place-items: center;
-                font-size: 16px;
-            }
-
-            .tbl-view-btn:hover {
-                color: var(--slate-600);
-            }
-
-            .tbl-view-btn.active {
-                background: #fff;
-                color: var(--primary);
-                box-shadow: 0 1px 6px rgba(0, 0, 0, 0.07);
-            }
-
-            /* ── Table ── */
-            .tbl-card table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 0.82rem;
-            }
-
-            .tbl-card thead th {
-                font-size: 0.65rem;
-                font-weight: 700;
-                color: var(--slate-400);
-                text-transform: uppercase;
-                letter-spacing: 0.8px;
-                padding: 12px 20px;
-                border-bottom: 1px solid var(--slate-100);
-                background: var(--slate-50);
-                white-space: nowrap;
-                text-align: left;
-                position: sticky;
-                top: 0;
-                z-index: 5;
-            }
-
-            .tbl-card tbody td {
-                padding: 14px 20px;
-                color: var(--slate-700);
-                font-weight: 500;
-                border-bottom: 1px solid var(--slate-50);
-                vertical-align: middle;
-            }
-
-            .tbl-card tbody tr {
-                transition: var(--transition-fast);
-                position: relative;
-            }
-
-            .tbl-card tbody tr::after {
-                content: '';
-                position: absolute;
-                left: 0;
-                top: 0;
-                bottom: 0;
-                width: 0;
-                background: var(--primary);
-                border-radius: 0 3px 3px 0;
-                transition: width 0.2s;
-            }
-
-            .tbl-card tbody tr:hover::after {
-                width: 3px;
-            }
-
-            .tbl-card tbody tr:last-child td {
-                border-bottom: 0;
-            }
-
-            .tbl-card tbody tr:hover {
-                background: var(--slate-25);
-            }
-
-            /* ── Client Cell ── */
-            .client-cell {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .client-avatar {
-                width: 40px;
-                height: 40px;
-                border-radius: var(--radius-xs);
-                display: grid;
-                place-items: center;
-                font-weight: 800;
-                font-size: 13px;
-                color: #fff;
-                flex-shrink: 0;
-                text-transform: uppercase;
-                position: relative;
-                transition: var(--transition-spring);
-            }
-
-            .tbl-card tbody tr:hover .client-avatar {
-                transform: scale(1.06) rotate(-3deg);
-            }
-
-            .client-avatar.av-indigo {
-                background: linear-gradient(135deg, #6366f1, #818cf8);
-            }
-
-            .client-avatar.av-rose {
-                background: linear-gradient(135deg, #f43f5e, #fb7185);
-            }
-
-            .client-avatar.av-cyan {
-                background: linear-gradient(135deg, #06b6d4, #22d3ee);
-            }
-
-            .client-avatar.av-amber {
-                background: linear-gradient(135deg, #f59e0b, #fbbf24);
-            }
-
-            .client-avatar.av-emerald {
-                background: linear-gradient(135deg, #10b981, #34d399);
-            }
-
-            .client-avatar.av-violet {
-                background: linear-gradient(135deg, #8b5cf6, #a78bfa);
-            }
-
-            .client-avatar .av-status {
-                position: absolute;
-                bottom: -3px;
-                right: -3px;
-                width: 12px;
-                height: 12px;
-                border-radius: 50%;
-                border: 2px solid #fff;
-            }
-
-            .av-status.online {
-                background: var(--success);
-                box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-            }
-
-            .av-status.offline {
-                background: var(--danger);
-                box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
-            }
-
-            .client-details {
-                display: flex;
-                flex-direction: column;
-                gap: 1px;
-            }
-
-            .client-name {
-                font-weight: 700;
-                color: var(--slate-800);
-                font-size: 0.84rem;
-                letter-spacing: -0.2px;
-                transition: color 0.2s;
-            }
-
-            .tbl-card tbody tr:hover .client-name {
-                color: var(--primary);
-            }
-
-            .client-meta {
-                font-size: 0.72rem;
-                color: var(--slate-400);
-                display: flex;
-                align-items: center;
-                gap: 3px;
-            }
-
-            .client-meta i {
-                font-size: 12px;
-                color: var(--slate-300);
-            }
-
-            /* ── Product Cell ── */
-            .product-cell {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-
-            .product-icon-box {
-                width: 34px;
-                height: 34px;
-                border-radius: var(--radius-xs);
-                display: grid;
-                place-items: center;
-                font-size: 16px;
-                background: linear-gradient(135deg, var(--primary-light), #e0e7ff);
-                color: var(--primary);
-                flex-shrink: 0;
-                transition: var(--transition);
-            }
-
-            .product-info .product-name {
-                font-weight: 700;
-                color: var(--slate-800);
-                font-size: 0.82rem;
-            }
-
-            .product-info .product-model {
-                font-size: 0.7rem;
-                color: var(--slate-400);
-                margin-top: 1px;
-            }
-
-            /* ── Date Cell ── */
-            .date-cell {
-                display: flex;
-                flex-direction: column;
-                gap: 3px;
-            }
-
-            .date-row {
-                display: flex;
-                align-items: center;
-                gap: 7px;
-                font-size: 0.78rem;
-            }
-
-            .date-dot {
-                width: 7px;
-                height: 7px;
-                border-radius: 50%;
-                flex-shrink: 0;
-            }
-
-            .date-dot.start {
-                background: var(--success);
-                box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.12);
-            }
-
-            .date-dot.end {
-                background: var(--danger);
-                box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.12);
-            }
-
-            .date-label {
-                font-size: 0.63rem;
-                font-weight: 700;
-                color: var(--slate-400);
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                width: 32px;
-            }
-
-            .date-val {
-                font-weight: 600;
-                color: var(--slate-700);
-                font-size: 0.78rem;
-            }
-
-            .date-progress {
-                height: 3px;
-                background: var(--slate-100);
-                border-radius: 4px;
-                margin-top: 5px;
-                overflow: hidden;
-            }
-
-            .date-progress-fill {
-                height: 100%;
-                border-radius: 4px;
-                transition: width 1s ease;
-            }
-
-            .date-progress-fill.active {
-                background: linear-gradient(90deg, #10b981, #6ee7b7);
-            }
-
-            .date-progress-fill.expired {
-                background: linear-gradient(90deg, #ef4444, #fca5a5);
-            }
-
-            .days-tag {
-                display: inline-flex;
-                align-items: center;
-                gap: 4px;
-                font-size: 0.63rem;
-                font-weight: 700;
-                padding: 3px 8px;
-                border-radius: 20px;
-                margin-top: 4px;
-                width: fit-content;
-            }
-
-            .days-tag.safe {
-                background: #ecfdf5;
-                color: #059669;
-                border: 1px solid rgba(5, 150, 105, 0.1);
-            }
-
-            .days-tag.warn {
-                background: #fffbeb;
-                color: #d97706;
-                border: 1px solid rgba(217, 119, 6, 0.1);
-            }
-
-            .days-tag.critical {
-                background: #fef2f2;
-                color: #dc2626;
-                border: 1px solid rgba(220, 38, 38, 0.1);
-            }
-
-            .days-tag i {
-                font-size: 11px;
-            }
-
-            /* ── Amount ── */
-            .amount-val {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-weight: 800;
-                color: var(--slate-900);
-                font-size: 0.92rem;
-                letter-spacing: -0.3px;
-            }
-
-            .amount-sub {
-                font-size: 0.66rem;
-                color: var(--slate-400);
-                font-weight: 500;
-                margin-top: 1px;
-            }
-
-            /* ── Status Badge ── */
-            .tbl-badge {
-                display: inline-flex;
-                align-items: center;
-                font-weight: 700;
-                font-size: 0.67rem;
-                padding: 4px 10px;
-                border-radius: var(--radius-xs);
-                letter-spacing: 0.3px;
-                gap: 5px;
-            }
-
-            .tbl-badge .badge-pulse {
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                display: inline-block;
-            }
-
-            .tbl-badge.success {
-                background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-                color: #059669;
-                border: 1px solid rgba(5, 150, 105, 0.1);
-            }
-
-            .tbl-badge.success .badge-pulse {
-                background: #10b981;
-                box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-                animation: pulseDot 2s ease-in-out infinite;
-            }
-
-            .tbl-badge.danger {
-                background: linear-gradient(135deg, #fef2f2, #fee2e2);
-                color: #dc2626;
-                border: 1px solid rgba(220, 38, 38, 0.1);
-            }
-
-            .tbl-badge.danger .badge-pulse {
-                background: #ef4444;
-                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
-            }
-
-            @keyframes pulseDot {
-
-                0%,
-                100% {
-                    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
-                }
-
-                50% {
-                    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
-                }
-            }
-
-            /* ── Action Buttons ── */
-            .act-btns {
-                display: flex;
-                gap: 4px;
-            }
-
-            .act-btn {
-                width: 32px;
-                height: 32px;
-                border-radius: var(--radius-xs);
-                display: grid;
-                place-items: center;
-                border: 1px solid var(--slate-200);
-                background: #fff;
-                color: var(--slate-400);
-                cursor: pointer;
-                transition: var(--transition);
-                font-size: 15px;
-                text-decoration: none;
-            }
-
-            .act-btn:hover {
-                background: var(--primary-light);
-                border-color: rgba(99, 102, 241, 0.25);
-                color: var(--primary);
-                transform: translateY(-2px);
-                box-shadow: 0 3px 10px rgba(99, 102, 241, 0.12);
-            }
-
-            .act-btn.act-edit:hover {
-                background: var(--warning-light);
-                border-color: rgba(245, 158, 11, 0.25);
-                color: var(--warning-dark);
-                box-shadow: 0 3px 10px rgba(245, 158, 11, 0.12);
-            }
-
-            .act-btn.act-delete:hover {
-                background: var(--danger-light);
-                border-color: rgba(239, 68, 68, 0.25);
-                color: var(--danger);
-                box-shadow: 0 3px 10px rgba(239, 68, 68, 0.12);
-            }
-
-            .act-btn.act-renew:hover {
-                background: var(--success-light);
-                border-color: rgba(16, 185, 129, 0.25);
-                color: var(--success-dark);
-                box-shadow: 0 3px 10px rgba(16, 185, 129, 0.12);
-            }
-
-            /* ── Table Footer ── */
-            .tbl-footer {
-                padding: 13px 22px;
-                border-top: 1px solid var(--slate-100);
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                background: linear-gradient(180deg, #fff, var(--slate-25));
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-
-            .tbl-footer-info {
-                font-size: 0.76rem;
-                color: var(--slate-400);
-                font-weight: 500;
-            }
-
-            .tbl-footer-info strong {
-                color: var(--slate-700);
-                font-weight: 700;
-            }
-
-            .tbl-footer-actions {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .btn-export {
-                display: inline-flex;
-                align-items: center;
-                gap: 7px;
-                padding: 7px 16px;
-                border-radius: var(--radius-xs);
-                font-size: 0.76rem;
-                font-weight: 700;
-                font-family: 'Inter', sans-serif;
-                background: #fff;
-                color: var(--slate-600);
-                border: 1.5px solid var(--slate-200);
-                cursor: pointer;
-                transition: var(--transition);
-                text-decoration: none;
-            }
-
-            .btn-export:hover {
-                border-color: var(--primary);
-                color: var(--primary);
-                background: var(--primary-50);
-                transform: translateY(-1px);
-            }
-
-            .btn-export i {
-                font-size: 15px;
-            }
-
-            /* ── Grid View ── */
-            .grid-view {
-                display: none;
-                grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-                gap: 16px;
-                padding: 20px 22px;
-            }
-
-            .grid-view.active {
-                display: grid;
-            }
-
-            .grid-item {
-                background: #fff;
-                border-radius: var(--radius);
-                border: 1px solid rgba(226, 232, 240, 0.8);
-                padding: 20px;
-                transition: var(--transition);
-                position: relative;
-                overflow: hidden;
-            }
-
-            .grid-item::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                height: 3px;
-                opacity: 0;
-                transition: opacity 0.3s;
-            }
-
-            .grid-item:hover {
-                transform: translateY(-4px);
-                box-shadow: var(--shadow-lg);
-                border-color: transparent;
-            }
-
-            .grid-item:hover::before {
-                opacity: 1;
-            }
-
-            .grid-item.g-active::before {
-                background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
-            }
-
-            .grid-item.g-expired::before {
-                background: linear-gradient(90deg, #ef4444, #f87171, #fca5a5);
-            }
-
-            .grid-item-head {
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+            /* ──────────────────────────────────────
+               TOKENS
+               ────────────────────────────────────── */
+            .cl-page {
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
+                --primary-light: #EEF2FF;
+                --text: #1F2937;
+                --text-secondary: #6B7280;
+                --text-muted: #9CA3AF;
+                --border: #E5E7EB;
+                --border-light: #F3F4F6;
+                --bg: #F9FAFB;
+                --white: #FFFFFF;
+                --success: #059669;
+                --success-bg: #ECFDF5;
+                --warning: #D97706;
+                --warning-bg: #FFFBEB;
+                --danger: #DC2626;
+                --danger-bg: #FEF2F2;
+                --info: #2563EB;
+                --info-bg: #EFF6FF;
+                --radius: 8px;
+                --radius-lg: 12px;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
+            }
+
+            [data-theme="dark"] .cl-page {
+                --text: var(--text-primary);
+                --text-secondary: #94a3b8;
+                --text-muted: #64748b;
+                --border: var(--border-color);
+                --border-light: rgba(255, 255, 255, 0.06);
+                --bg: var(--bg-tertiary);
+                --white: var(--bg-secondary);
+            }
+
+            .cl-page,
+            .cl-page *,
+            .cl-page *::before,
+            .cl-page *::after {
+                box-sizing: border-box;
+            }
+
+            .cl-page {
+                font-family: 'Inter', -apple-system, sans-serif;
+                color: var(--text);
+                line-height: 1.5;
+            }
+
+            .cl-page-content {
+                background: var(--bg);
+                border-radius: 16px;
+                padding: 1.25rem 1.25rem 1.5rem;
+            }
+
+            /* ──────────────────────────────────────
+               PAGE HEADER
+               ────────────────────────────────────── */
+            .cl-page-header {
                 display: flex;
                 justify-content: space-between;
                 align-items: flex-start;
-                margin-bottom: 16px;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+                gap: 1rem;
             }
 
-            .grid-item-body .g-row {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 8px 0;
-                border-bottom: 1px dashed var(--slate-100);
-            }
-
-            .grid-item-body .g-row:last-child {
-                border-bottom: none;
-            }
-
-            .g-row-label {
-                font-size: 0.66rem;
-                color: var(--slate-400);
+            .cl-page-header-left h1 {
+                font-size: 1.625rem;
                 font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
+                color: var(--text);
+                letter-spacing: -0.02em;
+                margin: 0;
             }
 
-            .g-row-value {
-                font-size: 0.82rem;
-                font-weight: 700;
-                color: var(--slate-800);
+            .cl-page-header-left p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin: 0.25rem 0 0;
             }
 
-            .grid-item-foot {
-                margin-top: 16px;
-                padding-top: 12px;
-                border-top: 1px solid var(--slate-100);
+            .cl-page-header-right {
                 display: flex;
-                justify-content: space-between;
+                gap: 0.75rem;
+            }
+
+            /* ──────────────────────────────────────
+               BUTTONS
+               ────────────────────────────────────── */
+            .cl-btn {
+                display: inline-flex;
                 align-items: center;
+                gap: 0.5rem;
+                padding: 0.625rem 1.25rem;
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-weight: 500;
+                font-family: inherit;
+                cursor: pointer;
+                transition: var(--transition);
+                border: none;
+                white-space: nowrap;
+                text-decoration: none;
             }
 
-            /* ── Empty State ── */
-            .no-results-state {
-                display: none;
-                text-align: center;
-                padding: 56px 24px;
+            .cl-btn-primary {
+                background: var(--primary);
+                color: var(--white);
+                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
             }
 
-            .no-results-state.show {
-                display: block;
+            .cl-btn-primary:hover {
+                background: var(--primary-hover);
+                color: var(--white);
+                text-decoration: none;
             }
 
-            .no-results-icon {
-                width: 64px;
-                height: 64px;
-                border-radius: 50%;
-                background: linear-gradient(135deg, var(--primary-light), #e0e7ff);
-                display: grid;
-                place-items: center;
-                margin: 0 auto 16px;
-                font-size: 28px;
+            .cl-btn-secondary {
+                background: var(--white);
+                color: var(--text);
+                border: 1px solid var(--border);
+            }
+
+            .cl-btn-secondary:hover {
+                background: var(--bg);
+                border-color: #D1D5DB;
+                text-decoration: none;
+                color: var(--text);
+            }
+
+            .cl-btn-sm {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8125rem;
+            }
+
+            .cl-records-pill {
+                border-radius: 999px;
+                cursor: default;
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            .cl-records-pill i {
                 color: var(--primary);
             }
 
-            .no-results-state h4 {
-                font-family: 'Plus Jakarta Sans', sans-serif;
-                font-size: 1rem;
-                font-weight: 800;
-                color: var(--slate-800);
-                margin-bottom: 6px;
+            /* ──────────────────────────────────────
+               TOOLBAR
+               ────────────────────────────────────── */
+            .cl-toolbar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+                flex-wrap: wrap;
             }
 
-            .no-results-state p {
-                color: var(--slate-400);
-                font-size: 0.84rem;
+            .cl-toolbar-left {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                flex: 1;
+                flex-wrap: wrap;
+            }
+
+            .cl-toolbar-right {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            .cl-search-box {
+                position: relative;
                 max-width: 300px;
-                margin: 0 auto;
-                line-height: 1.6;
+                flex: 1;
             }
 
-            /* ── Scrollbar ── */
-            .table-scroll::-webkit-scrollbar {
-                height: 4px;
+            .cl-search-box input {
+                width: 100%;
+                padding: 0.625rem 1rem 0.625rem 2.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-family: inherit;
+                background: var(--white);
+                color: var(--text);
+                transition: var(--transition);
             }
 
-            .table-scroll::-webkit-scrollbar-track {
-                background: var(--slate-100);
+            .cl-search-box input:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
             }
 
-            .table-scroll::-webkit-scrollbar-thumb {
-                background: var(--slate-300);
-                border-radius: 50px;
+            .cl-search-box input::placeholder {
+                color: var(--text-muted);
             }
 
-            .table-scroll::-webkit-scrollbar-thumb:hover {
-                background: var(--slate-400);
+            .cl-search-box i {
+                position: absolute;
+                left: 0.875rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                font-size: 0.8125rem;
             }
 
-            /* ── Animations ── */
-            @keyframes fadeInUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(12px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
+            /* ── Status dropdown ── */
+            .cl-status-select {
+                padding: 0.575rem 2.25rem 0.575rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: var(--radius) !important;
+                font-size: 0.875rem !important;
+                font-weight: 500 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
             }
 
-            .amc-page-header {
-                animation: fadeInUp 0.4s ease-out;
+            .cl-status-select:focus {
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
             }
 
-            .tbl-card {
-                animation: fadeInUp 0.4s ease-out 0.1s backwards;
+            /* ── Per page ── */
+            .cl-per-page {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
+                font-weight: 500;
             }
 
-            .amc-row {
-                animation: fadeInUp 0.35s ease-out backwards;
+            .cl-per-page select {
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
             }
 
+            .cl-per-page select:focus {
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+            }
+
+            /* ──────────────────────────────────────
+               TABLE CARD
+               ────────────────────────────────────── */
+            .cl-table-card {
+                background: var(--white);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow);
+                overflow: hidden;
+            }
+
+            .cl-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .cl-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .cl-table thead {
+                background: var(--bg);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .cl-table thead th {
+                padding: 0.75rem 1rem;
+                text-align: left;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                white-space: nowrap;
+                cursor: pointer;
+                user-select: none;
+                transition: var(--transition);
+            }
+
+            .cl-table thead th:hover {
+                color: var(--text);
+            }
+
+            .cl-table thead th .sort-icon {
+                margin-left: 0.25rem;
+                font-size: 0.6rem;
+                opacity: 0.4;
+            }
+
+            .cl-table thead th:hover .sort-icon {
+                opacity: 1;
+            }
+
+            .cl-table thead th.sorted {
+                color: var(--primary);
+            }
+
+            .cl-table thead th.sorted .sort-icon {
+                opacity: 1;
+                color: var(--primary);
+            }
+
+            .cl-table tbody tr {
+                border-bottom: 1px solid var(--border-light);
+                transition: var(--transition);
+            }
+
+            .cl-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            .cl-table tbody tr:hover {
+                background: var(--bg);
+            }
+
+            .cl-table tbody td {
+                padding: 0.875rem 1rem;
+                font-size: 0.875rem;
+                vertical-align: middle;
+            }
+
+            /* ─────────────────────────────
+   Index Column
+──────────────────────────── */
+
+            .cl-index-cell {
+                width: 60px;
+                text-align: center;
+                font-size: 0.9rem;
+                font-weight: 700;
+                color: var(--text-secondary);
+            }
+
+            /* ── Customer Name cell ── */
+            .cl-name-cell {
+                font-weight: 600;
+                color: var(--text);
+                font-size: 0.9rem;
+                white-space: nowrap;
+            }
+
+            /* ── Mobile cell ── */
+            .cl-mobile-cell {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                color: var(--text-secondary);
+                font-weight: 500;
+                white-space: nowrap;
+            }
+
+            .cl-mobile-cell i {
+                color: var(--text-muted);
+                font-size: 0.8rem;
+            }
+
+            /* ── Product cell ── */
+            .cl-product-cell {
+                display: flex;
+                align-items: center;
+                gap: 0.7rem;
+            }
+
+            .cl-product-icon {
+                width: 2.125rem;
+                height: 2.125rem;
+                border-radius: var(--radius);
+                background: var(--primary-light);
+                color: var(--primary);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.875rem;
+                flex-shrink: 0;
+            }
+
+            .cl-product-name {
+                font-weight: 600;
+                color: var(--text);
+                font-size: 0.875rem;
+            }
+
+            .cl-product-model {
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-top: 0.1rem;
+            }
+
+            /* ── Date cell (start/end) ── */
+            .cl-date-cell {
+                font-size: 0.85rem;
+                font-weight: 500;
+                color: var(--text);
+                white-space: nowrap;
+            }
+
+            .cl-date-sub {
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                margin-top: 0.1rem;
+            }
+
+            /* ── Days left cell ── */
+            .cl-days-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.3rem;
+                font-size: 0.775rem;
+                font-weight: 600;
+                padding: 0.25rem 0.65rem;
+                border-radius: 999px;
+                white-space: nowrap;
+            }
+
+            .cl-days-badge.safe {
+                background: var(--success-bg);
+                color: var(--success);
+            }
+
+            .cl-days-badge.warn {
+                background: var(--warning-bg);
+                color: var(--warning);
+            }
+
+            .cl-days-badge.critical {
+                background: var(--danger-bg);
+                color: var(--danger);
+            }
+
+            /* ── Value cell ── */
+            .cl-value-amount {
+                font-weight: 700;
+                color: var(--text);
+                font-size: 0.95rem;
+                white-space: nowrap;
+            }
+
+            .cl-value-sub {
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                margin-top: 0.1rem;
+            }
+
+            /* ── Status badge ── */
+            .cl-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            .cl-badge-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+            }
+
+            .cl-badge-success {
+                background: var(--success-bg);
+                color: var(--success);
+            }
+
+            .cl-badge-success .cl-badge-dot {
+                background: var(--success);
+            }
+
+            .cl-badge-danger {
+                background: var(--danger-bg);
+                color: var(--danger);
+            }
+
+            .cl-badge-danger .cl-badge-dot {
+                background: var(--danger);
+            }
+
+            [data-theme="dark"] .cl-badge-success {
+                background: rgba(5, 150, 105, 0.16);
+                color: #34d399;
+            }
+
+            [data-theme="dark"] .cl-badge-danger {
+                background: rgba(220, 38, 38, 0.18);
+                color: #f87171;
+            }
+
+            /* ── Actions ── */
+            .cl-actions-cell {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .cl-action-btn {
+                width: 2rem;
+                height: 2rem;
+                border: none;
+                background: none;
+                border-radius: var(--radius);
+                color: var(--text-muted);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: var(--transition);
+                font-size: 0.85rem;
+                text-decoration: none;
+            }
+
+            .cl-action-btn:hover {
+                background: var(--bg);
+                color: var(--text);
+            }
+
+            .cl-action-btn.view:hover {
+                background: var(--info-bg);
+                color: var(--info);
+            }
+
+            .cl-action-btn.edit:hover {
+                background: var(--primary-light);
+                color: var(--primary);
+            }
+
+            .cl-action-btn.renew:hover {
+                background: var(--success-bg);
+                color: var(--success);
+            }
+
+            .cl-action-btn.delete:hover {
+                background: var(--danger-bg);
+                color: var(--danger);
+            }
+
+            [data-theme="dark"] .cl-action-btn.view:hover {
+                background: rgba(37, 99, 235, 0.16);
+            }
+
+            [data-theme="dark"] .cl-action-btn.edit:hover {
+                background: rgba(99, 102, 241, 0.16);
+            }
+
+            [data-theme="dark"] .cl-action-btn.renew:hover {
+                background: rgba(5, 150, 105, 0.16);
+            }
+
+            [data-theme="dark"] .cl-action-btn.delete:hover {
+                background: rgba(220, 38, 38, 0.16);
+            }
+
+            /* ──────────────────────────────────────
+               FOOTER / PAGINATION
+               ────────────────────────────────────── */
+            .cl-table-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.875rem 1.25rem;
+                border-top: 1px solid var(--border);
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            .cl-table-info {
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
+            }
+
+            .cl-table-info strong {
+                color: var(--text);
+                font-weight: 600;
+            }
+
+            .cl-pagination {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .cl-page-btn {
+                min-width: 2rem;
+                height: 2rem;
+                padding: 0 0.4rem;
+                border: 1px solid var(--border);
+                background: var(--white);
+                border-radius: var(--radius);
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                transition: var(--transition);
+                font-family: inherit;
+            }
+
+            .cl-page-btn:hover:not(.active):not(.disabled) {
+                background: var(--bg);
+                border-color: #D1D5DB;
+                color: var(--text);
+            }
+
+            .cl-page-btn.active {
+                background: var(--primary);
+                border-color: var(--primary);
+                color: var(--white);
+            }
+
+            .cl-page-btn.disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+
+            /* ──────────────────────────────────────
+               EMPTY / NO RESULTS
+               ────────────────────────────────────── */
+            .cl-empty-state {
+                text-align: center;
+                padding: 4rem 2rem;
+            }
+
+            .cl-empty-icon {
+                width: 4rem;
+                height: 4rem;
+                border-radius: 50%;
+                background: var(--bg);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 1rem;
+                font-size: 1.5rem;
+                color: var(--text-muted);
+            }
+
+            .cl-empty-title {
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text);
+                margin-bottom: 0.25rem;
+            }
+
+            .cl-empty-text {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .cl-no-results {
+                display: none;
+                text-align: center;
+                padding: 3rem 2rem;
+                color: var(--text-muted);
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+            .cl-no-results i {
+                font-size: 1.75rem;
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--border);
+            }
 
             /* ══════════════════════════════════════════
-               RESPONSIVE
-            ══════════════════════════════════════════ */
-            @media (max-width: 960px) {
-                .header-pills {
-                    display: none;
-                }
-            }
-
+               MOBILE — TABLE BECOMES CARDS
+               ══════════════════════════════════════════ */
             @media (max-width: 768px) {
-                .amc-page-header {
-                    padding: 14px 16px;
-                    margin-bottom: 14px;
+                .cl-page-content {
+                    padding: 0.875rem 0.75rem 1.25rem;
                 }
 
-                .page-title {
-                    font-size: 0.96rem;
+                .cl-page-header {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                    margin-bottom: 1rem;
                 }
 
-                .btn-hero {
-                    padding: 9px 14px;
-                    font-size: 0.8rem;
+                .cl-page-header-left h1 {
+                    font-size: 1.3rem;
                 }
 
-                .btn-hero span {
-                    display: none;
+                .cl-page-header-right {
+                    width: 100%;
                 }
 
-                .tbl-card-header {
-                    padding: 14px 16px 12px;
+                .cl-page-header-right .cl-btn {
+                    width: 100%;
+                    justify-content: center;
                 }
 
-                .tbl-card-header h4 {
-                    font-size: 0.88rem;
-                }
-
-                .tbl-card-header-icon {
-                    width: 32px;
-                    height: 32px;
-                    font-size: 16px;
-                }
-
-                .tbl-toolbar {
+                .cl-toolbar {
                     flex-direction: column;
                     align-items: stretch;
-                    padding: 10px 16px;
-                    gap: 8px;
+                    gap: 0.625rem;
+                    margin-bottom: 0.875rem;
                 }
 
-                .tbl-search {
+                .cl-toolbar-left {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .cl-search-box {
                     max-width: 100%;
-                    min-width: unset;
                 }
 
-                .tbl-search input {
-                    width: 100%;
-                }
-
-                .tbl-filter-group {
-                    width: 100%;
+                .cl-toolbar-right {
                     justify-content: space-between;
+                    flex-wrap: wrap;
                 }
 
-                .tbl-filter-btn {
+                /* On mobile: status dropdown + per page side by side */
+                .cl-mobile-toolbar-row {
+                    display: flex;
+                    gap: 0.625rem;
+                    align-items: center;
+                    width: 100%;
+                }
+
+                .cl-status-select {
                     flex: 1;
-                    justify-content: center;
-                    padding: 6px 6px;
-                    font-size: 0.68rem;
                 }
 
-                .tbl-view-toggle {
-                    margin-left: 0;
-                    align-self: flex-end;
+                .cl-per-page {
+                    justify-content: space-between;
+                    flex: 1;
                 }
 
-                /* Table → Card on mobile */
-                #tableView {
-                    overflow: visible !important;
+                .cl-table-card {
+                    background: transparent;
+                    border: none;
+                    box-shadow: none;
+                    border-radius: 0;
                 }
 
-                #tableView table thead {
+                .cl-table-wrapper {
+                    overflow: visible;
+                }
+
+                .cl-table thead {
                     display: none;
                 }
 
-                #tableView table,
-                #tableView table tbody {
+                .cl-table,
+                .cl-table tbody {
                     display: block;
                     width: 100%;
                 }
 
-                #tableView table tbody tr.amc-row {
+                /* Mobile card layout — columns:
+                   1=Name · 2=Mobile · 3=Product · 4=Start · 5=End · 6=Days · 7=Value · 8=Status · 9=Actions */
+
+                .cl-table tbody tr.cl-data-row {
                     display: block;
-                    background: #fff;
-                    border: 1px solid var(--slate-200);
-                    border-radius: 14px;
-                    padding: 14px;
-                    margin: 0 16px 10px;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 0.875rem 1rem;
+                    margin-bottom: 0.625rem;
                     position: relative;
-                    overflow: hidden;
-                    animation: none !important;
                 }
 
-                #tableView table tbody tr.amc-row[data-status="active"]::after {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    bottom: 0;
-                    width: 4px;
-                    background: linear-gradient(180deg, #10b981, #34d399);
-                    border-radius: 4px 0 0 4px;
-                }
-
-                #tableView table tbody tr.amc-row[data-status="expired"]::after {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    bottom: 0;
-                    width: 4px;
-                    background: linear-gradient(180deg, #ef4444, #fca5a5);
-                    border-radius: 4px 0 0 4px;
-                }
-
-                #tableView table tbody tr.amc-row td {
+                .cl-table tbody tr.cl-data-row td {
                     display: none;
                     padding: 0;
                     border: none;
-                    font-size: 0.82rem;
+                    font-size: 0.875rem;
                 }
 
-                #tableView table tbody tr.amc-row td:nth-child(1) {
-                    display: flex;
-                    align-items: flex-start;
-                    justify-content: space-between;
-                    padding-left: 8px;
-                    padding-bottom: 10px;
-                    margin-bottom: 8px;
-                    border-bottom: 1px solid var(--slate-100);
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(2) {
-                    display: block;
-                    padding-left: 8px;
-                    padding-bottom: 8px;
-                    margin-bottom: 6px;
-                    border-bottom: 1px solid var(--slate-100);
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(2)::before {
-                    content: "Product";
-                    display: block;
-                    font-size: 0.63rem;
-                    font-weight: 700;
-                    color: var(--slate-400);
-                    text-transform: uppercase;
-                    letter-spacing: 0.06em;
-                    margin-bottom: 5px;
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(3) {
-                    display: block;
-                    padding-left: 8px;
-                    padding-bottom: 8px;
-                    margin-bottom: 6px;
-                    border-bottom: 1px solid var(--slate-100);
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(3)::before {
-                    content: "Contract Period";
-                    display: block;
-                    font-size: 0.63rem;
-                    font-weight: 700;
-                    color: var(--slate-400);
-                    text-transform: uppercase;
-                    letter-spacing: 0.06em;
-                    margin-bottom: 5px;
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(4) {
-                    display: block;
-                    padding-left: 8px;
-                    padding-top: 4px;
-                    padding-bottom: 8px;
-                    border-bottom: 1px solid var(--slate-100);
-                    margin-bottom: 6px;
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(4)::before {
-                    content: "Value";
-                    display: block;
-                    font-size: 0.63rem;
-                    font-weight: 700;
-                    color: var(--slate-400);
-                    text-transform: uppercase;
-                    letter-spacing: 0.06em;
-                    margin-bottom: 4px;
-                }
-
-                #tableView table tbody tr.amc-row td:nth-child(5) {
+                /* Hide index on mobile */
+                .cl-table tbody tr.cl-data-row td:nth-child(1) {
                     display: none;
                 }
 
-                #tableView table tbody tr.amc-row td:nth-child(6) {
+
+                /* Customer name — top of card, full width */
+                .cl-table tbody tr.cl-data-row td:nth-child(2) {
                     display: flex;
-                    padding-top: 10px;
-                    margin-top: 4px;
+                    align-items: center;
+                    gap: 0.5rem;
+                    padding-bottom: 0.5rem;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 0.5rem;
+                }
+
+                /* Mobile — shown right after name on same row */
+                .cl-table tbody tr.cl-data-row td:nth-child(3) {
+                    display: flex;
+                    align-items: center;
+                    padding-bottom: 0.625rem;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 0.5rem;
+                }
+
+                /* Product, Start, End, Days, Value — label rows */
+                .cl-table tbody tr.cl-data-row td:nth-child(4),
+                .cl-table tbody tr.cl-data-row td:nth-child(5),
+                .cl-table tbody tr.cl-data-row td:nth-child(6),
+                .cl-table tbody tr.cl-data-row td:nth-child(7),
+                .cl-table tbody tr.cl-data-row td:nth-child(8) {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    padding: 0.25rem 0;
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(4)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(5)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(6)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(7)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(8)::before {
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    white-space: nowrap;
+                    min-width: 72px;
+                    margin-top: 2px;
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(4)::before {
+                    content: "Product:";
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(5)::before {
+                    content: "Start:";
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(6)::before {
+                    content: "End:";
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(7)::before {
+                    content: "Days Left:";
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(8)::before {
+                    content: "Value:";
+                }
+
+                /* Status */
+                .cl-table tbody tr.cl-data-row td:nth-child(9) {
+                    display: flex;
+                    padding: 0.5rem 0 0.3rem;
+                }
+
+                /* Actions */
+                .cl-table tbody tr.cl-data-row td:nth-child(10) {
+                    display: flex;
                     justify-content: flex-end;
-                    padding-left: 8px;
+                    padding-top: 0.625rem;
+                    margin-top: 0.5rem;
+                    border-top: 1px solid var(--border-light);
                 }
 
-                .grid-view {
-                    grid-template-columns: 1fr;
-                    padding: 12px 16px;
-                    gap: 10px;
+                /* Empty state row */
+                .cl-table tbody tr:not(.cl-data-row) {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
                 }
 
-                .tbl-footer {
-                    padding: 12px 16px;
+                .cl-table tbody tr:not(.cl-data-row) td {
+                    display: block;
+                    border: none;
+                    padding: 0;
+                }
+
+                .cl-table-footer {
                     flex-direction: column;
                     align-items: center;
-                    gap: 8px;
+                    gap: 0.625rem;
+                    padding: 0.75rem 0;
+                    border-top: none;
+                    background: transparent;
+                }
+
+                .cl-table-info {
+                    font-size: 0.75rem;
                     text-align: center;
                 }
 
-                .btn-export {
-                    width: 100%;
-                    justify-content: center;
+                /* Hide desktop-only mobile-toolbar-row wrapper */
+                .cl-desktop-toolbar-row {
+                    display: none !important;
+                }
+
+                .cl-mobile-toolbar-row {
+                    display: flex !important;
+                }
+            }
+
+            @media (min-width: 769px) {
+                .cl-mobile-toolbar-row {
+                    display: none !important;
+                }
+
+                .cl-desktop-toolbar-row {
+                    display: flex !important;
                 }
             }
 
             @media (max-width: 480px) {
-                .amc-page-header {
-                    padding: 12px 14px;
+                .cl-page-content {
+                    padding: 0.75rem 0.5rem 1rem;
                 }
 
-                .page-title {
-                    font-size: 0.9rem;
-                }
-
-                .tbl-toolbar {
-                    padding: 8px 12px;
-                }
-
-                .tbl-card-header {
-                    padding: 12px 14px 10px;
+                .cl-page-btn {
+                    min-width: 1.75rem;
+                    height: 1.75rem;
+                    font-size: 0.75rem;
                 }
             }
         </style>
 
         <?php
-        $active_amc  = 0;
-        $expired_amc = 0;
-        $total_value = 0;
-        $today       = strtotime(date('Y-m-d'));
-        $expiring_soon = 0;
-
-        foreach ($amcs as $amc) {
-            $end_ts    = strtotime($amc->end_date);
-            $is_active = (int)$amc->status === 1 && $end_ts >= $today;
-            if ($is_active) {
-                $active_amc++;
-                $days_left = floor(($end_ts - $today) / 86400);
-                if ($days_left <= 30) $expiring_soon++;
-            } else {
-                $expired_amc++;
-            }
-            $total_value += (float)$amc->amc_amount;
-        }
-
-        $total_count   = count($amcs);
-        $avatar_classes = ['av-indigo', 'av-rose', 'av-cyan', 'av-amber', 'av-emerald', 'av-violet'];
+        $today = strtotime(date('Y-m-d'));
+        $totalAmcs = !empty($amcs) ? count($amcs) : 0;
         ?>
 
-        <!-- ═══════ FLASH MESSAGES ═══════ -->
-        <?php if ($this->session->flashdata('success')): ?>
-            <div class="alert alert-success">
-                <i class="bx bx-check-circle" style="font-size:18px;"></i>
-                <?= htmlspecialchars($this->session->flashdata('success')) ?>
-            </div>
-        <?php endif; ?>
+        <div class="cl-page">
+            <div class="cl-page-content">
 
-        <?php if ($this->session->flashdata('error')): ?>
-            <div class="alert alert-danger">
-                <i class="bx bx-error-circle" style="font-size:18px;"></i>
-                <?= htmlspecialchars($this->session->flashdata('error')) ?>
-            </div>
-        <?php endif; ?>
+                <!-- Flash messages -->
+                <?php if ($this->session->flashdata('success')): ?>
+                    <div class="cl-badge cl-badge-success" style="margin-bottom:1rem; padding:0.6rem 1rem; border-radius:8px; display:flex;">
+                        <i class="fas fa-check-circle"></i> <?= htmlspecialchars($this->session->flashdata('success')) ?>
+                    </div>
+                <?php endif; ?>
+                <?php if ($this->session->flashdata('error')): ?>
+                    <div class="cl-badge cl-badge-danger" style="margin-bottom:1rem; padding:0.6rem 1rem; border-radius:8px; display:flex;">
+                        <i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($this->session->flashdata('error')) ?>
+                    </div>
+                <?php endif; ?>
 
-        <!-- ═══════ PAGE HEADER ═══════ -->
-        <div class="amc-page-header">
-            <div class="page-header-left">
-                <div class="page-header-icon">
-                    <i class="bx bx-shield-quarter"></i>
-                </div>
-                <div>
-                    <div class="page-title">AMC Management</div>
-                    <div class="page-sub">Annual Maintenance Contracts</div>
-                </div>
-            </div>
-            <div class="page-header-right">
-                <!-- Quick stat pills — hidden on small screens -->
-                <div class="header-pills">
-                    <div class="h-pill">
-                        <span class="h-pill-val"><?= $total_count ?></span>
-                        <span class="h-pill-lbl">Total</span>
+                <!-- Page Header -->
+                <div class="cl-page-header">
+                    <div class="cl-page-header-left">
+                        <h1>AMC Management</h1>
+                        <p>Manage and view all your annual maintenance contracts</p>
                     </div>
-                    <div class="h-pill active">
-                        <span class="h-pill-val"><?= $active_amc ?></span>
-                        <span class="h-pill-lbl">Active</span>
-                    </div>
-                    <div class="h-pill expired">
-                        <span class="h-pill-val"><?= $expired_amc ?></span>
-                        <span class="h-pill-lbl">Expired</span>
+                    <div class="cl-page-header-right">
+                        <a href="<?= site_url('admin/amc/add') ?>" class="cl-btn cl-btn-primary">
+                            <i class="fas fa-plus"></i> Create Contract
+                        </a>
                     </div>
                 </div>
-                <a href="<?= site_url('admin/amc/add') ?>" class="btn-hero">
-                    <i class="bx bx-plus-circle"></i>
-                    <span>Create Contract</span>
-                </a>
-            </div>
-        </div>
 
-        <!-- ═══════ TABLE CARD ═══════ -->
-        <div class="tbl-card">
-
-            <!-- Card Header -->
-            <div class="tbl-card-header">
-                <div class="tbl-card-header-icon indigo">
-                    <i class="bx bx-file"></i>
-                </div>
-                <h4>All AMC Contracts</h4>
-                <span class="tbl-count"><?= $total_count ?> RECORDS</span>
-                <div class="tbl-spacer"></div>
-                <span style="font-size:0.68rem; font-weight:600; color:var(--slate-400);"><?= date('M Y') ?></span>
-            </div>
-
-            <!-- Toolbar — search + filter + view toggle, all in one row -->
-            <div class="tbl-toolbar">
-                <div class="tbl-search">
-                    <i class="bx bx-search"></i>
-                    <input type="text" id="amcSearchInput" placeholder="Search client, mobile, product…">
-                </div>
-
-                <div class="tbl-filter-group" id="filterGroup">
-                    <button class="tbl-filter-btn active" data-filter="">
-                        All <span class="f-count"><?= $total_count ?></span>
-                    </button>
-                    <button class="tbl-filter-btn" data-filter="active">
-                        <i class="bx bxs-circle" style="font-size:6px; color:var(--success);"></i>
-                        Active <span class="f-count"><?= $active_amc ?></span>
-                    </button>
-                    <button class="tbl-filter-btn" data-filter="expired">
-                        <i class="bx bxs-circle" style="font-size:6px; color:var(--danger);"></i>
-                        Expired <span class="f-count"><?= $expired_amc ?></span>
-                    </button>
-                </div>
-
-                <div class="tbl-view-toggle">
-                    <button class="tbl-view-btn active" data-view="table" title="Table View">
-                        <i class="bx bx-list-ul"></i>
-                    </button>
-                    <button class="tbl-view-btn" data-view="grid" title="Grid View">
-                        <i class="bx bx-grid-alt"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- TABLE VIEW -->
-            <div class="table-scroll" id="tableView" style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Client</th>
-                            <th>Product</th>
-                            <th>Contract Period</th>
-                            <th>Value</th>
-                            <th>Status</th>
-                            <th style="text-align:center;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="amcTableBody">
-                        <?php
-                        $idx = 0;
-                        foreach ($amcs as $amc):
-                            $end_ts    = strtotime($amc->end_date);
-                            $start_ts  = strtotime($amc->start_date);
-                            $is_active = (int)$amc->status === 1 && $end_ts >= $today;
-                            $days_left = floor(($end_ts - $today) / 86400);
-                            $initials  = strtoupper(substr($amc->customer_name, 0, 2));
-                            $av_class  = $avatar_classes[$idx % count($avatar_classes)];
-
-                            $total_days = max(floor(($end_ts - $start_ts) / 86400), 1);
-                            $elapsed    = floor(($today - $start_ts) / 86400);
-                            $progress   = min(max(round(($elapsed / $total_days) * 100), 0), 100);
-                            if (!$is_active) $progress = 100;
-
-                            $days_class = 'safe';
-                            if (!$is_active)         $days_class = 'critical';
-                            elseif ($days_left <= 30) $days_class = 'critical';
-                            elseif ($days_left <= 90) $days_class = 'warn';
-
-                            $idx++;
-                        ?>
-                            <tr class="amc-row"
-                                data-search="<?= strtolower($amc->customer_name . ' ' . $amc->customer_mobile . ' ' . $amc->product_name) ?>"
-                                data-status="<?= $is_active ? 'active' : 'expired' ?>"
-                                style="animation-delay:<?= ($idx * 0.04) ?>s">
-
-                                <!-- Client -->
-                                <td>
-                                    <div class="client-cell">
-                                        <div class="client-avatar <?= $av_class ?>">
-                                            <?= $initials ?>
-                                            <span class="av-status <?= $is_active ? 'online' : 'offline' ?>"></span>
-                                        </div>
-                                        <div class="client-details">
-                                            <span class="client-name"><?= htmlspecialchars($amc->customer_name) ?></span>
-                                            <span class="client-meta"><i class="bx bx-phone"></i><?= htmlspecialchars($amc->customer_mobile) ?></span>
-                                            <span class="client-meta"><i class="bx bx-map"></i><?= htmlspecialchars($amc->customer_address) ?></span>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <!-- Product -->
-                                <td>
-                                    <div class="product-cell">
-                                        <div class="product-icon-box"><i class="bx bx-box"></i></div>
-                                        <div class="product-info">
-                                            <div class="product-name"><?= htmlspecialchars($amc->product_name) ?></div>
-                                            <div class="product-model"><?= $amc->product_modal ?: 'N/A' ?></div>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <!-- Contract Period -->
-                                <td>
-                                    <div class="date-cell">
-                                        <div class="date-row">
-                                            <span class="date-dot start"></span>
-                                            <span class="date-label">Start</span>
-                                            <span class="date-val"><?= date('d M, Y', $start_ts) ?></span>
-                                        </div>
-                                        <div class="date-row">
-                                            <span class="date-dot end"></span>
-                                            <span class="date-label">End</span>
-                                            <span class="date-val"><?= date('d M, Y', $end_ts) ?></span>
-                                        </div>
-                                        <div class="date-progress">
-                                            <div class="date-progress-fill <?= $is_active ? 'active' : 'expired' ?>" data-width="<?= $progress ?>"></div>
-                                        </div>
-                                        <?php if ($is_active): ?>
-                                            <span class="days-tag <?= $days_class ?>">
-                                                <i class="bx bx-time-five"></i><?= $days_left ?> days left
-                                            </span>
-                                        <?php else: ?>
-                                            <span class="days-tag critical">
-                                                <i class="bx bx-x-circle"></i>Expired <?= abs($days_left) ?>d ago
-                                            </span>
-                                        <?php endif; ?>
-                                    </div>
-                                </td>
-
-                                <!-- Value -->
-                                <td>
-                                    <div class="amount-val">₹<?= number_format($amc->amc_amount, 0) ?></div>
-                                    <div class="amount-sub">per year</div>
-                                </td>
-
-                                <!-- Status -->
-                                <td>
-                                    <span class="tbl-badge <?= $is_active ? 'success' : 'danger' ?>">
-                                        <span class="badge-pulse"></span>
-                                        <?= $is_active ? 'Active' : 'Expired' ?>
-                                    </span>
-                                </td>
-
-                                <!-- Actions -->
-                                <td>
-                                    <div class="act-btns" style="justify-content:center;">
-                                        <a href="<?= site_url('admin/amc/view/' . $amc->id) ?>" class="act-btn" title="View">
-                                            <i class="bx bx-show"></i>
-                                        </a>
-                                        <a href="<?= site_url('admin/amc/edit/' . $amc->id) ?>" class="act-btn act-edit" title="Edit">
-                                            <i class="bx bx-edit-alt"></i>
-                                        </a>
-                                        <?php if (!$is_active): ?>
-                                            <a href="<?= site_url('admin/amc/renew/' . $amc->id) ?>" class="act-btn act-renew" title="Renew">
-                                                <i class="bx bx-refresh"></i>
-                                            </a>
-                                        <?php endif; ?>
-                                        <button class="act-btn act-delete" title="Delete"
-                                            onclick="if(confirm('Delete this contract?')) window.location='<?= site_url('admin/amc/delete/' . $amc->id) ?>'">
-                                            <i class="bx bx-trash"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-
-                <div class="no-results-state" id="noResults">
-                    <div class="no-results-icon"><i class="bx bx-search-alt"></i></div>
-                    <h4>No contracts found</h4>
-                    <p>Try adjusting your search or filter to find what you're looking for.</p>
-                </div>
-            </div>
-
-            <!-- GRID VIEW -->
-            <div class="grid-view" id="gridView">
-                <?php
-                $idx = 0;
-                foreach ($amcs as $amc):
-                    $end_ts    = strtotime($amc->end_date);
-                    $is_active = (int)$amc->status === 1 && $end_ts >= $today;
-                    $days_left = floor(($end_ts - $today) / 86400);
-                    $initials  = strtoupper(substr($amc->customer_name, 0, 2));
-                    $av_class  = $avatar_classes[$idx % count($avatar_classes)];
-                    $idx++;
-
-                    $days_class = 'safe';
-                    if (!$is_active)         $days_class = 'critical';
-                    elseif ($days_left <= 30) $days_class = 'critical';
-                    elseif ($days_left <= 90) $days_class = 'warn';
-                ?>
-                    <div class="grid-item <?= $is_active ? 'g-active' : 'g-expired' ?> amc-grid-item"
-                        data-search="<?= strtolower($amc->customer_name . ' ' . $amc->customer_mobile . ' ' . $amc->product_name) ?>"
-                        data-status="<?= $is_active ? 'active' : 'expired' ?>">
-
-                        <div class="grid-item-head">
-                            <div class="client-cell">
-                                <div class="client-avatar <?= $av_class ?>" style="width:38px;height:38px;font-size:12px;">
-                                    <?= $initials ?>
-                                </div>
-                                <div class="client-details">
-                                    <span class="client-name"><?= htmlspecialchars($amc->customer_name) ?></span>
-                                    <span class="client-meta"><i class="bx bx-phone"></i><?= htmlspecialchars($amc->customer_mobile) ?></span>
-                                </div>
-                            </div>
-                            <span class="tbl-badge <?= $is_active ? 'success' : 'danger' ?>" style="font-size:0.63rem; padding:3px 8px;">
-                                <span class="badge-pulse"></span>
-                                <?= $is_active ? 'Active' : 'Expired' ?>
-                            </span>
+                <!-- Toolbar -->
+                <div class="cl-toolbar">
+                    <div class="cl-toolbar-left">
+                        <!-- Search -->
+                        <div class="cl-search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search client, mobile, product..." id="amcSearchInput" onkeyup="amcSearch()">
                         </div>
 
-                        <div class="grid-item-body">
-                            <div class="g-row">
-                                <span class="g-row-label">Product</span>
-                                <span class="g-row-value"><?= htmlspecialchars($amc->product_name) ?></span>
-                            </div>
-                            <div class="g-row">
-                                <span class="g-row-label">Model</span>
-                                <span class="g-row-value" style="color:var(--slate-500);font-weight:600;"><?= $amc->product_modal ?: 'N/A' ?></span>
-                            </div>
-                            <div class="g-row">
-                                <span class="g-row-label">Period</span>
-                                <span class="g-row-value" style="font-size:0.74rem;"><?= date('d M Y', strtotime($amc->start_date)) ?> — <?= date('d M Y', $end_ts) ?></span>
-                            </div>
-                            <div class="g-row">
-                                <span class="g-row-label">Value</span>
-                                <span class="g-row-value amount-val" style="font-size:0.9rem;">₹<?= number_format($amc->amc_amount, 0) ?></span>
-                            </div>
-                            <div class="g-row">
-                                <span class="g-row-label">Remaining</span>
-                                <span class="days-tag <?= $days_class ?>" style="font-size:0.61rem;">
-                                    <?php if ($is_active): ?>
-                                        <i class="bx bx-time-five"></i><?= $days_left ?> days left
-                                    <?php else: ?>
-                                        <i class="bx bx-x-circle"></i>Expired <?= abs($days_left) ?>d ago
-                                    <?php endif; ?>
-                                </span>
+                        <!-- Desktop: Status dropdown + Per page inline -->
+                        <div class="cl-desktop-toolbar-row" style="display:flex; align-items:center; gap:0.75rem;">
+                            <select class="cl-status-select" id="amcStatusSelect" onchange="amcSetStatusFromDropdown()">
+                                <option value="">All Contracts</option>
+                                <option value="active">Active</option>
+                                <option value="expired">Expired</option>
+                            </select>
+                            <div class="cl-per-page">
+                                <span>Show</span>
+                                <select id="amcPerPage" onchange="amcResetPagination()">
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
                             </div>
                         </div>
 
-                        <div class="grid-item-foot">
-                            <div class="act-btns">
-                                <a href="<?= site_url('admin/amc/view/' . $amc->id) ?>" class="act-btn" title="View"><i class="bx bx-show"></i></a>
-                                <a href="<?= site_url('admin/amc/edit/' . $amc->id) ?>" class="act-btn act-edit" title="Edit"><i class="bx bx-edit-alt"></i></a>
-                                <?php if (!$is_active): ?>
-                                    <a href="<?= site_url('admin/amc/renew/' . $amc->id) ?>" class="act-btn act-renew" title="Renew"><i class="bx bx-refresh"></i></a>
+                        <!-- Mobile: Status + Per page on same row -->
+                        <div class="cl-mobile-toolbar-row" style="display:none;">
+                            <select class="cl-status-select" id="amcStatusSelectMobile" onchange="amcSetStatusFromDropdownMobile()">
+                                <option value="">All Contracts</option>
+                                <option value="active">Active</option>
+                                <option value="expired">Expired</option>
+                            </select>
+                            <div class="cl-per-page">
+                                <span>Show</span>
+                                <select id="amcPerPageMobile" onchange="amcResetPagination()">
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cl-toolbar-right">
+                        <span class="cl-btn cl-btn-secondary cl-btn-sm cl-records-pill">
+                            <i class="fas fa-file-contract"></i>
+                            <span id="amcToolbarCount"><?= $totalAmcs ?></span> records
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="cl-table-card">
+                    <div class="cl-table-wrapper">
+                        <table class="cl-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:60px; text-align:center;">#</th>
+
+                                    <th class="sorted">Customer <i class="fas fa-arrow-up sort-icon"></i></th>
+                                    <th>Mobile <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Product <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Start Date <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>End Date <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Days Left <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Value <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Status <i class="fas fa-sort sort-icon"></i></th>
+                                    <th style="width:120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amcTableBody">
+                                <?php if (!empty($amcs)): ?>
+                                    <?php foreach ($amcs as $index => $amc):
+                                        $start_ts  = strtotime($amc->start_date);
+                                        $end_ts    = strtotime($amc->end_date);
+                                        $is_active = (int)$amc->status === 1 && $end_ts >= $today;
+                                        $days_left = floor(($end_ts - $today) / 86400);
+
+                                        $days_class = 'safe';
+                                        if (!$is_active)           $days_class = 'critical';
+                                        elseif ($days_left <= 30)  $days_class = 'critical';
+                                        elseif ($days_left <= 90)  $days_class = 'warn';
+                                    ?>
+                                        <tr class="cl-data-row" data-status="<?= $is_active ? 'active' : 'expired' ?>">
+                                            <!-- Index -->
+                                            <td class="cl-index-cell">
+                                                <?= $index + 1 ?>
+                                            </td>
+
+                                            <!-- 1. Customer Name -->
+                                            <td>
+                                                <div class="cl-name-cell">
+                                                    <?= htmlspecialchars($amc->customer_name) ?>
+                                                </div>
+                                            </td>
+
+                                            <!-- 2. Mobile -->
+                                            <td>
+                                                <div class="cl-mobile-cell">
+                                                    <i class="fas fa-phone"></i>
+                                                    <?= htmlspecialchars($amc->customer_mobile) ?>
+                                                </div>
+                                            </td>
+
+                                            <!-- 3. Product -->
+                                            <td>
+                                                <div class="cl-product-cell">
+                                                    <div class="cl-product-icon"><i class="fas fa-box"></i></div>
+                                                    <div>
+                                                        <div class="cl-product-name"><?= htmlspecialchars($amc->product_name) ?></div>
+                                                        <!-- <div class="cl-product-model"><?= $amc->product_modal ?: 'N/A' ?></div> -->
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <!-- 4. Start Date -->
+                                            <td>
+                                                <div class="cl-date-cell">
+                                                    <?= date('d M, Y', $start_ts) ?>
+                                                </div>
+                                            </td>
+
+                                            <!-- 5. End Date -->
+                                            <td>
+                                                <div class="cl-date-cell">
+                                                    <?= date('d M, Y', $end_ts) ?>
+                                                </div>
+                                            </td>
+
+                                            <!-- 6. Days Left -->
+                                            <td>
+                                                <?php if ($is_active): ?>
+                                                    <span class="cl-days-badge <?= $days_class ?>">
+                                                        <i class="fas fa-clock"></i> <?= $days_left ?> days
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="cl-days-badge critical">
+                                                        <i class="fas fa-times-circle"></i> <?= abs($days_left) ?>d ago
+                                                    </span>
+                                                <?php endif; ?>
+                                            </td>
+
+                                            <!-- 7. Value -->
+                                            <td>
+                                                <div class="cl-value-amount">₹<?= number_format($amc->amc_amount, 0) ?></div>
+                                                <div class="cl-value-sub">per year</div>
+                                            </td>
+
+                                            <!-- 8. Status -->
+                                            <td>
+                                                <span class="cl-badge <?= $is_active ? 'cl-badge-success' : 'cl-badge-danger' ?>">
+                                                    <span class="cl-badge-dot"></span>
+                                                    <?= $is_active ? 'Active' : 'Expired' ?>
+                                                </span>
+                                            </td>
+
+                                            <!-- 9. Actions -->
+                                            <td>
+                                                <div class="cl-actions-cell">
+                                                    <a href="<?= site_url('admin/amc/view/' . $amc->id) ?>" class="cl-action-btn view" title="View">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="<?= site_url('admin/amc/edit/' . $amc->id) ?>" class="cl-action-btn edit" title="Edit">
+                                                        <i class="fas fa-pen"></i>
+                                                    </a>
+                                                    <?php if (!$is_active): ?>
+                                                        <a href="<?= site_url('admin/amc/renew/' . $amc->id) ?>" class="cl-action-btn renew" title="Renew">
+                                                            <i class="fas fa-rotate-right"></i>
+                                                        </a>
+                                                    <?php endif; ?>
+                                                    <a href="<?= site_url('admin/amc/delete/' . $amc->id) ?>" class="cl-action-btn delete" title="Delete"
+                                                        onclick="return confirm('Are you sure you want to delete this contract?')">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="10">
+                                            <div class="cl-empty-state">
+                                                <div class="cl-empty-icon"><i class="fas fa-file-contract"></i></div>
+                                                <div class="cl-empty-title">No AMC contracts yet</div>
+                                                <div class="cl-empty-text">Start by creating a new annual maintenance contract.</div>
+                                                <a href="<?= site_url('admin/amc/add') ?>" class="cl-btn cl-btn-primary">
+                                                    <i class="fas fa-plus"></i> Create First Contract
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 <?php endif; ?>
-                                <button class="act-btn act-delete" title="Delete"
-                                    onclick="if(confirm('Delete this contract?')) window.location='<?= site_url('admin/amc/delete/' . $amc->id) ?>'">
-                                    <i class="bx bx-trash"></i>
-                                </button>
-                            </div>
-                        </div>
+                            </tbody>
+                        </table>
                     </div>
-                <?php endforeach; ?>
-            </div>
 
-            <!-- Footer -->
-            <div class="tbl-footer">
-                <div class="tbl-footer-info">
-                    Showing <strong id="visibleCount"><?= $total_count ?></strong> of <strong><?= $total_count ?></strong> contracts
+                    <!-- No Results -->
+                    <div class="cl-no-results" id="amcNoResults">
+                        <i class="fas fa-search"></i>
+                        No contracts match your search.
+                    </div>
+
+                    <!-- Footer / Pagination -->
+                    <?php if (!empty($amcs)): ?>
+                        <div class="cl-table-footer" id="amcPaginationWrap">
+                            <div class="cl-table-info" id="amcPaginationInfo">
+                                Showing <strong>1</strong> to <strong>10</strong> of <strong><?= $totalAmcs ?></strong> contracts
+                            </div>
+                            <div class="cl-pagination" id="amcPagination"></div>
+                        </div>
+                    <?php endif; ?>
                 </div>
-                <div class="tbl-footer-actions">
-                    <button class="btn-export" onclick="exportAMCCSV()">
-                        <i class="bx bx-download"></i> Export CSV
-                    </button>
-                </div>
+
             </div>
         </div>
 
         <script>
-            (function() {
-                // ── Bar Animations ──
-                function animateBars() {
-                    document.querySelectorAll('.date-progress-fill').forEach(function(el) {
-                        var w = el.getAttribute('data-width');
-                        if (w !== null) el.style.width = w + '%';
-                    });
-                }
-                setTimeout(animateBars, 400);
+            let amcCurrentPage = 1;
+            let amcStatusFilter = '';
 
-                // ── Search & Filter ──
-                function filterTable() {
-                    var keyword = document.getElementById('amcSearchInput').value.toLowerCase().trim();
-                    var activeBtn = document.querySelector('#filterGroup .tbl-filter-btn.active');
-                    var status = activeBtn ? (activeBtn.getAttribute('data-filter') || '') : '';
-                    var visible = 0;
-
-                    document.querySelectorAll('.amc-row').forEach(function(row) {
-                        var textOk = !keyword || row.getAttribute('data-search').indexOf(keyword) !== -1;
-                        var statusOk = !status || row.getAttribute('data-status') === status;
-                        var show = textOk && statusOk;
-                        row.style.display = show ? '' : 'none';
-                        if (show) visible++;
-                    });
-
-                    document.querySelectorAll('.amc-grid-item').forEach(function(item) {
-                        var textOk = !keyword || item.getAttribute('data-search').indexOf(keyword) !== -1;
-                        var statusOk = !status || item.getAttribute('data-status') === status;
-                        item.style.display = (textOk && statusOk) ? '' : 'none';
-                    });
-
-                    document.getElementById('visibleCount').textContent = visible;
-                    var noRes = document.getElementById('noResults');
-                    if (visible === 0) {
-                        noRes.classList.add('show');
-                    } else {
-                        noRes.classList.remove('show');
-                    }
-                }
-
-                document.getElementById('amcSearchInput').addEventListener('input', filterTable);
-
-                document.querySelectorAll('#filterGroup .tbl-filter-btn').forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        document.querySelectorAll('#filterGroup .tbl-filter-btn').forEach(function(b) {
-                            b.classList.remove('active');
-                        });
-                        btn.classList.add('active');
-                        filterTable();
-                    });
-                });
-
-                // ── View Toggle ──
-                document.querySelectorAll('.tbl-view-btn').forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        var view = btn.getAttribute('data-view');
-                        document.querySelectorAll('.tbl-view-btn').forEach(function(b) {
-                            b.classList.remove('active');
-                        });
-                        btn.classList.add('active');
-
-                        var tableView = document.getElementById('tableView');
-                        var gridView = document.getElementById('gridView');
-
-                        if (view === 'grid') {
-                            tableView.style.display = 'none';
-                            gridView.classList.add('active');
-                        } else {
-                            gridView.classList.remove('active');
-                            tableView.style.display = '';
-                        }
-                    });
-                });
-
-                // ── Row stagger ──
-                document.querySelectorAll('.amc-row').forEach(function(row, i) {
-                    row.style.animationDelay = (i * 0.04) + 's';
-                });
-            })();
-
-            // ── Export CSV ──
-            function exportAMCCSV() {
-                var csv = 'Client Name,Mobile,Product,Model,Start Date,End Date,Amount,Status\n';
-
-                document.querySelectorAll('.amc-row').forEach(function(row) {
-                    if (row.style.display === 'none') return;
-                    var tds = row.querySelectorAll('td');
-                    var name = (tds[0].querySelector('.client-name') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    var mobile = (tds[0].querySelector('.client-meta') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    var product = (tds[1].querySelector('.product-name') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    var model = (tds[1].querySelector('.product-model') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    var dateVals = tds[2].querySelectorAll('.date-val');
-                    var start = dateVals[0] ? dateVals[0].textContent.trim() : '';
-                    var end = dateVals[1] ? dateVals[1].textContent.trim() : '';
-                    var amount = (tds[3].querySelector('.amount-val') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    var status = (tds[4].querySelector('.tbl-badge') || {
-                        textContent: ''
-                    }).textContent.trim();
-                    csv += '"' + name + '","' + mobile + '","' + product + '","' + model + '","' + start + '","' + end + '","' + amount + '","' + status + '"\n';
-                });
-
-                var blob = new Blob([csv], {
-                    type: 'text/csv'
-                });
-                var url = URL.createObjectURL(blob);
-                var a = document.createElement('a');
-                a.href = url;
-                a.download = 'amc_contracts_' + new Date().toISOString().split('T')[0] + '.csv';
-                a.click();
-                URL.revokeObjectURL(url);
+            function amcGetPerPage() {
+                // Use whichever per-page select is visible
+                const desktop = document.getElementById('amcPerPage');
+                const mobile = document.getElementById('amcPerPageMobile');
+                const el = (desktop && desktop.offsetParent !== null) ? desktop : mobile;
+                return el ? parseInt(el.value, 10) : 10;
             }
+
+            function amcSetStatusFromDropdown() {
+                const sel = document.getElementById('amcStatusSelect');
+                amcStatusFilter = sel ? sel.value : '';
+                // Sync mobile
+                const mob = document.getElementById('amcStatusSelectMobile');
+                if (mob) mob.value = amcStatusFilter;
+                amcCurrentPage = 1;
+                amcPaginate();
+            }
+
+            function amcSetStatusFromDropdownMobile() {
+                const sel = document.getElementById('amcStatusSelectMobile');
+                amcStatusFilter = sel ? sel.value : '';
+                // Sync desktop
+                const desk = document.getElementById('amcStatusSelect');
+                if (desk) desk.value = amcStatusFilter;
+                amcCurrentPage = 1;
+                amcPaginate();
+            }
+
+            function amcGetVisibleRows() {
+                const searchEl = document.getElementById('amcSearchInput');
+                const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+                const allRows = Array.from(document.querySelectorAll('.cl-data-row'));
+                const visible = allRows.filter(row => {
+                    const textOk = !query || row.textContent.toLowerCase().includes(query);
+                    const statusOk = !amcStatusFilter || row.getAttribute('data-status') === amcStatusFilter;
+                    return textOk && statusOk;
+                });
+                return {
+                    allRows,
+                    visible,
+                    query
+                };
+            }
+
+            function amcSearch() {
+                amcCurrentPage = 1;
+                amcPaginate();
+            }
+
+            function amcResetPagination() {
+                amcCurrentPage = 1;
+                amcPaginate();
+            }
+
+            function amcPaginate() {
+                const perPage = amcGetPerPage();
+                const {
+                    allRows,
+                    visible,
+                    query
+                } = amcGetVisibleRows();
+                const total = visible.length;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+
+                if (amcCurrentPage > totalPages) amcCurrentPage = totalPages;
+
+                allRows.forEach(row => row.style.display = 'none');
+
+                const start = (amcCurrentPage - 1) * perPage;
+                const end = start + perPage;
+                visible.forEach((row, i) => {
+                    row.style.display = (i >= start && i < end) ? '' : 'none';
+                });
+
+                const noResults = document.getElementById('amcNoResults');
+                if (noResults) noResults.style.display = (total === 0 && (query || amcStatusFilter)) ? 'block' : 'none';
+
+                const toolbarCount = document.getElementById('amcToolbarCount');
+                if (toolbarCount) toolbarCount.textContent = total;
+
+                const info = document.getElementById('amcPaginationInfo');
+                if (info) {
+                    const showStart = total > 0 ? start + 1 : 0;
+                    const showEnd = Math.min(end, total);
+                    info.innerHTML = `Showing <strong>${showStart}</strong> to <strong>${showEnd}</strong> of <strong>${total}</strong> contracts`;
+                }
+
+                const pagDiv = document.getElementById('amcPagination');
+                if (!pagDiv) return;
+                pagDiv.innerHTML = '';
+                if (totalPages <= 1) return;
+
+                const makeBtn = (label, page, disabled, active) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'cl-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                    btn.innerHTML = label;
+                    if (!disabled) {
+                        btn.onclick = () => {
+                            amcCurrentPage = page;
+                            amcPaginate();
+                        };
+                    }
+                    return btn;
+                };
+
+                pagDiv.appendChild(makeBtn('<i class="fas fa-chevron-left" style="font-size:10px;"></i>', amcCurrentPage - 1, amcCurrentPage === 1, false));
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - amcCurrentPage) > 1) {
+                        if (i === 3 || i === totalPages - 2) {
+                            const ell = document.createElement('span');
+                            ell.className = 'cl-page-btn disabled';
+                            ell.textContent = '…';
+                            ell.style.cursor = 'default';
+                            pagDiv.appendChild(ell);
+                        }
+                        continue;
+                    }
+                    pagDiv.appendChild(makeBtn(i, i, false, i === amcCurrentPage));
+                }
+
+                pagDiv.appendChild(makeBtn('<i class="fas fa-chevron-right" style="font-size:10px;"></i>', amcCurrentPage + 1, amcCurrentPage === totalPages, false));
+            }
+
+            document.addEventListener('DOMContentLoaded', amcPaginate);
         </script>
-    </div>
-</div>

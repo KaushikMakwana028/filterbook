@@ -27,6 +27,7 @@ class Auth extends CI_Controller
             ->set_output(json_encode($payload));
     }
 
+    
     private function ensureMethod($expectedMethod)
     {
         $method = strtoupper((string) $this->input->method(true));

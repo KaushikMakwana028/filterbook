@@ -3,353 +3,306 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-            /* ══════════════════════════════════════
-   Color Fix — Match site primary
-══════════════════════════════════════ */
-            .em-toolbar-title i,
-            .em-toolbar-count,
-            .em-filter-tab.active,
-            .em-pagination-info,
-            .em-act-btn {
-                color: var(--primary, #6366f1) !important;
+            /* ──────────────────────────────────────
+               TOKENS
+               ────────────────────────────────────── */
+            .em-page {
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
+                --primary-light: #EEF2FF;
+                --text: #1F2937;
+                --text-secondary: #6B7280;
+                --text-muted: #9CA3AF;
+                --border: #E5E7EB;
+                --border-light: #F3F4F6;
+                --bg: #F9FAFB;
+                --white: #FFFFFF;
+                --success: #059669;
+                --success-bg: #ECFDF5;
+                --warning: #D97706;
+                --warning-bg: #FFFBEB;
+                --danger: #DC2626;
+                --danger-bg: #FEF2F2;
+                --info: #2563EB;
+                --info-bg: #EFF6FF;
+                --radius: 8px;
+                --radius-lg: 12px;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
             }
 
-            .em-toolbar-count {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            [data-theme="dark"] .em-page {
+                --text: var(--text-primary);
+                --text-secondary: #94a3b8;
+                --text-muted: #64748b;
+                --border: var(--border-color);
+                --border-light: rgba(255, 255, 255, 0.06);
+                --bg: var(--bg-tertiary);
+                --white: var(--bg-secondary);
             }
 
-            .em-filter-tab.active {
-                color: var(--primary, #6366f1) !important;
+            .em-page,
+            .em-page *,
+            .em-page *::before,
+            .em-page *::after {
+                box-sizing: border-box;
             }
 
-            .em-per-page select:focus,
-            .em-search input:focus {
-                border-color: var(--primary-light, #818cf8) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08) !important;
+            .em-page {
+                font-family: 'Inter', -apple-system, sans-serif;
+                color: var(--text);
+                line-height: 1.5;
             }
 
-            .em-product-ico {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            .em-page-content {
+                background: var(--bg);
+                border-radius: 16px;
+                padding: 1.25rem 1.25rem 1.5rem;
             }
 
-            .em-act-btn {
-                background: rgba(99, 102, 241, 0.1) !important;
-                color: var(--primary, #6366f1) !important;
+            /* ──────────────────────────────────────
+               PAGE HEADER
+               ────────────────────────────────────── */
+            .em-page-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+                gap: 1rem;
             }
 
-            .em-act-btn:hover {
-                background: rgba(99, 102, 241, 0.18) !important;
-                color: var(--primary-dark, #4f46e5) !important;
+            .em-page-header-left h1 {
+                font-size: 1.625rem;
+                font-weight: 700;
+                color: var(--text);
+                letter-spacing: -0.02em;
+                margin: 0;
             }
 
-            .em-page-btn.active {
-                background: var(--primary, #6366f1) !important;
-                border-color: var(--primary, #6366f1) !important;
+            .em-page-header-left p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin: 0.25rem 0 0;
             }
 
-            .em-page-btn:hover:not(.active):not(.disabled) {
-                color: var(--primary, #6366f1) !important;
+            .em-page-header-right {
+                display: flex;
+                gap: 0.75rem;
             }
 
-            /* ══════════════════════════════════════
-   DARK THEME — EMI Page
-══════════════════════════════════════ */
-            [data-theme="dark"] .em-card {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
+            /* ──────────────────────────────────────
+               BUTTONS
+               ────────────────────────────────────── */
+            .em-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.625rem 1.25rem;
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-weight: 500;
+                font-family: inherit;
+                cursor: pointer;
+                transition: var(--transition);
+                border: none;
+                white-space: nowrap;
+                text-decoration: none;
             }
 
-            [data-theme="dark"] .em-toolbar {
-                border-color: var(--border-color) !important;
+            .em-btn-primary {
+                background: var(--primary);
+                color: var(--white);
+                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
             }
 
-            [data-theme="dark"] .em-toolbar-title {
-                color: var(--text-primary) !important;
+            .em-btn-primary:hover {
+                background: var(--primary-hover);
+                color: var(--white);
+                text-decoration: none;
             }
 
-            [data-theme="dark"] .em-per-page {
-                color: var(--text-secondary) !important;
+            .em-btn-secondary {
+                background: var(--white);
+                color: var(--text);
+                border: 1px solid var(--border);
             }
 
-            [data-theme="dark"] .em-per-page select,
-            [data-theme="dark"] .em-search input {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-primary) !important;
+            .em-btn-secondary:hover {
+                background: var(--bg);
+                border-color: #D1D5DB;
+                text-decoration: none;
+                color: var(--text);
             }
 
-            [data-theme="dark"] .em-search input::placeholder {
-                color: var(--text-tertiary) !important;
+            .em-btn-sm {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8125rem;
             }
 
-            [data-theme="dark"] .em-search .search-icon {
-                color: var(--text-tertiary) !important;
+            .em-records-pill {
+                border-radius: 999px;
+                cursor: default;
+                font-weight: 600;
+                color: var(--text-secondary);
+                background: var(--white);
+                border: 1px solid var(--border);
             }
 
-            [data-theme="dark"] .em-filter-tabs {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
+            .em-records-pill i {
+                color: var(--primary);
             }
 
-            [data-theme="dark"] .em-filter-tab {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .em-filter-tab.active {
-                background: var(--bg-secondary) !important;
-                color: var(--primary) !important;
-            }
-
-            [data-theme="dark"] .em-table th {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .em-table td {
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .em-table tbody tr:hover {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .em-row-num {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-customer-name {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .em-customer-mobile {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .em-product-name {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-emi-num {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-amount {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .em-currency {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .em-date {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-date i {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .em-pagination-wrap {
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .em-pagination-info strong {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .em-page-btn {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-empty h4 {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .em-empty p,
-            [data-theme="dark"] .em-no-results {
-                color: var(--text-tertiary) !important;
-            }
-
-            .em-wrap {
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 0 16px;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            }
-
-            .em-card {
-                background: #fff;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                overflow: hidden;
-                margin-bottom: 20px;
-            }
-
-            /* ── Toolbar ── */
+            /* ──────────────────────────────────────
+               TOOLBAR
+               ────────────────────────────────────── */
             .em-toolbar {
                 display: flex;
-                align-items: center;
                 justify-content: space-between;
-                padding: 16px 20px;
-                border-bottom: 1px solid #f1f5f9;
-                gap: 14px;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
                 flex-wrap: wrap;
             }
 
             .em-toolbar-left {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-            }
-
-            .em-toolbar-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 17px;
-                font-weight: 700;
-                color: #1e293b;
-            }
-
-            .em-toolbar-title i {
-                font-size: 20px;
-                color: #2563eb;
-            }
-
-            .em-toolbar-count {
-                background: #eff6ff;
-                color: #2563eb;
-                padding: 3px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
+                gap: 0.75rem;
+                flex: 1;
+                flex-wrap: wrap;
             }
 
             .em-toolbar-right {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-                flex-wrap: wrap;
+                gap: 0.5rem;
             }
 
-            /* ── Per Page ── */
-            .em-per-page {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 13px;
-                color: #64748b;
-                font-weight: 500;
-            }
-
-            .em-per-page select {
-                padding: 7px 28px 7px 10px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: inherit;
-                color: #1e293b;
-                background: #f8fafc;
-                cursor: pointer;
-                outline: none;
-                transition: all 0.15s ease;
-                appearance: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 8px center;
-            }
-
-            .em-per-page select:focus {
-                border-color: #93c5fd;
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-            }
-
-            /* ── Filter Tabs ── */
-            .em-filter-tabs {
-                display: flex;
-                gap: 2px;
-                background: #f1f5f9;
-                border-radius: 8px;
-                padding: 3px;
-                border: 1px solid #e2e8f0;
-            }
-
-            .em-filter-tab {
-                padding: 6px 14px;
-                border: none;
-                background: transparent;
-                border-radius: 6px;
-                cursor: pointer;
-                font-size: 12px;
-                font-weight: 700;
-                color: #94a3b8;
-                font-family: inherit;
-                transition: all 0.15s ease;
-                white-space: nowrap;
-            }
-
-            .em-filter-tab.active {
-                background: #fff;
-                color: #2563eb;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-            }
-
-            .em-filter-tab:hover:not(.active) {
-                color: #64748b;
-            }
-
-            /* ── Search ── */
             .em-search {
                 position: relative;
-                min-width: 240px;
+                max-width: 280px;
+                flex: 1;
+                min-width: 180px;
             }
 
             .em-search input {
                 width: 100%;
-                padding: 8px 14px 8px 36px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 500;
+                padding: 0.625rem 1rem 0.625rem 2.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                font-size: 0.875rem;
                 font-family: inherit;
-                outline: none;
-                background: #f8fafc;
-                color: #1e293b;
-                transition: all 0.15s ease;
-            }
-
-            .em-search input::placeholder {
-                color: #94a3b8;
+                background: var(--white);
+                color: var(--text);
+                transition: var(--transition);
             }
 
             .em-search input:focus {
-                border-color: #93c5fd;
-                background: #fff;
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+            }
+
+            .em-search input::placeholder {
+                color: var(--text-muted);
             }
 
             .em-search .search-icon {
                 position: absolute;
-                left: 11px;
+                left: 0.875rem;
                 top: 50%;
                 transform: translateY(-50%);
-                color: #94a3b8;
-                font-size: 16px;
-                pointer-events: none;
+                color: var(--text-muted);
+                font-size: 0.8125rem;
             }
 
-            /* ── Table ── */
+            .em-per-page select,
+            #emMonthFilter {
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+            }
+
+            [data-theme="dark"] .em-per-page select,
+            [data-theme="dark"] #emMonthFilter {
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+            }
+
+            .em-per-page select:focus,
+            #emMonthFilter:focus {
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+            }
+
+            .em-per-page {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
+                font-weight: 500;
+            }
+
+            /* Filter Tabs */
+            .em-filter-tabs {
+                display: flex;
+                background: var(--white);
+                padding: 3px;
+                border-radius: var(--radius);
+                gap: 2px;
+                border: 1px solid var(--border);
+            }
+
+            .em-filter-tab {
+                padding: 0.4rem 0.8rem;
+                border: none;
+                background: none;
+                border-radius: 6px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                transition: var(--transition);
+                font-family: inherit;
+            }
+
+            .em-filter-tab.active {
+                background: var(--bg);
+                color: var(--primary);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            }
+
+            /* ──────────────────────────────────────
+               TABLE CARD
+               ────────────────────────────────────── */
+            .em-table-card {
+                background: var(--white);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow);
+                overflow: hidden;
+            }
+
             .em-table-wrap {
                 overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
             }
 
             .em-table {
@@ -357,320 +310,248 @@
                 border-collapse: collapse;
             }
 
-            .em-table th {
-                background: #f8fafc;
-                font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
+            .em-table thead {
+                background: var(--bg);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .em-table thead th {
+                padding: 0.75rem 1.25rem;
+                text-align: left;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--text-secondary);
                 text-transform: uppercase;
                 letter-spacing: 0.06em;
-                padding: 12px 16px;
-                text-align: left;
-                border-bottom: 1px solid #e2e8f0;
                 white-space: nowrap;
+                transition: var(--transition);
+                border: none;
             }
 
-            .em-table td {
-                padding: 14px 16px;
-                font-size: 13px;
-                color: #334155;
-                border-bottom: 1px solid #f1f5f9;
-                font-weight: 500;
-                vertical-align: middle;
+            .em-table tbody tr {
+                border-bottom: 1px solid var(--border-light);
+                transition: var(--transition);
+                background: var(--white);
             }
 
-            .em-table tbody tr:last-child td {
-                border-bottom: 0;
+            .em-table tbody tr:last-child {
+                border-bottom: none;
             }
 
             .em-table tbody tr:hover {
-                background: #fafbfd;
+                background: var(--bg);
             }
 
-            /* ── Row Num ── */
-            .em-row-num {
-                width: 28px;
-                height: 28px;
-                border-radius: 6px;
-                background: #f1f5f9;
-                color: #64748b;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 12px;
-                font-weight: 700;
+            .em-table tbody td {
+                padding: 1rem 1.25rem;
+                font-size: 0.875rem;
+                vertical-align: middle;
+                color: var(--text);
+                border: none;
             }
 
-            /* ── Customer Cell ── */
+            /* Customer Cell */
             .em-customer-cell {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 0.875rem;
             }
 
             .em-avatar {
-                width: 38px;
-                height: 38px;
+                width: 2.625rem;
+                height: 2.625rem;
                 border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 13px;
-                font-weight: 800;
+                font-size: 0.8125rem;
+                font-weight: 700;
                 flex-shrink: 0;
-                color: #fff;
+                color: var(--white);
                 text-transform: uppercase;
-                background: linear-gradient(135deg, #6366f1, #4f46e5);
+                letter-spacing: 0.03em;
             }
 
             .em-customer-name {
                 font-weight: 600;
-                color: #1e293b;
-                font-size: 13px;
+                color: var(--text);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                max-width: 200px;
                 display: block;
-                margin-bottom: 1px;
+                font-size: 0.9375rem;
             }
 
             .em-customer-mobile {
-                font-size: 12px;
-                color: #94a3b8;
-                font-weight: 500;
+                font-size: 0.75rem;
+                color: var(--text-secondary);
+                margin-top: 0.125rem;
                 display: flex;
                 align-items: center;
-                gap: 3px;
+                gap: 0.25rem;
             }
 
             .em-customer-mobile i {
-                font-size: 12px;
+                color: var(--text-muted);
             }
 
-            /* ── Product Cell ── */
+            /* Product Cell */
             .em-product-cell {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 0.5rem;
             }
 
             .em-product-ico {
-                width: 32px;
-                height: 32px;
-                border-radius: 8px;
-                background: #eff6ff;
-                color: #2563eb;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 15px;
-                flex-shrink: 0;
+                font-size: 1.15rem;
+                color: var(--text-muted);
             }
 
             .em-product-name {
-                font-weight: 600;
-                color: #334155;
-                font-size: 13px;
+                font-weight: 500;
+                color: var(--text);
             }
 
-            /* ── EMI Number ── */
+            /* EMI Number & Amount */
             .em-emi-num {
+                font-weight: 600;
+                color: var(--text-secondary);
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
-                background: #f1f5f9;
-                color: #64748b;
+                gap: 0.2rem;
             }
 
-            .em-emi-num i {
-                font-size: 13px;
-            }
-
-            /* ── Amount ── */
             .em-amount {
                 font-weight: 700;
-                color: #1e293b;
-                font-size: 14px;
-                white-space: nowrap;
+                color: var(--text);
             }
 
-            .em-amount .em-currency {
-                color: #94a3b8;
-                font-weight: 500;
-                font-size: 12px;
+            .em-currency {
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                margin-right: 0.1rem;
             }
 
-            /* ── Date ── */
+            /* Due Date */
             .em-date {
-                display: flex;
+                font-size: 0.875rem;
+                color: var(--text-secondary);
+                display: inline-flex;
                 align-items: center;
-                gap: 5px;
-                font-size: 13px;
-                color: #64748b;
-                white-space: nowrap;
+                gap: 0.35rem;
             }
 
             .em-date i {
-                font-size: 14px;
-                color: #94a3b8;
+                color: var(--text-muted);
             }
 
-            /* ── Status Badge ── */
+            /* Status Badges */
             .em-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 12px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            .em-badge i {
-                font-size: 13px;
+                gap: 0.375rem;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                white-space: nowrap;
             }
 
             .em-badge.paid {
-                background: #ecfdf5;
-                color: #059669;
+                background: var(--success-bg);
+                color: var(--success);
             }
 
             .em-badge.pending {
-                background: #fffbeb;
-                color: #d97706;
+                background: var(--warning-bg);
+                color: var(--warning);
             }
 
-            /* ── Action ── */
+            [data-theme="dark"] .em-badge.paid { background: rgba(5, 150, 105, 0.16); color: #34d399; }
+            [data-theme="dark"] .em-badge.pending { background: rgba(217, 119, 6, 0.16); color: #fbbf24; }
+
+            /* Action Buttons */
             .em-act-btn {
                 display: inline-flex;
                 align-items: center;
-                gap: 5px;
-                padding: 6px 14px;
-                border-radius: 8px;
-                font-size: 12px;
-                font-weight: 600;
-                text-decoration: none;
-                background: #eff6ff;
-                color: #2563eb;
-                transition: all 0.15s ease;
-                border: none;
+                gap: 0.35rem;
+                padding: 0.4rem 0.8rem;
+                border-radius: var(--radius);
+                font-size: 0.8125rem;
+                font-weight: 500;
+                border: 1px solid var(--border);
+                background: var(--white);
+                color: var(--text-secondary);
+                transition: var(--transition);
                 cursor: pointer;
+                text-decoration: none;
             }
 
             .em-act-btn:hover {
-                background: #dbeafe;
-                color: #1d4ed8;
-                text-decoration: none;
+                border-color: var(--primary);
+                color: var(--primary);
+                background: var(--primary-light);
             }
 
-            .em-act-btn i {
-                font-size: 15px;
-            }
-
-            /* ── Empty ── */
-            .em-empty {
-                padding: 48px 20px;
-                text-align: center;
-            }
-
-            .em-empty i {
-                font-size: 36px;
-                color: #cbd5e1;
-                margin-bottom: 10px;
-                display: block;
-            }
-
-            .em-empty h4 {
-                margin: 0 0 4px;
-                font-size: 15px;
-                font-weight: 600;
-                color: #475569;
-            }
-
-            .em-empty p {
-                margin: 0;
-                font-size: 13px;
-                color: #94a3b8;
-            }
-
-            /* ── No Results ── */
-            .em-no-results {
-                display: none;
-                text-align: center;
-                padding: 36px 20px;
-                color: #94a3b8;
-                font-size: 13px;
-                font-weight: 500;
-            }
-
-            .em-no-results i {
-                font-size: 24px;
-                display: block;
-                margin-bottom: 6px;
-                color: #cbd5e1;
-            }
-
-            /* ── Pagination ── */
+            /* ──────────────────────────────────────
+               FOOTER / PAGINATION
+               ────────────────────────────────────── */
             .em-pagination-wrap {
                 display: flex;
-                align-items: center;
                 justify-content: space-between;
-                padding: 14px 20px;
-                border-top: 1px solid #f1f5f9;
-                gap: 12px;
+                align-items: center;
+                padding: 0.875rem 1.25rem;
+                border-top: 1px solid var(--border);
                 flex-wrap: wrap;
+                gap: 0.75rem;
             }
 
             .em-pagination-info {
-                font-size: 13px;
-                color: #2563eb;
-                font-weight: 500;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
             }
 
             .em-pagination-info strong {
-                color: #1e293b;
-                font-weight: 700;
+                color: var(--text);
+                font-weight: 600;
             }
 
             .em-pagination {
                 display: flex;
                 align-items: center;
-                gap: 4px;
-                list-style: none;
-                margin: 0;
-                padding: 0;
+                gap: 0.25rem;
             }
 
             .em-page-btn {
-                min-width: 34px;
-                height: 34px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                display: inline-flex;
+                min-width: 2rem;
+                height: 2rem;
+                padding: 0 0.4rem;
+                border: 1px solid var(--border);
+                background: var(--white);
+                border-radius: var(--radius);
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: flex;
                 align-items: center;
                 justify-content: center;
-                background: #fff;
-                color: #475569;
-                font-size: 13px;
-                font-weight: 600;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                transition: var(--transition);
                 font-family: inherit;
-                cursor: pointer;
-                transition: all 0.15s ease;
                 text-decoration: none;
-                padding: 0 4px;
             }
 
             .em-page-btn:hover:not(.active):not(.disabled) {
-                background: #f8fafc;
-                border-color: #cbd5e1;
-                color: #2563eb;
+                background: var(--bg);
+                border-color: #D1D5DB;
+                color: var(--text);
             }
 
             .em-page-btn.active {
-                background: #2563eb;
-                color: #fff;
-                border-color: #2563eb;
+                background: var(--primary);
+                border-color: var(--primary);
+                color: var(--white);
             }
 
             .em-page-btn.disabled {
@@ -679,41 +560,94 @@
                 pointer-events: none;
             }
 
-            .em-page-btn.nav-btn {
-                font-size: 16px;
-                color: #64748b;
+            .em-page-ellipsis {
+                color: var(--text-muted);
+                font-size: 0.75rem;
+                padding: 0 0.25rem;
             }
 
-            /* ── Responsive ── */
+            /* Empty / No Results */
+            .em-empty {
+                text-align: center;
+                padding: 4rem 2rem;
+            }
+
+            .em-empty i {
+                font-size: 2.5rem;
+                color: var(--text-muted);
+                display: block;
+                margin-bottom: 1rem;
+            }
+
+            .em-empty h4 {
+                font-size: 1rem;
+                font-weight: 600;
+                color: var(--text);
+                margin: 0 0 0.25rem 0;
+            }
+
+            .em-empty p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin: 0;
+            }
+
+            .em-no-results {
+                text-align: center;
+                padding: 3rem 2rem;
+                color: var(--text-muted);
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+            .em-no-results i {
+                font-size: 1.75rem;
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--border);
+            }
+
+            /* ══════════════════════════════════════════
+               MOBILE — TABLE BECOMES CARDS
+               ══════════════════════════════════════════ */
             @media (max-width: 768px) {
+                .em-page-content {
+                    padding: 0.875rem 0.75rem 1.25rem;
+                }
+
+                .em-page-header {
+                    flex-direction: column;
+                    gap: 0.75rem;
+                    margin-bottom: 1rem;
+                }
+
+                .em-page-header-left h1 {
+                    font-size: 1.3rem;
+                }
+
+                .em-page-header-right {
+                    width: 100%;
+                }
+
+                .em-page-header-right .em-btn {
+                    width: 100%;
+                    justify-content: center;
+                }
+
                 .em-toolbar {
                     flex-direction: column;
                     align-items: stretch;
-                    padding: 14px 16px;
-                    gap: 10px;
+                    gap: 0.75rem;
+                    margin-bottom: 0.875rem;
                 }
 
                 .em-toolbar-left {
-                    justify-content: space-between;
-                }
-
-                .em-toolbar-right {
                     flex-direction: column;
-                    gap: 8px;
+                    align-items: stretch;
                 }
 
                 .em-search {
-                    min-width: unset;
-                    width: 100%;
-                }
-
-                .em-filter-tabs {
-                    width: 100%;
-                }
-
-                .em-filter-tab {
-                    flex: 1;
-                    text-align: center;
+                    max-width: 100%;
                 }
 
                 .em-per-page {
@@ -721,104 +655,158 @@
                     justify-content: space-between;
                 }
 
-                .em-per-page select {
+                .em-toolbar-right {
+                    flex-direction: column;
+                    align-items: stretch;
+                    gap: 0.75rem;
+                }
+
+                .em-filter-tabs {
+                    width: 100%;
+                    display: flex;
+                }
+
+                .em-filter-tab {
                     flex: 1;
-                    max-width: 120px;
+                    justify-content: center;
+                    text-align: center;
+                    font-size: 0.72rem;
+                    padding: 0.4rem 0.5rem;
+                }
+
+                .em-table-card {
+                    background: transparent;
+                    border: none;
+                    box-shadow: none;
+                    border-radius: 0;
                 }
 
                 .em-table-wrap {
-                    overflow-x: auto;
-                    overflow-y: hidden;
-                    -webkit-overflow-scrolling: touch;
+                    overflow: visible;
                 }
 
-                .em-table {
-                    min-width: 920px;
+                .em-table thead {
+                    display: none;
                 }
 
-                .em-table th,
-                .em-table td {
-                    padding: 12px 10px;
-                    font-size: 12px;
+                .em-table,
+                .em-table tbody {
+                    display: block;
+                    width: 100%;
                 }
 
-                .em-table th {
-                    font-size: 10px;
+                .em-table tbody tr.em-data-row {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 0.875rem 1rem;
+                    margin-bottom: 0.625rem;
+                    position: relative;
                 }
 
-                .em-customer-cell {
-                    gap: 8px;
-                    min-width: 180px;
+                .em-table tbody tr.em-data-row td {
+                    display: none;
+                    padding: 0;
+                    border: none;
+                    font-size: 0.875rem;
                 }
 
-                .em-avatar {
-                    width: 34px;
-                    height: 34px;
-                    border-radius: 9px;
-                    font-size: 12px;
+                /* Show customer name at top of mobile card */
+                .em-table tbody tr.em-data-row td:nth-child(1) {
+                    display: none; /* Hide # */
                 }
 
-                .em-customer-name,
-                .em-product-name {
-                    font-size: 12px;
+                .em-table tbody tr.em-data-row td:nth-child(2) {
+                    display: block;
+                    padding-bottom: 0.75rem;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 0.625rem;
                 }
 
-                .em-customer-mobile,
-                .em-emi-num,
-                .em-date,
-                .em-badge,
-                .em-act-btn {
-                    font-size: 11px;
+                .em-table tbody tr.em-data-row td:nth-child(2) .em-customer-name {
+                    max-width: 100%;
                 }
 
-                .em-product-cell {
-                    min-width: 150px;
+                /* Show product, emi no, amount, due date, status as flex rows */
+                .em-table tbody tr.em-data-row td:nth-child(3),
+                .em-table tbody tr.em-data-row td:nth-child(4),
+                .em-table tbody tr.em-data-row td:nth-child(5),
+                .em-table tbody tr.em-data-row td:nth-child(6),
+                .em-table tbody tr.em-data-row td:nth-child(7) {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    padding: 0.25rem 0;
                 }
 
-                .em-product-ico {
-                    width: 30px;
-                    height: 30px;
-                    border-radius: 8px;
-                    font-size: 14px;
-                }
-
-                .em-amount {
-                    font-size: 13px;
+                .em-table tbody tr.em-data-row td:nth-child(3)::before,
+                .em-table tbody tr.em-data-row td:nth-child(4)::before,
+                .em-table tbody tr.em-data-row td:nth-child(5)::before,
+                .em-table tbody tr.em-data-row td:nth-child(6)::before,
+                .em-table tbody tr.em-data-row td:nth-child(7)::before {
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
                     white-space: nowrap;
+                    min-width: 80px;
+                    margin-top: 2px;
                 }
 
-                .em-act-btn {
-                    padding: 6px 10px;
-                    white-space: nowrap;
+                .em-table tbody tr.em-data-row td:nth-child(3)::before { content: "Product:"; }
+                .em-table tbody tr.em-data-row td:nth-child(4)::before { content: "EMI No.:"; }
+                .em-table tbody tr.em-data-row td:nth-child(5)::before { content: "Amount:"; }
+                .em-table tbody tr.em-data-row td:nth-child(6)::before { content: "Due Date:"; }
+                .em-table tbody tr.em-data-row td:nth-child(7)::before { content: "Status:"; }
+
+                /* Actions footer */
+                .em-table tbody tr.em-data-row td:nth-child(8) {
+                    display: flex;
+                    justify-content: flex-end;
+                    padding-top: 0.625rem;
+                    margin-top: 0.5rem;
+                    border-top: 1px solid var(--border-light);
+                }
+
+                .em-table tbody tr:not(.em-data-row) {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                }
+
+                .em-table tbody tr:not(.em-data-row) td {
+                    display: block;
+                    border: none;
+                    padding: 0;
                 }
 
                 .em-pagination-wrap {
                     flex-direction: column;
                     align-items: center;
+                    gap: 0.625rem;
+                    padding: 0.75rem 0;
+                    border-top: none;
+                    background: transparent;
+                }
+
+                .em-pagination-info {
+                    font-size: 0.75rem;
                     text-align: center;
                 }
             }
 
             @media (max-width: 480px) {
-                .em-wrap {
-                    padding: 0 8px;
+                .em-page-content {
+                    padding: 0.75rem 0.5rem 1rem;
                 }
 
-                .em-toolbar {
-                    padding: 12px;
-                }
-
-                .em-toolbar-title {
-                    font-size: 15px;
-                }
-
-                .em-toolbar-title i {
-                    font-size: 18px;
-                }
-
-                .em-toolbar-count {
-                    font-size: 11px;
-                    padding: 2px 8px;
+                .em-page-btn {
+                    min-width: 1.75rem;
+                    height: 1.75rem;
+                    font-size: 0.75rem;
                 }
             }
         </style>
@@ -855,28 +843,23 @@
         $avatarColors = ['#6366f1', '#0d9488', '#e11d48', '#d97706', '#2563eb', '#059669', '#0284c7', '#db2777'];
         ?>
 
-        <div class="em-wrap">
-            <div class="em-card">
+        <div class="em-page">
+            <div class="em-page-content">
+
+                <!-- Page Header -->
+                <div class="em-page-header">
+                    <div class="em-page-header-left">
+                        <h1>EMI Records</h1>
+                        <p>Track and manage customer EMI schedules and payment collections</p>
+                    </div>
+                </div>
+
+                <!-- Toolbar -->
                 <div class="em-toolbar">
                     <div class="em-toolbar-left">
-                        <div class="em-toolbar-title">
-                            <i class="bx bx-credit-card"></i> EMI Records
-                        </div>
-                        <span class="em-toolbar-count" id="emToolbarCount">
-                            <?= $totalRows ?> records
-                        </span>
-                    </div>
-                    <div class="em-toolbar-right">
-                        <div class="em-per-page">
-                            <span>Show</span>
-                            <select id="emPerPage">
-                                <option value="10" selected>10</option>
-                                <option value="15">15</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="all">All</option>
-                            </select>
+                        <div class="em-search">
+                            <input type="text" id="emSearchInput" placeholder="Search name, product, amount...">
+                            <i class="bx bx-search search-icon"></i>
                         </div>
                         <div class="em-per-page">
                             <span>Month</span>
@@ -888,25 +871,34 @@
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <div class="em-per-page">
+                            <span>Show</span>
+                            <select id="emPerPage">
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="all">All</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="em-toolbar-right">
                         <div class="em-filter-tabs" id="emFilterTabs">
-                            <button class="em-filter-tab active" data-filter="all">All (
-                                <?= $totalRows ?>)
-                            </button>
-                            <button class="em-filter-tab" data-filter="pending">Pending (
-                                <?= $totalPending ?>)
-                            </button>
-                            <button class="em-filter-tab" data-filter="paid">Paid (
-                                <?= $totalPaid ?>)
-                            </button>
+                            <button class="em-filter-tab active" data-filter="all">All (<?= $totalRows ?>)</button>
+                            <button class="em-filter-tab" data-filter="pending">Pending (<?= $totalPending ?>)</button>
+                            <button class="em-filter-tab" data-filter="paid">Paid (<?= $totalPaid ?>)</button>
                         </div>
-                        <div class="em-search">
-                            <input type="text" id="emSearchInput" placeholder="Search name, product, amount...">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
+                        <span class="em-btn em-btn-secondary em-btn-sm em-records-pill">
+                            <i class="bx bx-list-ul"></i>
+                            <span id="emToolbarCount"><?= $totalRows ?></span> records
+                        </span>
                     </div>
                 </div>
 
-                <div class="em-table-wrap" id="emTableView">
+                <!-- Table Card -->
+                <div class="em-table-card">
+                    <div class="em-table-wrap" id="emTableView">
                     <table class="em-table" id="emTable">
                         <thead>
                             <tr>
@@ -1015,6 +1007,7 @@
                 <div class="em-pagination-wrap" id="emPaginationWrap" style="display:none;">
                     <div class="em-pagination-info" id="emPaginationInfo"></div>
                     <div class="em-pagination" id="emPagination"></div>
+                </div>
                 </div>
             </div>
         </div>
@@ -1127,7 +1120,7 @@
                         btn.onclick = function() {
                             currentPage = page;
                             render();
-                            document.querySelector('.em-card').scrollIntoView({
+                            document.querySelector('.em-table-card').scrollIntoView({
                                 behavior: 'smooth',
                                 block: 'start'
                             });

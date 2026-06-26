@@ -3,9 +3,12 @@
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+            /* ──────────────────────────────────────
+               TOKENS
+               ────────────────────────────────────── */
             .cl-page {
-                --primary: #4F46E5;
-                --primary-hover: #4338CA;
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
                 --primary-light: #EEF2FF;
                 --text: #1F2937;
                 --text-secondary: #6B7280;
@@ -24,9 +27,9 @@
                 --info-bg: #EFF6FF;
                 --radius: 8px;
                 --radius-lg: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-                --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-                --transition: all 0.2s ease;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
             }
 
             [data-theme="dark"] .cl-page {
@@ -34,128 +37,16 @@
                 --text-secondary: #94a3b8;
                 --text-muted: #64748b;
                 --border: var(--border-color);
-                --border-light: rgba(255, 255, 255, 0.05);
+                --border-light: rgba(255, 255, 255, 0.06);
                 --bg: var(--bg-tertiary);
                 --white: var(--bg-secondary);
             }
 
-            [data-theme="dark"] .cl-table-card {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cl-table thead {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cl-table thead th {
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-table tbody tr {
-                border-color: rgba(255, 255, 255, 0.05) !important;
-            }
-
-            [data-theme="dark"] .cl-table tbody tr:hover {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cl-table tbody td {
-                color: #cbd5e1 !important;
-            }
-
-            [data-theme="dark"] .cl-customer-name {
-                color: #f1f5f9 !important;
-            }
-
-            [data-theme="dark"] .cl-customer-id {
-                color: #64748b !important;
-            }
-
-            [data-theme="dark"] .cl-mobile {
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-address-text {
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-table-footer {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cl-table-info,
-            [data-theme="dark"] .cl-table-info strong {
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-table-info strong {
-                color: #e2e8f0 !important;
-            }
-
-            [data-theme="dark"] .cl-btn-secondary {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: #e2e8f0 !important;
-            }
-
-            [data-theme="dark"] .cl-search-box input,
-            [data-theme="dark"] .cl-per-page select {
-                background: var(--bg-tertiary) !important;
-                border-color: var(--border-color) !important;
-                color: #e2e8f0 !important;
-            }
-
-            [data-theme="dark"] .cl-page-btn {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-page-btn.active {
-                background: var(--primary) !important;
-                border-color: var(--primary) !important;
-                color: #fff !important;
-            }
-
-            [data-theme="dark"] .cl-empty-icon {
-                background: var(--bg-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cl-empty-title {
-                color: #f1f5f9 !important;
-            }
-
-            [data-theme="dark"] .cl-empty-text {
-                color: #94a3b8 !important;
-            }
-
-            [data-theme="dark"] .cl-page-header-left h1 {
-                color: #f1f5f9 !important;
-            }
-
-            [data-theme="dark"] .cl-page-header-left p {
-                color: #94a3b8 !important;
-            }
-
-            /* Mobile card dark fix */
-            [data-theme="dark"] .cl-table tbody tr.cl-data-row {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cl-table tbody tr:not(.cl-data-row) {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            /* Scoped reset — only inside cl-page content elements */
-            .cl-page-content *,
-            .cl-table-card *,
-            .cl-toolbar *,
-            .cl-page-header *,
-            .cl-bulk-bar * {
+            /* Scoped reset — contained entirely to this page, no global bleed */
+            .cl-page,
+            .cl-page *,
+            .cl-page *::before,
+            .cl-page *::after {
                 box-sizing: border-box;
             }
 
@@ -166,17 +57,19 @@
             }
 
             .cl-page-content {
-                max-width: 100%;
-                margin: 0;
-                padding: 1.25rem 1rem;
+                background: var(--bg);
+                border-radius: 16px;
+                padding: 1.25rem 1.25rem 1.5rem;
             }
 
-            /* ── Page Header ── */
+            /* ──────────────────────────────────────
+               PAGE HEADER
+               ────────────────────────────────────── */
             .cl-page-header {
                 display: flex;
                 justify-content: space-between;
                 align-items: flex-start;
-                margin-bottom: 1.5rem;
+                margin-bottom: 1.25rem;
                 flex-wrap: wrap;
                 gap: 1rem;
             }
@@ -185,13 +78,14 @@
                 font-size: 1.625rem;
                 font-weight: 700;
                 color: var(--text);
-                letter-spacing: -0.025em;
+                letter-spacing: -0.02em;
+                margin: 0;
             }
 
             .cl-page-header-left p {
                 color: var(--text-secondary);
                 font-size: 0.875rem;
-                margin-top: 0.25rem;
+                margin: 0.25rem 0 0;
             }
 
             .cl-page-header-right {
@@ -199,7 +93,9 @@
                 gap: 0.75rem;
             }
 
-            /* ── Buttons ── */
+            /* ──────────────────────────────────────
+               BUTTONS
+               ────────────────────────────────────── */
             .cl-btn {
                 display: inline-flex;
                 align-items: center;
@@ -219,13 +115,11 @@
             .cl-btn-primary {
                 background: var(--primary);
                 color: var(--white);
-                box-shadow: 0 1px 2px rgba(79, 70, 229, 0.3);
+                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
             }
 
             .cl-btn-primary:hover {
                 background: var(--primary-hover);
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
                 color: var(--white);
                 text-decoration: none;
             }
@@ -244,78 +138,24 @@
             }
 
             .cl-btn-sm {
-                padding: 0.375rem 0.75rem;
+                padding: 0.4rem 0.8rem;
                 font-size: 0.8125rem;
             }
 
-            /* ── Stats Cards ── */
-            .cl-stats-grid {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                gap: 1rem;
-                margin-bottom: 1.5rem;
+            .cl-records-pill {
+                border-radius: 999px;
+                cursor: default;
+                font-weight: 600;
+                color: var(--text-secondary);
             }
 
-            .cl-stat-card {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                padding: 1.25rem;
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                transition: var(--transition);
-            }
-
-            .cl-stat-card:hover {
-                box-shadow: var(--shadow-md);
-            }
-
-            .cl-stat-icon {
-                width: 2.75rem;
-                height: 2.75rem;
-                border-radius: var(--radius);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1rem;
-                flex-shrink: 0;
-            }
-
-            .cl-stat-icon.blue {
-                background: var(--info-bg);
-                color: var(--info);
-            }
-
-            .cl-stat-icon.green {
-                background: var(--success-bg);
-                color: var(--success);
-            }
-
-            .cl-stat-icon.yellow {
-                background: var(--warning-bg);
-                color: var(--warning);
-            }
-
-            .cl-stat-icon.purple {
-                background: var(--primary-light);
+            .cl-records-pill i {
                 color: var(--primary);
             }
 
-            .cl-stat-value {
-                font-size: 1.375rem;
-                font-weight: 700;
-                color: var(--text);
-                letter-spacing: -0.025em;
-            }
-
-            .cl-stat-label {
-                font-size: 0.75rem;
-                color: var(--text-muted);
-                margin-top: 0.125rem;
-            }
-
-            /* ── Toolbar ── */
+            /* ──────────────────────────────────────
+               TOOLBAR
+               ────────────────────────────────────── */
             .cl-toolbar {
                 display: flex;
                 justify-content: space-between;
@@ -352,15 +192,14 @@
                 font-size: 0.875rem;
                 font-family: inherit;
                 background: var(--white);
-                transition: var(--transition);
                 color: var(--text);
-                box-sizing: border-box;
+                transition: var(--transition);
             }
 
             .cl-search-box input:focus {
                 outline: none;
                 border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
             }
 
             .cl-search-box input::placeholder {
@@ -373,7 +212,7 @@
                 top: 50%;
                 transform: translateY(-50%);
                 color: var(--text-muted);
-                font-size: 0.875rem;
+                font-size: 0.8125rem;
             }
 
             .cl-per-page {
@@ -386,33 +225,40 @@
             }
 
             .cl-per-page select {
-                padding: 0.5rem 2rem 0.5rem 0.625rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                font-size: 0.8125rem;
-                font-weight: 600;
-                font-family: inherit;
-                color: var(--text);
-                background: var(--white);
-                cursor: pointer;
-                outline: none;
-                transition: var(--transition);
-                appearance: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 8px center;
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+            }
+
+            [data-theme="dark"] .cl-per-page select {
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
             }
 
             .cl-per-page select:focus {
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
             }
 
-            /* ── Table Card ── */
+            /* ──────────────────────────────────────
+               TABLE CARD
+               ────────────────────────────────────── */
             .cl-table-card {
                 background: var(--white);
                 border: 1px solid var(--border);
                 border-radius: var(--radius-lg);
+                box-shadow: var(--shadow);
                 overflow: hidden;
             }
 
@@ -434,11 +280,11 @@
             .cl-table thead th {
                 padding: 0.75rem 1.25rem;
                 text-align: left;
-                font-size: 0.75rem;
+                font-size: 0.72rem;
                 font-weight: 600;
                 color: var(--text-secondary);
                 text-transform: uppercase;
-                letter-spacing: 0.05em;
+                letter-spacing: 0.06em;
                 white-space: nowrap;
                 cursor: pointer;
                 user-select: none;
@@ -451,7 +297,7 @@
 
             .cl-table thead th .sort-icon {
                 margin-left: 0.25rem;
-                font-size: 0.625rem;
+                font-size: 0.6rem;
                 opacity: 0.4;
             }
 
@@ -478,7 +324,7 @@
             }
 
             .cl-table tbody tr:hover {
-                background: #FAFAFF;
+                background: var(--bg);
             }
 
             .cl-table tbody td {
@@ -487,21 +333,7 @@
                 vertical-align: middle;
             }
 
-            /* ── Checkbox ── */
-            .cl-checkbox-wrapper {
-                display: flex;
-                align-items: center;
-            }
-
-            .cl-checkbox-wrapper input[type="checkbox"] {
-                width: 1rem;
-                height: 1rem;
-                border-radius: 4px;
-                accent-color: var(--primary);
-                cursor: pointer;
-            }
-
-            /* ── Customer Cell ── */
+            /* ── Customer cell ── */
             .cl-customer-cell {
                 display: flex;
                 align-items: center;
@@ -509,50 +341,50 @@
             }
 
             .cl-avatar {
-                width: 2.75rem;
-                height: 2.75rem;
-                border-radius: var(--radius);
+                width: 2.625rem;
+                height: 2.625rem;
+                border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 font-size: 0.8125rem;
-                font-weight: 800;
+                font-weight: 700;
                 flex-shrink: 0;
                 color: var(--white);
                 text-transform: uppercase;
-                letter-spacing: 0.04em;
+                letter-spacing: 0.03em;
             }
 
             .cl-avatar.purple {
-                background: linear-gradient(135deg, #6366f1, #4f46e5);
+                background: linear-gradient(135deg, #818cf8, #6366f1);
             }
 
             .cl-avatar.teal {
-                background: linear-gradient(135deg, #14b8a6, #0d9488);
+                background: linear-gradient(135deg, #2dd4bf, #0d9488);
             }
 
             .cl-avatar.rose {
-                background: linear-gradient(135deg, #f43f5e, #e11d48);
+                background: linear-gradient(135deg, #fb7185, #e11d48);
             }
 
             .cl-avatar.amber {
-                background: linear-gradient(135deg, #f59e0b, #d97706);
+                background: linear-gradient(135deg, #fbbf24, #d97706);
             }
 
             .cl-avatar.blue {
-                background: linear-gradient(135deg, #3b82f6, #2563eb);
+                background: linear-gradient(135deg, #60a5fa, #2563eb);
             }
 
             .cl-avatar.emerald {
-                background: linear-gradient(135deg, #10b981, #059669);
+                background: linear-gradient(135deg, #34d399, #059669);
             }
 
             .cl-avatar.violet {
-                background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+                background: linear-gradient(135deg, #a78bfa, #7c3aed);
             }
 
             .cl-avatar.cyan {
-                background: linear-gradient(135deg, #06b6d4, #0891b2);
+                background: linear-gradient(135deg, #22d3ee, #0891b2);
             }
 
             .cl-customer-info {
@@ -567,6 +399,7 @@
                 text-overflow: ellipsis;
                 max-width: 220px;
                 display: block;
+                font-size: 0.9375rem;
             }
 
             .cl-customer-id {
@@ -575,21 +408,21 @@
                 margin-top: 0.125rem;
             }
 
-            /* ── Mobile Cell ── */
+            /* ── Mobile number cell ── */
             .cl-mobile {
                 display: flex;
                 align-items: center;
-                gap: 0.375rem;
+                gap: 0.4rem;
                 color: var(--text-secondary);
                 font-weight: 500;
             }
 
             .cl-mobile i {
                 color: var(--text-muted);
-                font-size: 0.8125rem;
+                font-size: 0.8rem;
             }
 
-            /* ── Address Cell ── */
+            /* ── Address cell ── */
             .cl-address-text {
                 color: var(--text-secondary);
                 max-width: 260px;
@@ -601,15 +434,15 @@
                 font-size: 0.8125rem;
             }
 
-            /* ── Orders Badge ── */
+            /* ── Orders badge ── */
             .cl-badge {
                 display: inline-flex;
                 align-items: center;
                 gap: 0.375rem;
-                padding: 0.25rem 0.625rem;
-                border-radius: 9999px;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
                 font-size: 0.75rem;
-                font-weight: 500;
+                font-weight: 600;
                 white-space: nowrap;
             }
 
@@ -646,6 +479,21 @@
                 background: var(--warning);
             }
 
+            [data-theme="dark"] .cl-badge-info {
+                background: rgba(99, 102, 241, 0.16);
+                color: #a5b4fc;
+            }
+
+            [data-theme="dark"] .cl-badge-success {
+                background: rgba(5, 150, 105, 0.16);
+                color: #34d399;
+            }
+
+            [data-theme="dark"] .cl-badge-warning {
+                background: rgba(217, 119, 6, 0.18);
+                color: #fbbf24;
+            }
+
             /* ── Actions ── */
             .cl-actions-cell {
                 display: flex;
@@ -665,7 +513,7 @@
                 align-items: center;
                 justify-content: center;
                 transition: var(--transition);
-                font-size: 0.875rem;
+                font-size: 0.85rem;
                 text-decoration: none;
             }
 
@@ -689,7 +537,21 @@
                 color: var(--danger);
             }
 
-            /* ── Table Footer / Pagination ── */
+            [data-theme="dark"] .cl-action-btn.view:hover {
+                background: rgba(37, 99, 235, 0.16);
+            }
+
+            [data-theme="dark"] .cl-action-btn.edit:hover {
+                background: rgba(99, 102, 241, 0.16);
+            }
+
+            [data-theme="dark"] .cl-action-btn.delete:hover {
+                background: rgba(220, 38, 38, 0.16);
+            }
+
+            /* ──────────────────────────────────────
+               FOOTER / PAGINATION
+               ────────────────────────────────────── */
             .cl-table-footer {
                 display: flex;
                 justify-content: space-between;
@@ -714,12 +576,12 @@
                 display: flex;
                 align-items: center;
                 gap: 0.25rem;
-                list-style: none;
             }
 
             .cl-page-btn {
-                width: 2rem;
+                min-width: 2rem;
                 height: 2rem;
+                padding: 0 0.4rem;
                 border: 1px solid var(--border);
                 background: var(--white);
                 border-radius: var(--radius);
@@ -752,7 +614,9 @@
                 pointer-events: none;
             }
 
-            /* ── Empty State ── */
+            /* ──────────────────────────────────────
+               EMPTY / NO RESULTS
+               ────────────────────────────────────── */
             .cl-empty-state {
                 text-align: center;
                 padding: 4rem 2rem;
@@ -784,69 +648,6 @@
                 margin-bottom: 1.25rem;
             }
 
-            /* ── Bulk Actions Bar ── */
-            .cl-bulk-bar {
-                display: none;
-                align-items: center;
-                justify-content: space-between;
-                background: var(--primary);
-                color: var(--white);
-                padding: 0.75rem 1.25rem;
-                border-radius: var(--radius-lg);
-                margin-bottom: 1rem;
-                animation: clSlideDown 0.2s ease;
-            }
-
-            .cl-bulk-bar.show {
-                display: flex;
-            }
-
-            .cl-bulk-bar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                font-size: 0.875rem;
-                font-weight: 500;
-            }
-
-            .cl-bulk-bar-right {
-                display: flex;
-                gap: 0.5rem;
-            }
-
-            .cl-bulk-btn {
-                padding: 0.375rem 0.875rem;
-                background: rgba(255, 255, 255, 0.15);
-                color: var(--white);
-                border: none;
-                border-radius: var(--radius);
-                font-size: 0.8125rem;
-                font-weight: 500;
-                cursor: pointer;
-                font-family: inherit;
-                transition: var(--transition);
-                display: flex;
-                align-items: center;
-                gap: 0.375rem;
-            }
-
-            .cl-bulk-btn:hover {
-                background: rgba(255, 255, 255, 0.25);
-            }
-
-            @keyframes clSlideDown {
-                from {
-                    opacity: 0;
-                    transform: translateY(-8px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            /* ── No Results ── */
             .cl-no-results {
                 display: none;
                 text-align: center;
@@ -860,17 +661,16 @@
                 font-size: 1.75rem;
                 display: block;
                 margin-bottom: 0.5rem;
-                color: #D1D5DB;
+                color: var(--border);
             }
 
             /* ══════════════════════════════════════════
-   MOBILE FIXES — Replace existing media queries
-   ══════════════════════════════════════════ */
-
+               MOBILE — TABLE BECOMES CARDS
+               ══════════════════════════════════════════ */
             @media (max-width: 768px) {
 
                 .cl-page-content {
-                    padding: 0.875rem 0.75rem;
+                    padding: 0.875rem 0.75rem 1.25rem;
                 }
 
                 .cl-page-header {
@@ -892,10 +692,6 @@
                     justify-content: center;
                 }
 
-                .cl-stats-grid {
-                    grid-template-columns: repeat(2, 1fr);
-                }
-
                 .cl-toolbar {
                     flex-direction: column;
                     align-items: stretch;
@@ -905,17 +701,21 @@
 
                 .cl-toolbar-left {
                     flex-direction: column;
+                    align-items: stretch;
                 }
 
                 .cl-search-box {
                     max-width: 100%;
                 }
 
+                .cl-per-page {
+                    justify-content: space-between;
+                }
+
                 .cl-toolbar-right {
                     justify-content: flex-end;
                 }
 
-                /* ── TABLE → CARD LAYOUT ── */
                 .cl-table-card {
                     background: transparent;
                     border: none;
@@ -937,18 +737,17 @@
                     width: 100%;
                 }
 
-                /* Each row becomes a card */
+                /* Each data row becomes a card */
                 .cl-table tbody tr.cl-data-row {
                     display: block;
-                    background: #ffffff;
-                    border: 1px solid #E5E7EB;
+                    background: var(--white);
+                    border: 1px solid var(--border);
                     border-radius: 12px;
                     padding: 0.875rem 1rem;
                     margin-bottom: 0.625rem;
                     position: relative;
                 }
 
-                /* Hide ALL td by default */
                 .cl-table tbody tr.cl-data-row td {
                     display: none;
                     padding: 0;
@@ -956,29 +755,19 @@
                     font-size: 0.875rem;
                 }
 
-                /* 
-        No checkbox column now — columns are:
-        td:nth-child(1) = Customer
-        td:nth-child(2) = Mobile
-        td:nth-child(3) = Address
-        td:nth-child(4) = Orders
-        td:nth-child(5) = Actions
-    */
+                /* Columns: 1 Customer · 2 Mobile · 3 Address · 4 Orders · 5 Actions */
 
-                /* ── Customer cell — full width ── */
                 .cl-table tbody tr.cl-data-row td:nth-child(1) {
                     display: block;
                     padding-bottom: 0.75rem;
-                    border-bottom: 1px solid #F3F4F6;
+                    border-bottom: 1px solid var(--border-light);
                     margin-bottom: 0.625rem;
                 }
 
                 .cl-table tbody tr.cl-data-row td:nth-child(1) .cl-customer-name {
                     max-width: 100%;
-                    font-size: 0.9375rem;
                 }
 
-                /* ── Mobile, Address, Orders — label rows ── */
                 .cl-table tbody tr.cl-data-row td:nth-child(2),
                 .cl-table tbody tr.cl-data-row td:nth-child(3),
                 .cl-table tbody tr.cl-data-row td:nth-child(4) {
@@ -988,40 +777,29 @@
                     padding: 0.2rem 0;
                 }
 
-                .cl-table tbody tr.cl-data-row td:nth-child(2)::before {
-                    content: "Mobile:";
-                    font-size: 0.72rem;
+                .cl-table tbody tr.cl-data-row td:nth-child(2)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(3)::before,
+                .cl-table tbody tr.cl-data-row td:nth-child(4)::before {
+                    font-size: 0.7rem;
                     font-weight: 600;
-                    color: #9CA3AF;
+                    color: var(--text-muted);
                     text-transform: uppercase;
                     letter-spacing: 0.04em;
                     white-space: nowrap;
                     min-width: 60px;
                     margin-top: 2px;
+                }
+
+                .cl-table tbody tr.cl-data-row td:nth-child(2)::before {
+                    content: "Mobile:";
                 }
 
                 .cl-table tbody tr.cl-data-row td:nth-child(3)::before {
                     content: "Address:";
-                    font-size: 0.72rem;
-                    font-weight: 600;
-                    color: #9CA3AF;
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 60px;
-                    margin-top: 2px;
                 }
 
                 .cl-table tbody tr.cl-data-row td:nth-child(4)::before {
                     content: "Orders:";
-                    font-size: 0.72rem;
-                    font-weight: 600;
-                    color: #9CA3AF;
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 60px;
-                    margin-top: 2px;
                 }
 
                 .cl-address-text {
@@ -1030,20 +808,19 @@
                     font-size: 0.8125rem;
                 }
 
-                /* ── Actions — bottom right ── */
                 .cl-table tbody tr.cl-data-row td:nth-child(5) {
                     display: flex;
                     justify-content: flex-end;
                     padding-top: 0.625rem;
                     margin-top: 0.5rem;
-                    border-top: 1px solid #F3F4F6;
+                    border-top: 1px solid var(--border-light);
                 }
 
-                /* ── Empty state row ── */
+                /* Empty-state row stays a single card too */
                 .cl-table tbody tr:not(.cl-data-row) {
                     display: block;
-                    background: #ffffff;
-                    border: 1px solid #E5E7EB;
+                    background: var(--white);
+                    border: 1px solid var(--border);
                     border-radius: 12px;
                 }
 
@@ -1053,7 +830,6 @@
                     padding: 0;
                 }
 
-                /* ── Table footer ── */
                 .cl-table-footer {
                     flex-direction: column;
                     align-items: center;
@@ -1071,252 +847,20 @@
 
             @media (max-width: 480px) {
                 .cl-page-content {
-                    padding: 0.75rem 0.5rem;
-                }
-
-                .cl-stats-grid {
-                    grid-template-columns: 1fr;
+                    padding: 0.75rem 0.5rem 1rem;
                 }
 
                 .cl-page-btn {
-                    width: 1.75rem;
+                    min-width: 1.75rem;
                     height: 1.75rem;
                     font-size: 0.75rem;
                 }
-            }
-
-            /* ── Page background warmth ── */
-            .cl-page-content {
-                background: linear-gradient(135deg, #f0f4ff 0%, #f9fafb 60%, #f5f3ff 100%);
-                min-height: 100vh;
-                border-radius: 16px;
-            }
-
-            /* ── Header polish ── */
-            .cl-page-header-left h1 {
-                background: linear-gradient(135deg, #4F46E5, #7C3AED);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-            }
-
-            /* ── Table card depth ── */
-            .cl-table-card {
-                box-shadow: 0 4px 24px rgba(79, 70, 229, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
-                border-color: #e0e7ff !important;
-            }
-
-            /* ── Table header stronger ── */
-            .cl-table thead {
-                background: linear-gradient(90deg, #eef2ff 0%, #f5f3ff 100%) !important;
-                border-bottom: 2px solid #e0e7ff !important;
-            }
-
-            .cl-table thead th {
-                color: #4F46E5 !important;
-                font-size: 0.7rem !important;
-                letter-spacing: 0.08em !important;
-            }
-
-            /* ── Row hover glow ── */
-            .cl-table tbody tr:hover {
-                background: linear-gradient(90deg, #eef2ff 0%, #faf5ff 100%) !important;
-            }
-
-            /* ── Avatar upgrade ── */
-            .cl-avatar {
-                border-radius: 10px !important;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-                font-size: 0.875rem !important;
-            }
-
-            /* ── Customer name stronger ── */
-            .cl-customer-name {
-                font-size: 0.9375rem !important;
-            }
-
-            .cl-customer-id {
-                font-size: 0.7rem !important;
-                letter-spacing: 0.04em;
-                color: #a5b4fc !important;
-            }
-
-            /* ── Mobile field ── */
-            .cl-mobile {
-                font-weight: 600 !important;
-                color: #374151 !important;
-                font-size: 0.875rem;
-            }
-
-            .cl-mobile i {
-                color: #6366f1 !important;
-            }
-
-            /* ── Address ── */
-            .cl-address-text {
-                color: #6B7280 !important;
-                font-size: 0.8125rem !important;
-            }
-
-            /* ── Badge upgrades ── */
-            .cl-badge {
-                font-weight: 600 !important;
-                padding: 0.3rem 0.75rem !important;
-                letter-spacing: 0.01em;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-            }
-
-            .cl-badge-info {
-                background: linear-gradient(135deg, #ede9fe, #eef2ff) !important;
-                color: #4F46E5 !important;
-                border: 1px solid #c7d2fe;
-            }
-
-            .cl-badge-success {
-                background: linear-gradient(135deg, #d1fae5, #ecfdf5) !important;
-                border: 1px solid #a7f3d0;
-            }
-
-            .cl-badge-warning {
-                background: linear-gradient(135deg, #fef3c7, #fffbeb) !important;
-                border: 1px solid #fde68a;
-            }
-
-            /* ── Action buttons ── */
-            .cl-action-btn {
-                border-radius: 8px !important;
-                border: 1px solid transparent;
-                transition: all 0.18s ease !important;
-            }
-
-            .cl-action-btn.view:hover {
-                background: #eff6ff !important;
-                border-color: #bfdbfe !important;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
-            }
-
-            .cl-action-btn.edit:hover {
-                background: #eef2ff !important;
-                border-color: #c7d2fe !important;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
-            }
-
-            .cl-action-btn.delete:hover {
-                background: #fef2f2 !important;
-                border-color: #fecaca !important;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
-            }
-
-            /* ── Records pill ── */
-            .cl-btn-secondary[style*="cursor:default"] {
-                background: linear-gradient(135deg, #eef2ff, #f5f3ff) !important;
-                border-color: #c7d2fe !important;
-                color: #4F46E5 !important;
-                font-size: 0.8125rem;
-                box-shadow: 0 1px 4px rgba(79, 70, 229, 0.1);
-            }
-
-            /* ── Table footer ── */
-            .cl-table-footer {
-                background: linear-gradient(90deg, #f8faff, #faf5ff) !important;
-                border-top: 1px solid #e0e7ff !important;
-            }
-
-            .cl-table-info {
-                color: #6b7280 !important;
-            }
-
-            .cl-table-info strong {
-                color: #4F46E5 !important;
-            }
-
-            /* ══ DARK THEME OVERRIDES ══ */
-            [data-theme="dark"] .cl-page-content {
-                background: transparent !important;
-            }
-
-            [data-theme="dark"] .cl-page-header-left h1 {
-                background: linear-gradient(135deg, #818cf8, #a78bfa) !important;
-                -webkit-background-clip: text !important;
-                -webkit-text-fill-color: transparent !important;
-                background-clip: text !important;
-            }
-
-            [data-theme="dark"] .cl-table-card {
-                box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
-                border-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .cl-table thead {
-                background: linear-gradient(90deg, rgba(79, 70, 229, 0.15), rgba(124, 58, 237, 0.1)) !important;
-                border-bottom: 2px solid rgba(99, 102, 241, 0.25) !important;
-            }
-
-            [data-theme="dark"] .cl-table thead th {
-                color: #818cf8 !important;
-            }
-
-            [data-theme="dark"] .cl-table tbody tr:hover {
-                background: rgba(99, 102, 241, 0.08) !important;
-            }
-
-            [data-theme="dark"] .cl-customer-id {
-                color: #6366f1 !important;
-            }
-
-            [data-theme="dark"] .cl-mobile i {
-                color: #818cf8 !important;
-            }
-
-            [data-theme="dark"] .cl-badge-info {
-                background: rgba(99, 102, 241, 0.15) !important;
-                border-color: rgba(99, 102, 241, 0.3) !important;
-                color: #a5b4fc !important;
-            }
-
-            [data-theme="dark"] .cl-badge-success {
-                border-color: rgba(16, 185, 129, 0.3) !important;
-            }
-
-            [data-theme="dark"] .cl-badge-warning {
-                border-color: rgba(245, 158, 11, 0.3) !important;
-            }
-
-            [data-theme="dark"] .cl-table-footer {
-                background: linear-gradient(90deg, rgba(79, 70, 229, 0.05), rgba(124, 58, 237, 0.05)) !important;
-                border-top-color: rgba(99, 102, 241, 0.2) !important;
-            }
-
-            [data-theme="dark"] .cl-table-info strong {
-                color: #818cf8 !important;
-            }
-
-            [data-theme="dark"] .cl-btn-secondary[style*="cursor:default"] {
-                background: rgba(99, 102, 241, 0.15) !important;
-                border-color: rgba(99, 102, 241, 0.3) !important;
-                color: #a5b4fc !important;
             }
         </style>
 
         <?php
         $avatarColors = ['purple', 'teal', 'rose', 'amber', 'blue', 'emerald', 'violet', 'cyan'];
         $totalCustomers = !empty($customers) ? count($customers) : 0;
-
-        // Calculate stats
-        $totalOrders = 0;
-        $activeCustomers = 0;
-        $newCustomers = 0;
-        if (!empty($customers)) {
-            foreach ($customers as $c) {
-                $totalOrders += (int) $c->total_orders;
-                if ((int) $c->total_orders > 0)
-                    $activeCustomers++;
-            }
-            $newCustomers = max(0, $totalCustomers - $activeCustomers);
-        }
         ?>
 
         <div class="cl-page">
@@ -1328,85 +872,37 @@
                         <h1>Customers</h1>
                         <p>Manage and view all your customer records</p>
                     </div>
-                    <div class="cl-page-header-right">
-                        <!-- <a href="<?= site_url('admin/orders/export_customers') ?>" class="cl-btn cl-btn-secondary">
+                    <!-- <div class="cl-page-header-right">
+                        <a href="<?= site_url('admin/orders/export_customers') ?>" class="cl-btn cl-btn-secondary">
                             <i class="fas fa-file-export"></i> Export
-                        </a> -->
-                        <!-- <a href="<?= site_url('admin/orders/new_order') ?>" class="cl-btn cl-btn-primary">
-                            <i class="fas fa-plus"></i> New Order
-                        </a> -->
-                    </div>
+                        </a>
+                    </div> -->
                 </div>
-
-                <!-- Stats -->
-                <!-- <div class="cl-stats-grid">
-                    <div class="cl-stat-card">
-                        <div class="cl-stat-icon blue"><i class="fas fa-users"></i></div>
-                        <div>
-                            <div class="cl-stat-value"><?= $totalCustomers ?></div>
-                            <div class="cl-stat-label">Total Customers</div>
-                        </div>
-                    </div>
-                    <div class="cl-stat-card">
-                        <div class="cl-stat-icon green"><i class="fas fa-user-check"></i></div>
-                        <div>
-                            <div class="cl-stat-value"><?= $activeCustomers ?></div>
-                            <div class="cl-stat-label">With Orders</div>
-                        </div>
-                    </div>
-                    <div class="cl-stat-card">
-                        <div class="cl-stat-icon yellow"><i class="fas fa-user-clock"></i></div>
-                        <div>
-                            <div class="cl-stat-value"><?= $newCustomers ?></div>
-                            <div class="cl-stat-label">No Orders Yet</div>
-                        </div>
-                    </div>
-                    <div class="cl-stat-card">
-                        <div class="cl-stat-icon purple"><i class="fas fa-shopping-bag"></i></div>
-                        <div>
-                            <div class="cl-stat-value"><?= $totalOrders ?></div>
-                            <div class="cl-stat-label">Total Orders</div>
-                        </div>
-                    </div>
-                </div> -->
 
                 <!-- Toolbar -->
                 <div class="cl-toolbar">
                     <div class="cl-toolbar-left">
-                        <!-- <div class="cl-search-box">
+                        <div class="cl-search-box">
                             <i class="fas fa-search"></i>
                             <input type="text" placeholder="Search customers..." id="clSearchInput"
                                 onkeyup="clSearchCustomers()">
-                        </div> -->
+                        </div>
                         <div class="cl-per-page">
-                            <!-- <span>Show</span>
+                            <span>Show</span>
                             <select id="clPerPage" onchange="clResetPagination()">
                                 <option value="10" selected>10</option>
                                 <option value="15">15</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
-                            </select> -->
+                            </select>
                         </div>
                     </div>
                     <div class="cl-toolbar-right">
-                        <span class="cl-btn cl-btn-secondary cl-btn-sm" style="cursor:default; font-weight:600;">
-                            <i class="fas fa-users" style="color:var(--primary);"></i>
+                        <span class="cl-btn cl-btn-secondary cl-btn-sm cl-records-pill">
+                            <i class="fas fa-users"></i>
                             <span id="clToolbarCount"><?= $totalCustomers ?></span> records
                         </span>
-                    </div>
-                </div>
-
-                <!-- Bulk Actions Bar -->
-                <div class="cl-bulk-bar" id="clBulkBar">
-                    <div class="cl-bulk-bar-left">
-                        <i class="fas fa-check-circle"></i>
-                        <span><strong id="clSelectedCount">0</strong> customers selected</span>
-                    </div>
-                    <div class="cl-bulk-bar-right">
-                        <button class="cl-bulk-btn"><i class="fas fa-trash"></i> Delete</button>
-                        <button class="cl-bulk-btn" onclick="clClearSelection()"><i class="fas fa-times"></i>
-                            Cancel</button>
                     </div>
                 </div>
 
@@ -1416,18 +912,10 @@
                         <table class="cl-table">
                             <thead>
                                 <tr>
-                                    <th class="sorted">
-                                        Customer <i class="fas fa-arrow-up sort-icon"></i>
-                                    </th>
-                                    <th>
-                                        Mobile <i class="fas fa-sort sort-icon"></i>
-                                    </th>
-                                    <th>
-                                        Address <i class="fas fa-sort sort-icon"></i>
-                                    </th>
-                                    <th>
-                                        Orders <i class="fas fa-sort sort-icon"></i>
-                                    </th>
+                                    <th class="sorted">Customer <i class="fas fa-arrow-up sort-icon"></i></th>
+                                    <th>Mobile <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Address <i class="fas fa-sort sort-icon"></i></th>
+                                    <th>Orders <i class="fas fa-sort sort-icon"></i></th>
                                     <th style="width: 120px;">Actions</th>
                                 </tr>
                             </thead>
@@ -1449,13 +937,10 @@
                                         <tr class="cl-data-row">
                                             <td>
                                                 <div class="cl-customer-cell">
-                                                    <div class="cl-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?>
-                                                    </div>
+                                                    <div class="cl-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
                                                     <div class="cl-customer-info">
-                                                        <span
-                                                            class="cl-customer-name"><?= htmlspecialchars($customer->name) ?></span>
-                                                        <div class="cl-customer-id">
-                                                            CUS-<?= str_pad($customer->id, 5, '0', STR_PAD_LEFT) ?></div>
+                                                        <span class="cl-customer-name"><?= htmlspecialchars($customer->name) ?></span>
+                                                        <div class="cl-customer-id">CUS-<?= str_pad($customer->id, 5, '0', STR_PAD_LEFT) ?></div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -1497,16 +982,14 @@
                                     <?php endforeach; ?>
                                 <?php else: ?>
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="5">
                                             <div class="cl-empty-state">
                                                 <div class="cl-empty-icon">
                                                     <i class="fas fa-user-plus"></i>
                                                 </div>
                                                 <div class="cl-empty-title">No customers yet</div>
-                                                <div class="cl-empty-text">Start by creating a new order — the customer will
-                                                    be added automatically.</div>
-                                                <a href="<?= site_url('admin/orders/new_order') ?>"
-                                                    class="cl-btn cl-btn-primary">
+                                                <div class="cl-empty-text">Start by creating a new order — the customer will be added automatically.</div>
+                                                <a href="<?= site_url('admin/orders/new_order') ?>" class="cl-btn cl-btn-primary">
                                                     <i class="fas fa-plus"></i> Create First Order
                                                 </a>
                                             </div>
@@ -1517,18 +1000,17 @@
                         </table>
                     </div>
 
-                    <!-- No Results -->
+                    <!-- No Results (search yields nothing) -->
                     <div class="cl-no-results" id="clNoResults">
                         <i class="fas fa-search"></i>
                         No customers match your search.
                     </div>
 
-                    <!-- Table Footer -->
+                    <!-- Footer / Pagination -->
                     <?php if (!empty($customers)): ?>
                         <div class="cl-table-footer" id="clPaginationWrap">
                             <div class="cl-table-info" id="clPaginationInfo">
-                                Showing <strong>1</strong> to <strong>10</strong> of <strong><?= $totalCustomers ?></strong>
-                                customers
+                                Showing <strong>1</strong> to <strong>10</strong> of <strong><?= $totalCustomers ?></strong> customers
                             </div>
                             <div class="cl-pagination" id="clPagination"></div>
                         </div>
@@ -1542,30 +1024,27 @@
             let clCurrentPage = 1;
 
             function clGetPerPage() {
-                return parseInt(document.getElementById('clPerPage').value);
+                const el = document.getElementById('clPerPage');
+                return el ? parseInt(el.value, 10) : 10;
             }
 
-            // ── Search ──
+            function clGetVisibleRows() {
+                const searchEl = document.getElementById('clSearchInput');
+                const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+                const allRows = Array.from(document.querySelectorAll('.cl-data-row'));
+                const visible = allRows.filter(row => !query || row.textContent.toLowerCase().includes(query));
+                return {
+                    allRows,
+                    visible,
+                    query
+                };
+            }
+
             function clSearchCustomers() {
-                const query = document.getElementById('clSearchInput').value.toLowerCase().trim();
-                const rows = document.querySelectorAll('.cl-data-row');
-                let visibleCount = 0;
-
-                rows.forEach(row => {
-                    const text = row.textContent.toLowerCase();
-                    const match = !query || text.includes(query);
-                    row.style.display = match ? '' : 'none';
-                    if (match) visibleCount++;
-                });
-
-                document.getElementById('clNoResults').style.display = visibleCount === 0 && query ? 'block' : 'none';
-                document.getElementById('clToolbarCount').textContent = visibleCount;
-
                 clCurrentPage = 1;
                 clPaginate();
             }
 
-            // ── Pagination ──
             function clResetPagination() {
                 clCurrentPage = 1;
                 clPaginate();
@@ -1573,35 +1052,30 @@
 
             function clPaginate() {
                 const perPage = clGetPerPage();
-                const allRows = Array.from(document.querySelectorAll('.cl-data-row'));
-                const rows = allRows.filter(r => r.style.display !== 'none' || r.dataset.filtered !== 'true');
-
-                // Re-filter for search
-                const query = document.getElementById('clSearchInput').value.toLowerCase().trim();
-                const visibleRows = [];
-                allRows.forEach(row => {
-                    const text = row.textContent.toLowerCase();
-                    const match = !query || text.includes(query);
-                    if (match) visibleRows.push(row);
-                });
-
-                const total = visibleRows.length;
+                const {
+                    allRows,
+                    visible,
+                    query
+                } = clGetVisibleRows();
+                const total = visible.length;
                 const totalPages = Math.max(1, Math.ceil(total / perPage));
 
                 if (clCurrentPage > totalPages) clCurrentPage = totalPages;
 
-                const start = (clCurrentPage - 1) * perPage;
-                const end = start + perPage;
-
-                // Hide all first
                 allRows.forEach(row => row.style.display = 'none');
 
-                // Show only current page
-                visibleRows.forEach((row, i) => {
+                const start = (clCurrentPage - 1) * perPage;
+                const end = start + perPage;
+                visible.forEach((row, i) => {
                     row.style.display = (i >= start && i < end) ? '' : 'none';
                 });
 
-                // Update info
+                const noResults = document.getElementById('clNoResults');
+                if (noResults) noResults.style.display = (total === 0 && query) ? 'block' : 'none';
+
+                const toolbarCount = document.getElementById('clToolbarCount');
+                if (toolbarCount) toolbarCount.textContent = total;
+
                 const info = document.getElementById('clPaginationInfo');
                 if (info) {
                     const showStart = total > 0 ? start + 1 : 0;
@@ -1609,26 +1083,26 @@
                     info.innerHTML = `Showing <strong>${showStart}</strong> to <strong>${showEnd}</strong> of <strong>${total}</strong> customers`;
                 }
 
-                // Build pagination buttons
                 const pagDiv = document.getElementById('clPagination');
                 if (!pagDiv) return;
                 pagDiv.innerHTML = '';
-
                 if (totalPages <= 1) return;
 
-                // Prev
-                const prevBtn = document.createElement('button');
-                prevBtn.className = 'cl-page-btn' + (clCurrentPage === 1 ? ' disabled' : '');
-                prevBtn.innerHTML = '<i class="fas fa-chevron-left" style="font-size:10px;"></i>';
-                prevBtn.onclick = () => {
-                    if (clCurrentPage > 1) {
-                        clCurrentPage--;
-                        clPaginate();
+                const makeBtn = (label, page, disabled, active) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'cl-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                    btn.innerHTML = label;
+                    if (!disabled) {
+                        btn.onclick = () => {
+                            clCurrentPage = page;
+                            clPaginate();
+                        };
                     }
+                    return btn;
                 };
-                pagDiv.appendChild(prevBtn);
 
-                // Page numbers
+                pagDiv.appendChild(makeBtn('<i class="fas fa-chevron-left" style="font-size:10px;"></i>', clCurrentPage - 1, clCurrentPage === 1, false));
+
                 for (let i = 1; i <= totalPages; i++) {
                     if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - clCurrentPage) > 1) {
                         if (i === 3 || i === totalPages - 2) {
@@ -1640,71 +1114,13 @@
                         }
                         continue;
                     }
-                    const btn = document.createElement('button');
-                    btn.className = 'cl-page-btn' + (i === clCurrentPage ? ' active' : '');
-                    btn.textContent = i;
-                    btn.onclick = ((page) => () => {
-                        clCurrentPage = page;
-                        clPaginate();
-                    })(i);
-                    pagDiv.appendChild(btn);
+                    pagDiv.appendChild(makeBtn(i, i, false, i === clCurrentPage));
                 }
 
-                // Next
-                const nextBtn = document.createElement('button');
-                nextBtn.className = 'cl-page-btn' + (clCurrentPage === totalPages ? ' disabled' : '');
-                nextBtn.innerHTML = '<i class="fas fa-chevron-right" style="font-size:10px;"></i>';
-                nextBtn.onclick = () => {
-                    if (clCurrentPage < totalPages) {
-                        clCurrentPage++;
-                        clPaginate();
-                    }
-                };
-                pagDiv.appendChild(nextBtn);
+                pagDiv.appendChild(makeBtn('<i class="fas fa-chevron-right" style="font-size:10px;"></i>', clCurrentPage + 1, clCurrentPage === totalPages, false));
             }
 
-            // ── Bulk Selection ──
-            function clToggleSelectAll(el) {
-                const checkboxes = document.querySelectorAll('.cl-row-checkbox');
-                const visibleRows = Array.from(document.querySelectorAll('.cl-data-row')).filter(r => r.style.display !== 'none');
-                visibleRows.forEach(row => {
-                    const cb = row.querySelector('.cl-row-checkbox');
-                    if (cb) cb.checked = el.checked;
-                });
-                clUpdateBulkBar();
-            }
-
-            function clUpdateBulkBar() {
-                const checked = document.querySelectorAll('.cl-row-checkbox:checked').length;
-                const bar = document.getElementById('clBulkBar');
-                const count = document.getElementById('clSelectedCount');
-
-                if (checked > 0) {
-                    bar.classList.add('show');
-                    count.textContent = checked;
-                } else {
-                    bar.classList.remove('show');
-                }
-
-                // Update select all checkbox
-                const visibleRows = Array.from(document.querySelectorAll('.cl-data-row')).filter(r => r.style.display !== 'none');
-                const visibleChecked = visibleRows.filter(r => {
-                    const cb = r.querySelector('.cl-row-checkbox');
-                    return cb && cb.checked;
-                }).length;
-                document.getElementById('clSelectAll').checked = visibleRows.length > 0 && visibleChecked === visibleRows.length;
-            }
-
-            function clClearSelection() {
-                document.querySelectorAll('.cl-row-checkbox').forEach(cb => cb.checked = false);
-                document.getElementById('clSelectAll').checked = false;
-                clUpdateBulkBar();
-            }
-
-            // ── Init ──
-            document.addEventListener('DOMContentLoaded', () => {
-                clPaginate();
-            });
+            document.addEventListener('DOMContentLoaded', clPaginate);
         </script>
     </div>
 </div>

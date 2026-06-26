@@ -680,6 +680,139 @@ $buildPageUrl = static function ($page, $adminId, $searchValue) {
             grid-template-columns: 1fr;
         }
     }
+
+    /* ══════════════════════════════
+       STANDARD TABLE-TO-CARD THEME & RESPONSIVENESS OVERRIDES
+       ══════════════════════════════ */
+    .acd-wrap {
+        --primary: #6366F1;
+        --primary-hover: #4F46E5;
+        --primary-light: #EEF2FF;
+        --text: #1F2937;
+        --text-secondary: #6B7280;
+        --text-muted: #9CA3AF;
+        --border: #E5E7EB;
+        --border-light: #F3F4F6;
+        --bg: #F9FAFB;
+        --white: #FFFFFF;
+        --success: #059669;
+        --success-bg: #ECFDF5;
+        --warning: #D97706;
+        --warning-bg: #FFFBEB;
+        --danger: #DC2626;
+        --danger-bg: #FEF2F2;
+        --info: #2563EB;
+        --info-bg: #EFF6FF;
+        --radius: 8px;
+        --radius-lg: 12px;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+        --transition: all 0.18s ease;
+    }
+
+    [data-theme="dark"] .acd-wrap {
+        --text: var(--text-primary);
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --border: var(--border-color);
+        --border-light: rgba(255, 255, 255, 0.06);
+        --bg: var(--bg-tertiary);
+        --white: var(--bg-secondary);
+    }
+
+    /* Apply main background */
+    .page-content {
+        background-color: var(--bg) !important;
+    }
+
+    .acd-table-card {
+        background: var(--white) !important;
+        border-color: var(--border) !important;
+        border-radius: 12px !important;
+        box-shadow: var(--shadow) !important;
+    }
+
+    @media (max-width: 768px) {
+        .acd-wrap {
+            padding: 0.875rem 0.75rem 1.25rem !important;
+        }
+
+        .acd-table-card {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .acd-table-wrapper {
+            overflow: visible !important;
+        }
+
+        .acd-table thead {
+            display: none !important;
+        }
+
+        .acd-table,
+        .acd-table tbody,
+        .acd-table tr,
+        .acd-table td {
+            display: block !important;
+            width: 100% !important;
+        }
+
+        .acd-table tbody tr {
+            background: var(--white) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+            padding: 0.875rem 1rem !important;
+            margin-bottom: 0.625rem !important;
+            box-shadow: var(--shadow) !important;
+            position: relative !important;
+        }
+
+        .acd-table tbody tr td {
+            display: none !important;
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+
+        /* Customer cell - header block */
+        .acd-table tbody tr td:nth-child(2) {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            padding-bottom: 0.75rem !important;
+            margin-bottom: 0.625rem !important;
+            padding-left: 0 !important;
+        }
+
+        /* Standard details row items with labels */
+        .acd-table tbody tr td:nth-child(3),
+        .acd-table tbody tr td:nth-child(4),
+        .acd-table tbody tr td:nth-child(5) {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            padding: 0.25rem 0 !important;
+        }
+
+        .acd-table tbody tr td:nth-child(3)::before,
+        .acd-table tbody tr td:nth-child(4)::before,
+        .acd-table tbody tr td:nth-child(5)::before {
+            font-size: 0.7rem !important;
+            font-weight: 600 !important;
+            color: var(--text-muted) !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.04em !important;
+            white-space: nowrap !important;
+            min-width: 80px !important;
+        }
+
+        .acd-table tbody tr td:nth-child(3)::before { content: "Mobile:"; }
+        .acd-table tbody tr td:nth-child(4)::before { content: "Address:"; }
+        .acd-table tbody tr td:nth-child(5)::before { content: "Orders:"; }
+    }
 </style>
 
 <div class="acd-wrap">

@@ -498,12 +498,187 @@
             margin-bottom: 1rem;
         }
 
-        /* Responsive */
+        /* Responsive & Theme Variables Overrides */
+        :root, body {
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-light: #EEF2FF;
+            --text: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border: #E5E7EB;
+            --border-light: #F3F4F6;
+            --bg: #F9FAFB;
+            --white: #FFFFFF;
+            --success: #059669;
+            --success-bg: #ECFDF5;
+            --warning: #D97706;
+            --warning-bg: #FFFBEB;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --info: #2563EB;
+            --info-bg: #EFF6FF;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+            --transition: all 0.18s ease;
+        }
+
+        [data-theme="dark"] :root, [data-theme="dark"] body {
+            --text: var(--text-primary);
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: var(--border-color);
+            --border-light: rgba(255, 255, 255, 0.06);
+            --bg: var(--bg-tertiary);
+            --white: var(--bg-secondary);
+        }
+
+        body, .page-content {
+            background-color: var(--bg) !important;
+            color: var(--text) !important;
+        }
+
+        .table-card {
+            background: var(--white) !important;
+            border-color: var(--border) !important;
+            border-radius: 12px !important;
+            box-shadow: var(--shadow) !important;
+        }
+
+        .btn-primary {
+            background-color: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: #fff !important;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover) !important;
+            border-color: var(--primary-hover) !important;
+        }
+
+        .btn {
+            border-radius: 8px !important;
+            font-weight: 500 !important;
+        }
+
         @media (max-width: 768px) {
-            .table-header { flex-direction: column; align-items: stretch; }
-            .toolbar { flex-direction: column; }
-            .search-input { width: 100%; }
-            .data-table { display: block; overflow-x: auto; }
+            .page-wrapper {
+                padding: 0.875rem 0.75rem 1.25rem !important;
+            }
+
+            .table-card {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            .table-header {
+                background: transparent !important;
+                padding: 0.625rem 0 !important;
+                border-bottom: none !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
+
+            .toolbar {
+                flex-direction: column !important;
+                gap: 8px !important;
+            }
+
+            .search-input {
+                width: 100% !important;
+            }
+
+            .data-table thead {
+                display: none !important;
+            }
+
+            .data-table,
+            .data-table tbody,
+            .data-table tr,
+            .data-table td {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .data-table tbody tr {
+                background: var(--white) !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 12px !important;
+                padding: 0.875rem 1rem !important;
+                margin-bottom: 0.625rem !important;
+                box-shadow: var(--shadow) !important;
+                position: relative !important;
+            }
+
+            .data-table tbody tr td {
+                display: none !important;
+                padding: 0 !important;
+                border: none !important;
+                background: transparent !important;
+            }
+
+            /* Checkbox absolute position */
+            .data-table tbody tr td:nth-child(1) {
+                display: block !important;
+                position: absolute !important;
+                top: 14px !important;
+                right: 14px !important;
+                width: auto !important;
+                z-index: 2 !important;
+            }
+
+            /* Brand cell - header block */
+            .data-table tbody tr td:nth-child(3) {
+                display: flex !important;
+                align-items: center !important;
+                gap: 12px !important;
+                border-bottom: 1px solid var(--border-light) !important;
+                padding-bottom: 0.75rem !important;
+                margin-bottom: 0.625rem !important;
+            }
+
+            /* Standard details row items with labels */
+            .data-table tbody tr td:nth-child(2),
+            .data-table tbody tr td:nth-child(4),
+            .data-table tbody tr td:nth-child(5),
+            .data-table tbody tr td:nth-child(6),
+            .data-table tbody tr td:nth-child(7) {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0.5rem !important;
+                padding: 0.25rem 0 !important;
+            }
+
+            .data-table tbody tr td:nth-child(2)::before,
+            .data-table tbody tr td:nth-child(4)::before,
+            .data-table tbody tr td:nth-child(5)::before,
+            .data-table tbody tr td:nth-child(6)::before,
+            .data-table tbody tr td:nth-child(7)::before {
+                font-size: 0.7rem !important;
+                font-weight: 600 !important;
+                color: var(--text-muted) !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.04em !important;
+                white-space: nowrap !important;
+                min-width: 100px !important;
+            }
+
+            .data-table tbody tr td:nth-child(2)::before { content: "ID:"; }
+            .data-table tbody tr td:nth-child(4)::before { content: "Model:"; }
+            .data-table tbody tr td:nth-child(5)::before { content: "Product:"; }
+            .data-table tbody tr td:nth-child(6)::before { content: "Quantity:"; }
+            .data-table tbody tr td:nth-child(7)::before { content: "Price:"; }
+
+            /* Actions cell */
+            .data-table tbody tr td:nth-child(8) {
+                display: flex !important;
+                justify-content: flex-end !important;
+                padding-top: 0.625rem !important;
+                margin-top: 0.5rem !important;
+                border-top: 1px solid var(--border-light) !important;
+            }
         }
     </style>
 </head>

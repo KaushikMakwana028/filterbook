@@ -851,7 +851,7 @@
                             are required
                         </div>
                         <div class="edit-form-actions">
-                            <a href="<?= base_url('index.php/admin/orders'); ?>" class="edit-btn edit-btn-cancel">
+                            <a href="<?= base_url('admin/orders/order_list'); ?>" class="edit-btn edit-btn-cancel">
                                 <i class="bx bx-x"></i> Cancel
                             </a>
                             <button type="submit" class="edit-btn edit-btn-save"

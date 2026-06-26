@@ -4,170 +4,231 @@
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
             .ct-wrap {
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 0 16px;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                --primary: #6366F1;
+                --primary-hover: #4F46E5;
+                --primary-light: #EEF2FF;
+                --text: #1F2937;
+                --text-secondary: #6B7280;
+                --text-muted: #9CA3AF;
+                --border: #E5E7EB;
+                --border-light: #F3F4F6;
+                --bg: #F9FAFB;
+                --white: #FFFFFF;
+                --success: #059669;
+                --success-bg: #ECFDF5;
+                --warning: #D97706;
+                --warning-bg: #FFFBEB;
+                --danger: #DC2626;
+                --danger-bg: #FEF2F2;
+                --info: #2563EB;
+                --info-bg: #EFF6FF;
+                --radius: 8px;
+                --radius-lg: 12px;
+                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
+                --transition: all 0.18s ease;
+            }
+
+            [data-theme="dark"] .ct-wrap {
+                --text: var(--text-primary);
+                --text-secondary: #94a3b8;
+                --text-muted: #64748b;
+                --border: var(--border-color);
+                --border-light: rgba(255, 255, 255, 0.06);
+                --bg: var(--bg-tertiary);
+                --white: var(--bg-secondary);
+            }
+
+            .ct-wrap,
+            .ct-wrap *,
+            .ct-wrap *::before,
+            .ct-wrap *::after {
+                box-sizing: border-box;
+            }
+
+            .ct-wrap {
+                font-family: 'Inter', -apple-system, sans-serif;
+                color: var(--text);
+                line-height: 1.5;
             }
 
             .ct-card {
-                background: #fff;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                overflow: hidden;
+                background: var(--bg);
+                border-radius: 16px;
+                padding: 1.25rem 1.25rem 1.5rem;
+                border: none;
                 margin-bottom: 20px;
+            }
+
+            /* ── Page Header ── */
+            .ct-header-section {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 1.25rem;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .ct-header-left h1 {
+                font-size: 1.625rem;
+                font-weight: 700;
+                color: var(--text);
+                letter-spacing: -0.02em;
+                margin: 0;
+            }
+
+            .ct-header-left p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin: 0.25rem 0 0;
             }
 
             /* ── Toolbar ── */
             .ct-toolbar {
                 display: flex;
-                align-items: center;
                 justify-content: space-between;
-                padding: 16px 20px;
-                border-bottom: 1px solid #f1f5f9;
-                gap: 14px;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
                 flex-wrap: wrap;
             }
 
             .ct-toolbar-left {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-            }
-
-            .ct-toolbar-title {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-size: 17px;
-                font-weight: 700;
-                color: #1e293b;
-            }
-
-            .ct-toolbar-title i {
-                font-size: 20px;
-                color: #6366f1;
-            }
-
-            .ct-toolbar-count {
-                background: #eef2ff;
-                color: #6366f1;
-                padding: 3px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
+                gap: 0.75rem;
+                flex: 1;
             }
 
             .ct-toolbar-right {
                 display: flex;
                 align-items: center;
-                gap: 10px;
-                flex-wrap: wrap;
+                gap: 0.5rem;
             }
 
-            /* ── Per Page ── */
-            .ct-per-page {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 13px;
-                color: #64748b;
-                font-weight: 500;
-            }
-
-            .ct-per-page select {
-                padding: 7px 28px 7px 10px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: inherit;
-                color: #1e293b;
-                background: #f8fafc;
-                cursor: pointer;
-                outline: none;
-                transition: all 0.15s ease;
-                appearance: none;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 8px center;
-            }
-
-            .ct-per-page select:focus {
-                border-color: #a5b4fc;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
-            }
-
-            /* ── Search ── */
             .ct-search {
                 position: relative;
-                min-width: 240px;
+                max-width: 320px;
+                flex: 1;
             }
 
             .ct-search input {
                 width: 100%;
-                padding: 8px 14px 8px 36px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 500;
+                padding: 0.625rem 1rem 0.625rem 2.5rem;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                font-size: 0.875rem;
                 font-family: inherit;
-                outline: none;
-                background: #f8fafc;
-                color: #1e293b;
-                transition: all 0.15s ease;
-                box-sizing: border-box;
-            }
-
-            .ct-search input::placeholder {
-                color: #94a3b8;
+                background: var(--white);
+                color: var(--text);
+                transition: var(--transition);
             }
 
             .ct-search input:focus {
-                border-color: #a5b4fc;
-                background: #fff;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+            }
+
+            .ct-search input::placeholder {
+                color: var(--text-muted);
             }
 
             .ct-search .search-icon {
                 position: absolute;
-                left: 11px;
+                left: 0.875rem;
                 top: 50%;
                 transform: translateY(-50%);
-                color: #94a3b8;
-                font-size: 16px;
-                pointer-events: none;
+                color: var(--text-muted);
+                font-size: 0.8125rem;
             }
 
-            /* ── Add Button ── */
+            .ct-per-page {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
+                font-weight: 500;
+            }
+
+            .ct-per-page select {
+                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
+                border: 1px solid var(--border) !important;
+                border-radius: 999px !important;
+                font-size: 0.8125rem !important;
+                font-weight: 600 !important;
+                font-family: inherit !important;
+                color: var(--text) !important;
+                cursor: pointer !important;
+                outline: none !important;
+                transition: var(--transition) !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+                background-size: 12px 12px !important;
+            }
+
+            [data-theme="dark"] .ct-per-page select {
+                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+            }
+
+            .ct-per-page select:focus {
+                border-color: var(--primary) !important;
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
+            }
+
+            /* Buttons */
             .ct-add-btn {
                 display: inline-flex;
                 align-items: center;
-                gap: 6px;
-                padding: 8px 16px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                background: #6366f1;
-                color: #fff;
-                border: none;
+                gap: 0.5rem;
+                padding: 0.625rem 1.25rem;
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-weight: 500;
+                font-family: inherit;
                 cursor: pointer;
-                transition: all 0.15s ease;
+                transition: var(--transition);
+                border: none;
                 white-space: nowrap;
+                text-decoration: none;
+                background: var(--primary);
+                color: var(--white);
+                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
             }
 
             .ct-add-btn:hover {
-                background: #4f46e5;
-                color: #fff;
+                background: var(--primary-hover);
+                color: var(--white);
                 text-decoration: none;
             }
 
-            .ct-add-btn i {
-                font-size: 16px;
+            .ct-toolbar-count {
+                border-radius: 999px;
+                cursor: default;
+                font-weight: 600;
+                color: var(--text-secondary);
+                background: var(--white);
+                border: 1px solid var(--border);
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8125rem;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.375rem;
             }
 
-            /* ── Table ── */
+            /* Table Card */
+            .ct-table-card {
+                background: var(--white);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow);
+                overflow: hidden;
+            }
+
             .ct-table-wrap {
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
@@ -178,318 +239,179 @@
                 border-collapse: collapse;
             }
 
-            .ct-table th {
-                background: #f8fafc;
-                font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
+            .ct-table thead {
+                background: var(--bg);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .ct-table thead th {
+                padding: 0.75rem 1.25rem;
+                text-align: left;
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--text-secondary);
                 text-transform: uppercase;
                 letter-spacing: 0.06em;
-                padding: 12px 16px;
-                text-align: left;
-                border-bottom: 1px solid #e2e8f0;
                 white-space: nowrap;
             }
 
-            .ct-table td {
-                padding: 14px 16px;
-                font-size: 13px;
-                color: #334155;
-                border-bottom: 1px solid #f1f5f9;
-                font-weight: 500;
-                vertical-align: middle;
+            .ct-table tbody tr {
+                border-bottom: 1px solid var(--border-light);
+                transition: var(--transition);
             }
 
-            .ct-table tbody tr:last-child td {
-                border-bottom: 0;
+            .ct-table tbody tr:last-child {
+                border-bottom: none;
             }
 
             .ct-table tbody tr:hover {
-                background: #fafbfd;
+                background: var(--bg);
             }
 
-            /* ── Row Number ── */
+            .ct-table tbody td {
+                padding: 1rem 1.25rem;
+                font-size: 0.875rem;
+                vertical-align: middle;
+            }
+
+            /* Row Number */
             .ct-row-num {
-                width: 28px;
-                height: 28px;
-                border-radius: 6px;
-                background: #f1f5f9;
-                color: #64748b;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 12px;
-                font-weight: 700;
+                font-weight: 600;
+                color: var(--text-secondary);
             }
 
-            /* ── Category Cell ── */
+            /* Category Cell */
             .ct-cat-cell {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: 0.875rem;
             }
 
             .ct-cat-avatar {
-                width: 40px;
-                height: 40px;
+                width: 2.625rem;
+                height: 2.625rem;
                 border-radius: 10px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 13px;
-                font-weight: 800;
+                font-size: 0.8125rem;
+                font-weight: 700;
                 flex-shrink: 0;
-                color: #fff;
+                color: var(--white);
                 text-transform: uppercase;
-                letter-spacing: 0.5px;
+                letter-spacing: 0.03em;
             }
 
             .ct-cat-name {
                 font-weight: 600;
-                color: #1e293b;
-                font-size: 14px;
+                color: var(--text);
                 display: block;
-                margin-bottom: 2px;
+                font-size: 0.9375rem;
             }
 
             .ct-cat-slug {
-                font-size: 11px;
-                color: #94a3b8;
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-top: 0.125rem;
                 display: flex;
                 align-items: center;
                 gap: 3px;
             }
 
-            .ct-cat-slug i {
-                font-size: 12px;
-            }
-
-            /* ── Product Count ── */
+            /* Product Count */
             .ct-prod-count {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
-                background: #eff6ff;
-                color: #2563eb;
+                gap: 0.375rem;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                white-space: nowrap;
+                background: var(--info-bg);
+                color: var(--info);
             }
 
-            .ct-prod-count i {
-                font-size: 13px;
+            [data-theme="dark"] .ct-prod-count {
+                background: rgba(37, 99, 235, 0.16);
+                color: #93c5fd;
             }
 
-            /* ── Added By ── */
+            /* User Badge */
             .ct-user-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-size: 12px;
+                gap: 0.375rem;
+                padding: 0.3rem 0.7rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
                 font-weight: 600;
-                background: #f1f5f9;
-                color: #475569;
+                white-space: nowrap;
+                background: var(--border-light);
+                color: var(--text-secondary);
             }
 
-            .ct-user-badge i {
-                font-size: 13px;
-                color: #94a3b8;
-            }
-
-            /* ── Date ── */
+            /* Date */
             .ct-date {
                 display: flex;
                 align-items: center;
-                gap: 5px;
-                font-size: 13px;
-                color: #64748b;
-                white-space: nowrap;
+                gap: 0.4rem;
+                color: var(--text-secondary);
+                font-weight: 500;
             }
 
             .ct-date i {
-                font-size: 14px;
-                color: #94a3b8;
+                color: var(--text-muted);
+                font-size: 0.8rem;
             }
 
-            /* ── Actions ── */
+            /* Actions */
             .ct-actions {
                 display: flex;
                 align-items: center;
-                gap: 4px;
-                justify-content: center;
+                gap: 0.25rem;
             }
 
             .ct-act-btn {
-                width: 32px;
-                height: 32px;
-                border-radius: 8px;
-                display: inline-flex;
+                width: 2rem;
+                height: 2rem;
+                border: none;
+                background: none;
+                border-radius: var(--radius);
+                color: var(--text-muted);
+                cursor: pointer;
+                display: flex;
                 align-items: center;
                 justify-content: center;
+                transition: var(--transition);
+                font-size: 0.85rem;
                 text-decoration: none;
-                font-size: 16px;
-                transition: all 0.15s ease;
-                border: none;
-                cursor: pointer;
             }
 
-            .ct-act-btn.edit {
-                background: #fef3c7;
-                color: #b45309;
+            .ct-act-btn:hover {
+                background: var(--bg);
+                color: var(--text);
             }
 
             .ct-act-btn.edit:hover {
-                background: #fde68a;
-            }
-
-            .ct-act-btn.delete {
-                background: #fee2e2;
-                color: #dc2626;
+                background: var(--primary-light);
+                color: var(--primary);
             }
 
             .ct-act-btn.delete:hover {
-                background: #fecaca;
+                background: var(--danger-bg);
+                color: var(--danger);
             }
 
-            /* ── Empty ── */
-            .ct-empty {
-                padding: 48px 20px;
-                text-align: center;
+            [data-theme="dark"] .ct-act-btn.edit:hover {
+                background: rgba(99, 102, 241, 0.16);
             }
 
-            .ct-empty i {
-                font-size: 36px;
-                color: #cbd5e1;
-                margin-bottom: 10px;
-                display: block;
+            [data-theme="dark"] .ct-act-btn.delete:hover {
+                background: rgba(220, 38, 38, 0.16);
             }
 
-            .ct-empty h4 {
-                margin: 0 0 4px;
-                font-size: 15px;
-                font-weight: 600;
-                color: #475569;
-            }
-
-            .ct-empty p {
-                margin: 0 0 16px;
-                font-size: 13px;
-                color: #94a3b8;
-            }
-
-            .ct-empty-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 8px 18px;
-                border-radius: 8px;
-                background: #6366f1;
-                color: #fff;
-                text-decoration: none;
-                font-weight: 600;
-                font-size: 13px;
-                transition: all 0.15s ease;
-            }
-
-            .ct-empty-btn:hover {
-                background: #4f46e5;
-                color: #fff;
-                text-decoration: none;
-            }
-
-            /* ── No Results ── */
-            .ct-no-results {
-                display: none;
-                text-align: center;
-                padding: 36px 20px;
-                color: #94a3b8;
-                font-size: 13px;
-                font-weight: 500;
-            }
-
-            .ct-no-results i {
-                font-size: 24px;
-                display: block;
-                margin-bottom: 6px;
-                color: #cbd5e1;
-            }
-
-            /* ── Pagination ── */
-            .ct-pagination-wrap {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 14px 20px;
-                border-top: 1px solid #f1f5f9;
-                gap: 12px;
-                flex-wrap: wrap;
-            }
-
-            .ct-pagination-info {
-                font-size: 13px;
-                color: #6366f1;
-                font-weight: 500;
-            }
-
-            .ct-pagination-info strong {
-                color: #1e293b;
-                font-weight: 700;
-            }
-
-            .ct-pagination {
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                list-style: none;
-                margin: 0;
-                padding: 0;
-            }
-
-            .ct-page-btn {
-                min-width: 34px;
-                height: 34px;
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                background: #fff;
-                color: #475569;
-                font-size: 13px;
-                font-weight: 600;
-                font-family: inherit;
-                cursor: pointer;
-                transition: all 0.15s ease;
-                padding: 0 4px;
-            }
-
-            .ct-page-btn:hover:not(.active):not(.disabled) {
-                background: #f8fafc;
-                border-color: #cbd5e1;
-                color: #6366f1;
-            }
-
-            .ct-page-btn.active {
-                background: #6366f1;
-                color: #fff;
-                border-color: #6366f1;
-            }
-
-            .ct-page-btn.disabled {
-                opacity: 0.4;
-                cursor: not-allowed;
-                pointer-events: none;
-            }
-
-            .ct-page-btn.nav-btn {
-                font-size: 16px;
-                color: #64748b;
-            }
-
-            /* ── Flash Messages ── */
+            /* Alert Messages */
             .ct-alert {
                 display: flex;
                 align-items: center;
@@ -507,23 +429,15 @@
             }
 
             .ct-alert.success {
-                background: #ecfdf5;
-                border: 1px solid #a7f3d0;
-                color: #065f46;
-            }
-
-            .ct-alert.success i {
-                color: #059669;
+                background: var(--success-bg);
+                border: 1px solid rgba(5, 150, 105, 0.2);
+                color: var(--success);
             }
 
             .ct-alert.error {
-                background: #fef2f2;
-                border: 1px solid #fecaca;
-                color: #991b1b;
-            }
-
-            .ct-alert.error i {
-                color: #dc2626;
+                background: var(--danger-bg);
+                border: 1px solid rgba(220, 38, 38, 0.2);
+                color: var(--danger);
             }
 
             .ct-alert .close-alert {
@@ -541,7 +455,133 @@
                 opacity: 1;
             }
 
-            /* ── Delete Modal ── */
+            /* Pagination */
+            .ct-pagination-wrap {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.875rem 1.25rem;
+                border-top: 1px solid var(--border);
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            .ct-pagination-info {
+                font-size: 0.8125rem;
+                color: var(--text-secondary);
+            }
+
+            .ct-pagination-info strong {
+                color: var(--text);
+                font-weight: 600;
+            }
+
+            .ct-pagination {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+            .ct-page-btn {
+                min-width: 2rem;
+                height: 2rem;
+                padding: 0 0.4rem;
+                border: 1px solid var(--border);
+                background: var(--white);
+                border-radius: var(--radius);
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.8125rem;
+                font-weight: 500;
+                transition: var(--transition);
+                font-family: inherit;
+            }
+
+            .ct-page-btn:hover:not(.active):not(.disabled) {
+                background: var(--bg);
+                border-color: #D1D5DB;
+                color: var(--text);
+            }
+
+            .ct-page-btn.active {
+                background: var(--primary);
+                border-color: var(--primary);
+                color: var(--white);
+            }
+
+            .ct-page-btn.disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+
+            /* Empty state */
+            .ct-empty {
+                text-align: center;
+                padding: 4rem 2rem;
+            }
+
+            .ct-empty i {
+                font-size: 3rem;
+                color: var(--text-muted);
+                margin-bottom: 1rem;
+                display: block;
+            }
+
+            .ct-empty h4 {
+                font-size: 1.125rem;
+                font-weight: 600;
+                color: var(--text);
+                margin-bottom: 0.25rem;
+            }
+
+            .ct-empty p {
+                color: var(--text-secondary);
+                font-size: 0.875rem;
+                margin-bottom: 1.25rem;
+            }
+
+            .ct-empty-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.625rem 1.25rem;
+                border-radius: var(--radius);
+                font-size: 0.875rem;
+                font-weight: 500;
+                cursor: pointer;
+                transition: var(--transition);
+                text-decoration: none;
+                background: var(--primary);
+                color: var(--white);
+            }
+
+            .ct-empty-btn:hover {
+                background: var(--primary-hover);
+                color: var(--white);
+                text-decoration: none;
+            }
+
+            .ct-no-results {
+                display: none;
+                text-align: center;
+                padding: 3rem 2rem;
+                color: var(--text-muted);
+                font-size: 0.875rem;
+                font-weight: 500;
+            }
+
+            .ct-no-results i {
+                font-size: 1.75rem;
+                display: block;
+                margin-bottom: 0.5rem;
+                color: var(--border);
+            }
+
+            /* Delete Modal styling */
             .ct-modal-overlay {
                 display: none;
                 position: fixed;
@@ -559,21 +599,22 @@
             }
 
             .ct-modal {
-                background: #fff;
+                background: var(--white);
+                border: 1px solid var(--border);
                 border-radius: 16px;
                 padding: 32px 28px;
                 max-width: 380px;
                 width: 90%;
                 text-align: center;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+                box-shadow: var(--shadow-md);
             }
 
             .ct-modal-icon {
                 width: 64px;
                 height: 64px;
                 border-radius: 16px;
-                background: #fee2e2;
-                color: #dc2626;
+                background: var(--danger-bg);
+                color: var(--danger);
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -584,23 +625,23 @@
             .ct-modal h4 {
                 font-size: 17px;
                 font-weight: 700;
-                color: #1e293b;
+                color: var(--text);
                 margin: 0 0 6px;
             }
 
             .ct-modal p {
                 font-size: 13px;
-                color: #64748b;
+                color: var(--text-secondary);
                 margin: 0 0 6px;
             }
 
             .ct-modal .ct-del-name {
                 display: inline-block;
                 padding: 4px 14px;
-                background: #fef2f2;
-                border: 1px solid #fecaca;
+                background: var(--danger-bg);
+                border: 1px solid rgba(220, 38, 38, 0.2);
                 border-radius: 6px;
-                color: #b91c1c;
+                color: var(--danger);
                 font-weight: 700;
                 font-size: 14px;
                 margin-bottom: 16px;
@@ -629,352 +670,173 @@
             }
 
             .ct-modal-btn.cancel {
-                background: #f1f5f9;
-                color: #475569;
-            }
-
-            .ct-modal-btn.cancel:hover {
-                background: #e2e8f0;
+                background: var(--border-light);
+                color: var(--text-secondary);
             }
 
             .ct-modal-btn.confirm {
-                background: #dc2626;
-                color: #fff;
+                background: var(--danger);
+                color: var(--white);
             }
 
-            .ct-modal-btn.confirm:hover {
-                background: #b91c1c;
-                color: #fff;
-                text-decoration: none;
-            }
-
-            /* ── Mobile Card Layout ── */
-            .ct-mobile-cards {
-                display: none;
-                padding: 12px;
-                gap: 10px;
-                flex-direction: column;
-            }
-
-            .ct-mobile-card {
-                background: #fff;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
-                padding: 14px;
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .ct-mobile-card-header {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-            }
-
-            .ct-mobile-card-header .ct-cat-avatar {
-                width: 44px;
-                height: 44px;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 14px;
-                font-weight: 800;
-                flex-shrink: 0;
-                color: #fff;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-            }
-
-            .ct-mobile-card-info {
-                flex: 1;
-                min-width: 0;
-            }
-
-            .ct-mobile-card-info .ct-cat-name {
-                font-weight: 600;
-                color: #1e293b;
-                font-size: 14px;
-                display: block;
-                margin-bottom: 2px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .ct-mobile-card-info .ct-cat-slug {
-                font-size: 11px;
-                color: #94a3b8;
-                display: flex;
-                align-items: center;
-                gap: 3px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-            }
-
-            .ct-mobile-card-meta {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                flex-wrap: wrap;
-            }
-
-            .ct-mobile-card-footer {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding-top: 10px;
-                border-top: 1px solid #f1f5f9;
-            }
-
-            .ct-mobile-card-footer .ct-date {
-                font-size: 12px;
-            }
-
-            .ct-mobile-card-footer .ct-actions {
-                gap: 6px;
-            }
-
-            .ct-mobile-card-footer .ct-act-btn {
-                width: 36px;
-                height: 36px;
-                font-size: 17px;
-            }
-
-            /* ── Responsive ── */
+            /* ══════════════════════════════════════════
+               MOBILE RESPONSIVENESS — TABLE TO CARDS
+               ══════════════════════════════════════════ */
             @media (max-width: 768px) {
+                .ct-card {
+                    padding: 0.875rem 0.75rem 1.25rem;
+                }
+
                 .ct-toolbar {
                     flex-direction: column;
                     align-items: stretch;
-                    padding: 14px 16px;
-                    gap: 12px;
+                    gap: 0.625rem;
+                    margin-bottom: 0.875rem;
                 }
 
                 .ct-toolbar-left {
+                    flex-direction: column;
+                    align-items: stretch;
+                }
+
+                .ct-search {
+                    max-width: 100%;
+                }
+
+                .ct-per-page {
                     justify-content: space-between;
                 }
 
                 .ct-toolbar-right {
-                    flex-direction: column;
-                    gap: 8px;
+                    justify-content: flex-end;
                 }
 
-                .ct-search {
-                    min-width: unset;
+                .ct-table-card {
+                    background: transparent;
+                    border: none;
+                    box-shadow: none;
+                    border-radius: 0;
+                }
+
+                .ct-table-wrapper {
+                    overflow: visible;
+                }
+
+                .ct-table thead {
+                    display: none;
+                }
+
+                .ct-table,
+                .ct-table tbody {
+                    display: block;
                     width: 100%;
                 }
 
-                .ct-per-page {
-                    width: 100%;
-                    justify-content: space-between;
+                /* Each category row becomes a card */
+                .ct-table tbody tr.ct-data-row {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                    padding: 0.875rem 1rem;
+                    margin-bottom: 0.625rem;
+                    position: relative;
                 }
 
-                .ct-per-page select {
-                    flex: 1;
-                    max-width: 120px;
+                .ct-table tbody tr.ct-data-row td {
+                    display: none;
+                    padding: 0;
+                    border: none;
+                    font-size: 0.875rem;
                 }
 
-                .ct-add-btn {
-                    width: 100%;
-                    justify-content: center;
-                    padding: 10px 16px;
+                /* Columns: 1 # · 2 Category (Name/Slug/Avatar) · 3 Products · 4 Created By · 5 Created Date · 6 Actions */
+                .ct-table tbody tr.ct-data-row td:nth-child(2) {
+                    display: block;
+                    padding-bottom: 0.75rem;
+                    border-bottom: 1px solid var(--border-light);
+                    margin-bottom: 0.625rem;
                 }
 
-                .ct-table-wrap {
-                    display: block !important;
-                    overflow-x: auto;
-                    overflow-y: hidden;
-                    -webkit-overflow-scrolling: touch;
+                .ct-table tbody tr.ct-data-row td:nth-child(3),
+                .ct-table tbody tr.ct-data-row td:nth-child(4),
+                .ct-table tbody tr.ct-data-row td:nth-child(5) {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 0.5rem;
+                    padding: 0.2rem 0;
                 }
 
-                .ct-table {
-                    min-width: 820px;
-                }
-
-                .ct-table th,
-                .ct-table td {
-                    padding: 12px 10px;
-                    font-size: 12px;
-                }
-
-                .ct-table th {
-                    font-size: 10px;
-                }
-
-                .ct-cat-cell {
-                    gap: 10px;
-                    min-width: 190px;
-                }
-
-                .ct-cat-avatar {
-                    width: 36px;
-                    height: 36px;
-                    border-radius: 10px;
-                    font-size: 12px;
-                }
-
-                .ct-cat-name {
-                    font-size: 13px;
-                }
-
-                .ct-cat-slug,
-                .ct-date {
-                    font-size: 11px;
-                }
-
-                .ct-prod-count,
-                .ct-user-badge {
-                    font-size: 11px;
-                    padding: 4px 8px;
+                .ct-table tbody tr.ct-data-row td:nth-child(3)::before,
+                .ct-table tbody tr.ct-data-row td:nth-child(4)::before,
+                .ct-table tbody tr.ct-data-row td:nth-child(5)::before {
+                    font-size: 0.7rem;
+                    font-weight: 600;
+                    color: var(--text-muted);
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
                     white-space: nowrap;
+                    min-width: 80px;
+                    margin-top: 2px;
                 }
 
-                .ct-actions {
-                    gap: 4px;
+                .ct-table tbody tr.ct-data-row td:nth-child(3)::before {
+                    content: "Products:";
                 }
 
-                .ct-act-btn {
-                    width: 30px;
-                    height: 30px;
-                    font-size: 15px;
+                .ct-table tbody tr.ct-data-row td:nth-child(4)::before {
+                    content: "Created By:";
+                }
+
+                .ct-table tbody tr.ct-data-row td:nth-child(5)::before {
+                    content: "Date:";
+                }
+
+                .ct-table tbody tr.ct-data-row td:nth-child(6) {
+                    display: flex;
+                    justify-content: flex-end;
+                    padding-top: 0.625rem;
+                    margin-top: 0.5rem;
+                    border-top: 1px solid var(--border-light);
+                }
+
+                .ct-table tbody tr:not(.ct-data-row) {
+                    display: block;
+                    background: var(--white);
+                    border: 1px solid var(--border);
+                    border-radius: 12px;
+                }
+
+                .ct-table tbody tr:not(.ct-data-row) td {
+                    display: block;
+                    border: none;
+                    padding: 0;
                 }
 
                 .ct-pagination-wrap {
                     flex-direction: column;
                     align-items: center;
-                    padding: 12px 16px;
-                    gap: 10px;
+                    gap: 0.625rem;
+                    padding: 0.75rem 0;
+                    border-top: none;
+                    background: transparent;
                 }
 
                 .ct-pagination-info {
-                    font-size: 12px;
+                    font-size: 0.75rem;
                     text-align: center;
-                }
-
-                .ct-pagination {
-                    flex-wrap: wrap;
-                    justify-content: center;
-                }
-
-                .ct-page-btn {
-                    min-width: 32px;
-                    height: 32px;
-                    font-size: 12px;
-                }
-
-                .ct-mobile-cards {
-                    display: none !important;
-                }
-
-                .ct-modal {
-                    padding: 24px 20px;
-                    width: 92%;
-                }
-
-                .ct-modal-icon {
-                    width: 56px;
-                    height: 56px;
-                    font-size: 24px;
-                    border-radius: 14px;
-                }
-
-                .ct-modal h4 {
-                    font-size: 16px;
-                }
-
-                .ct-modal-actions {
-                    flex-direction: column;
-                    gap: 8px;
-                }
-
-                .ct-modal-btn {
-                    width: 100%;
-                    justify-content: center;
-                    padding: 11px 22px;
-                }
-
-                .ct-alert {
-                    padding: 12px 14px;
-                    gap: 10px;
-                    font-size: 12px;
-                    border-radius: 8px;
-                }
-
-                .ct-alert i {
-                    font-size: 18px;
-                }
-
-                .ct-empty {
-                    padding: 36px 16px;
-                }
-
-                .ct-empty i {
-                    font-size: 32px;
-                }
-
-                .ct-empty h4 {
-                    font-size: 14px;
-                }
-
-                .ct-empty p {
-                    font-size: 12px;
                 }
             }
 
             @media (max-width: 480px) {
-                .ct-wrap {
-                    padding: 0 8px;
-                }
-
-                .ct-toolbar {
-                    padding: 12px;
-                }
-
-                .ct-toolbar-title {
-                    font-size: 15px;
-                }
-
-                .ct-toolbar-title i {
-                    font-size: 18px;
-                }
-
-                .ct-toolbar-count {
-                    font-size: 11px;
-                    padding: 2px 8px;
-                }
-
-                .ct-wrap {
-                    padding: 0 8px;
-                }
-
-                .ct-pagination-wrap {
-                    padding: 10px 12px;
+                .ct-card {
+                    padding: 0.75rem 0.5rem 1rem;
                 }
 
                 .ct-page-btn {
-                    min-width: 30px;
-                    height: 30px;
-                    font-size: 11px;
-                    border-radius: 6px;
-                }
-
-                .ct-modal {
-                    width: 95%;
-                    padding: 20px 16px;
-                    border-radius: 14px;
-                }
-            }
-
-            @media (max-width: 360px) {
-                .ct-toolbar-title {
-                    font-size: 14px;
-                    gap: 6px;
-                }
-
-                .ct-toolbar-title i {
-                    font-size: 16px;
+                    min-width: 1.75rem;
+                    height: 1.75rem;
+                    font-size: 0.75rem;
                 }
             }
         </style>
@@ -994,6 +856,14 @@
         ?>
 
         <div class="ct-wrap">
+
+            <!-- Page Header -->
+            <div class="ct-header-section">
+                <div class="ct-header-left">
+                    <h1>Categories</h1>
+                    <p>Manage and organize product categories</p>
+                </div>
+            </div>
 
             <!-- Flash Messages -->
             <?php if ($this->session->flashdata('success')): ?>
@@ -1015,10 +885,7 @@
             <div class="ct-card">
                 <div class="ct-toolbar">
                     <div class="ct-toolbar-left">
-                        <div class="ct-toolbar-title">
-                            <i class="bx bx-category"></i> Categories
-                        </div>
-                        <span class="ct-toolbar-count" id="ctToolbarCount"><?= $totalCategories ?> records</span>
+                        <span class="ct-toolbar-count" id="ctToolbarCount"><i class="bx bx-category"></i> <?= $totalCategories ?> records</span>
                     </div>
                     <div class="ct-toolbar-right">
                         <div class="ct-per-page">
@@ -1041,149 +908,96 @@
                     </div>
                 </div>
 
-                <!-- Desktop Table View -->
-                <div class="ct-table-wrap" id="ctTableView">
-                    <table class="ct-table" id="ctTable">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Category</th>
-                                <th>Products</th>
-                                <th>Added By</th>
-                                <th>Created</th>
-                                <th style="text-align:center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ctTableBody">
-                            <?php if (!empty($categories)): ?>
-                                <?php foreach ($categories as $index => $row):
-                                    $bgColor = $avatarColors[$index % count($avatarColors)];
-                                    $initials = strtoupper(substr(trim($row->name), 0, 2));
-                                    $slug = url_title($row->name, '-', TRUE);
-                                    ?>
-                                    <tr class="ct-data-row">
-                                        <td><span class="ct-row-num"></span></td>
-                                        <td>
-                                            <div class="ct-cat-cell">
-                                                <div class="ct-cat-avatar" style="background:<?= $bgColor ?>">
-                                                    <?= htmlspecialchars($initials) ?>
+                <!-- Table Card -->
+                <div class="ct-table-card">
+                    <div class="ct-table-wrap" id="ctTableView">
+                        <table class="ct-table" id="ctTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Category</th>
+                                    <th>Products</th>
+                                    <th>Added By</th>
+                                    <th>Created</th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ctTableBody">
+                                <?php if (!empty($categories)): ?>
+                                    <?php foreach ($categories as $index => $row):
+                                        $bgColor = $avatarColors[$index % count($avatarColors)];
+                                        $initials = strtoupper(substr(trim($row->name), 0, 2));
+                                        $slug = url_title($row->name, '-', TRUE);
+                                        ?>
+                                        <tr class="ct-data-row">
+                                            <td><span class="ct-row-num"></span></td>
+                                            <td>
+                                                <div class="ct-cat-cell">
+                                                    <div class="ct-cat-avatar" style="background:<?= $bgColor ?>">
+                                                        <?= htmlspecialchars($initials) ?>
+                                                    </div>
+                                                    <div>
+                                                        <span class="ct-cat-name"><?= htmlspecialchars($row->name) ?></span>
+                                                        <span class="ct-cat-slug"><i class="bx bx-link-alt"></i> <?= $slug ?></span>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <span class="ct-cat-name"><?= htmlspecialchars($row->name) ?></span>
-                                                    <span class="ct-cat-slug"><i class="bx bx-link-alt"></i> <?= $slug ?></span>
+                                            </td>
+                                            <td>
+                                                <span class="ct-prod-count">
+                                                    <i class="bx bx-package"></i> <?= $row->product_count ?> items
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="ct-user-badge">
+                                                    <i class="bx bx-user"></i> <?= htmlspecialchars($row->user_name ?? 'Unknown') ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="ct-date">
+                                                    <i class="bx bx-calendar"></i> <?= date('d M Y') ?>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="ct-prod-count">
-                                                <i class="bx bx-package"></i> <?= $row->product_count ?> items
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="ct-user-badge">
-                                                <i class="bx bx-user"></i> <?= htmlspecialchars($row->user_name ?? 'Unknown') ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="ct-date">
-                                                <i class="bx bx-calendar"></i> <?= date('d M Y') ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="ct-actions">
-                                                <a href="<?= base_url('index.php/admin/category/edit/' . $row->id) ?>"
-                                                    class="ct-act-btn edit" title="Edit">
-                                                    <i class="bx bx-edit-alt"></i>
+                                            </td>
+                                            <td>
+                                                <div class="ct-actions">
+                                                    <a href="<?= base_url('index.php/admin/category/edit/' . $row->id) ?>"
+                                                        class="ct-act-btn edit" title="Edit">
+                                                        <i class="bx bx-edit-alt"></i>
+                                                    </a>
+                                                    <button class="ct-act-btn delete ct-delete-trigger" data-id="<?= $row->id ?>"
+                                                        data-name="<?= htmlspecialchars($row->name) ?>" title="Delete">
+                                                        <i class="bx bx-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="ct-empty">
+                                                <i class="bx bx-folder-open"></i>
+                                                <h4>No Categories Found</h4>
+                                                <p>Get started by creating your first category.</p>
+                                                <a href="<?= base_url('index.php/admin/category/add') ?>" class="ct-empty-btn">
+                                                    <i class="bx bx-plus"></i> Create Category
                                                 </a>
-                                                <button class="ct-act-btn delete ct-delete-trigger" data-id="<?= $row->id ?>"
-                                                    data-name="<?= htmlspecialchars($row->name) ?>" title="Delete">
-                                                    <i class="bx bx-trash"></i>
-                                                </button>
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="6">
-                                        <div class="ct-empty">
-                                            <i class="bx bx-folder-open"></i>
-                                            <h4>No Categories Found</h4>
-                                            <p>Get started by creating your first category.</p>
-                                            <a href="<?= base_url('index.php/admin/category/add') ?>" class="ct-empty-btn">
-                                                <i class="bx bx-plus"></i> Create Category
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
 
-                <!-- Mobile Card View -->
-                <div class="ct-mobile-cards" id="ctMobileCards">
-                    <?php if (!empty($categories)): ?>
-                        <?php foreach ($categories as $index => $row):
-                            $bgColor = $avatarColors[$index % count($avatarColors)];
-                            $initials = strtoupper(substr(trim($row->name), 0, 2));
-                            $slug = url_title($row->name, '-', TRUE);
-                            ?>
-                            <div class="ct-mobile-card ct-data-row-mobile">
-                                <div class="ct-mobile-card-header">
-                                    <div class="ct-cat-avatar" style="background:<?= $bgColor ?>">
-                                        <?= htmlspecialchars($initials) ?>
-                                    </div>
-                                    <div class="ct-mobile-card-info">
-                                        <span class="ct-cat-name"><?= htmlspecialchars($row->name) ?></span>
-                                        <span class="ct-cat-slug"><i class="bx bx-link-alt"></i> <?= $slug ?></span>
-                                    </div>
-                                </div>
-                                <div class="ct-mobile-card-meta">
-                                    <span class="ct-prod-count">
-                                        <i class="bx bx-package"></i> <?= $row->product_count ?> items
-                                    </span>
-                                    <span class="ct-user-badge">
-                                        <i class="bx bx-user"></i> <?= htmlspecialchars($row->user_name ?? 'Unknown') ?>
-                                    </span>
-                                </div>
-                                <div class="ct-mobile-card-footer">
-                                    <div class="ct-date">
-                                        <i class="bx bx-calendar"></i> <?= date('d M Y') ?>
-                                    </div>
-                                    <div class="ct-actions">
-                                        <a href="<?= base_url('index.php/admin/category/edit/' . $row->id) ?>"
-                                            class="ct-act-btn edit" title="Edit">
-                                            <i class="bx bx-edit-alt"></i>
-                                        </a>
-                                        <button class="ct-act-btn delete ct-delete-trigger" data-id="<?= $row->id ?>"
-                                            data-name="<?= htmlspecialchars($row->name) ?>" title="Delete">
-                                            <i class="bx bx-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <div class="ct-empty">
-                            <i class="bx bx-folder-open"></i>
-                            <h4>No Categories Found</h4>
-                            <p>Get started by creating your first category.</p>
-                            <a href="<?= base_url('index.php/admin/category/add') ?>" class="ct-empty-btn">
-                                <i class="bx bx-plus"></i> Create Category
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                    <div class="ct-no-results" id="ctNoResults">
+                        <i class="bx bx-search-alt"></i>
+                        No categories match your search.
+                    </div>
 
-                <div class="ct-no-results" id="ctNoResults">
-                    <i class="bx bx-search-alt"></i>
-                    No categories match your search.
-                </div>
-
-                <div class="ct-pagination-wrap" id="ctPaginationWrap" style="display:none;">
-                    <div class="ct-pagination-info" id="ctPaginationInfo"></div>
-                    <div class="ct-pagination" id="ctPagination"></div>
+                    <div class="ct-pagination-wrap" id="ctPaginationWrap" style="display:none;">
+                        <div class="ct-pagination-info" id="ctPaginationInfo"></div>
+                        <div class="ct-pagination" id="ctPagination"></div>
+                    </div>
                 </div>
             </div>
         </div>

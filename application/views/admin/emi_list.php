@@ -468,8 +468,15 @@
                 color: var(--warning);
             }
 
-            [data-theme="dark"] .em-badge.paid { background: rgba(5, 150, 105, 0.16); color: #34d399; }
-            [data-theme="dark"] .em-badge.pending { background: rgba(217, 119, 6, 0.16); color: #fbbf24; }
+            [data-theme="dark"] .em-badge.paid {
+                background: rgba(5, 150, 105, 0.16);
+                color: #34d399;
+            }
+
+            [data-theme="dark"] .em-badge.pending {
+                background: rgba(217, 119, 6, 0.16);
+                color: #fbbf24;
+            }
 
             /* Action Buttons */
             .em-act-btn {
@@ -714,7 +721,8 @@
 
                 /* Show customer name at top of mobile card */
                 .em-table tbody tr.em-data-row td:nth-child(1) {
-                    display: none; /* Hide # */
+                    display: none;
+                    /* Hide # */
                 }
 
                 .em-table tbody tr.em-data-row td:nth-child(2) {
@@ -755,11 +763,25 @@
                     margin-top: 2px;
                 }
 
-                .em-table tbody tr.em-data-row td:nth-child(3)::before { content: "Product:"; }
-                .em-table tbody tr.em-data-row td:nth-child(4)::before { content: "EMI No.:"; }
-                .em-table tbody tr.em-data-row td:nth-child(5)::before { content: "Amount:"; }
-                .em-table tbody tr.em-data-row td:nth-child(6)::before { content: "Due Date:"; }
-                .em-table tbody tr.em-data-row td:nth-child(7)::before { content: "Status:"; }
+                .em-table tbody tr.em-data-row td:nth-child(3)::before {
+                    content: "Product:";
+                }
+
+                .em-table tbody tr.em-data-row td:nth-child(4)::before {
+                    content: "EMI No.:";
+                }
+
+                .em-table tbody tr.em-data-row td:nth-child(5)::before {
+                    content: "Amount:";
+                }
+
+                .em-table tbody tr.em-data-row td:nth-child(6)::before {
+                    content: "Due Date:";
+                }
+
+                .em-table tbody tr.em-data-row td:nth-child(7)::before {
+                    content: "Status:";
+                }
 
                 /* Actions footer */
                 .em-table tbody tr.em-data-row td:nth-child(8) {
@@ -899,115 +921,115 @@
                 <!-- Table Card -->
                 <div class="em-table-card">
                     <div class="em-table-wrap" id="emTableView">
-                    <table class="em-table" id="emTable">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Customer</th>
-                                <th>Product</th>
-                                <th>EMI No.</th>
-                                <th>Amount</th>
-                                <th>Due Date</th>
-                                <th>Status</th>
-                                <th style="text-align:center">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="emTableBody">
-                            <?php if (!empty($emis)): ?>
-                                <?php foreach ($emis as $index => $e):
-                                    $amount = isset($e->emi_amount) && $e->emi_amount !== null && $e->emi_amount !== ''
-                                        ? (float) $e->emi_amount
-                                        : ((isset($e->amount) && $e->amount !== null && $e->amount !== '') ? (float) $e->amount : 0);
-                                    $status = ((string) ($e->status ?? 0) === '1' || strtolower((string) ($e->status ?? '')) === 'paid') ? 'paid' : 'pending';
-                                    $statusLabel = $status === 'paid' ? 'Paid' : 'Pending';
-                                    $dateValue = !empty($e->emi_date) ? $e->emi_date : (!empty($e->due_date) ? $e->due_date : '');
-                                    $monthValue = !empty($dateValue) ? (int) date('n', strtotime($dateValue)) : 0;
-                                    $customerName = $e->customer_name ?? ('Customer #' . ($e->customer_id ?? ''));
-                                    $initials = strtoupper(substr(trim($customerName), 0, 2));
-                                    $bgColor = $avatarColors[$index % count($avatarColors)];
-                                ?>
-                                    <tr class="em-data-row" data-status="<?= $status ?>" data-month="<?= $monthValue ?>">
-                                        <td><span class="em-row-num"></span></td>
-                                        <td>
-                                            <div class="em-customer-cell">
-                                                <div class="em-avatar" style="background:<?= $bgColor ?>">
-                                                    <?= htmlspecialchars($initials) ?>
+                        <table class="em-table" id="emTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>EMI No.</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th style="text-align:center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="emTableBody">
+                                <?php if (!empty($emis)): ?>
+                                    <?php foreach ($emis as $index => $e):
+                                        $amount = isset($e->emi_amount) && $e->emi_amount !== null && $e->emi_amount !== ''
+                                            ? (float) $e->emi_amount
+                                            : ((isset($e->amount) && $e->amount !== null && $e->amount !== '') ? (float) $e->amount : 0);
+                                        $status = ((string) ($e->status ?? 0) === '1' || strtolower((string) ($e->status ?? '')) === 'paid') ? 'paid' : 'pending';
+                                        $statusLabel = $status === 'paid' ? 'Paid' : 'Pending';
+                                        $dateValue = !empty($e->emi_date) ? $e->emi_date : (!empty($e->due_date) ? $e->due_date : '');
+                                        $monthValue = !empty($dateValue) ? (int) date('n', strtotime($dateValue)) : 0;
+                                        $customerName = $e->customer_name ?? ('Customer #' . ($e->customer_id ?? ''));
+                                        $initials = strtoupper(substr(trim($customerName), 0, 2));
+                                        $bgColor = $avatarColors[$index % count($avatarColors)];
+                                    ?>
+                                        <tr class="em-data-row" data-status="<?= $status ?>" data-month="<?= $monthValue ?>">
+                                            <td><span class="em-row-num"></span></td>
+                                            <td>
+                                                <div class="em-customer-cell">
+                                                    <div class="em-avatar" style="background:<?= $bgColor ?>">
+                                                        <?= htmlspecialchars($initials) ?>
+                                                    </div>
+                                                    <div>
+                                                        <span class="em-customer-name">
+                                                            <?= htmlspecialchars($customerName) ?>
+                                                        </span>
+                                                        <span class="em-customer-mobile">
+                                                            <i class="bx bx-phone"></i>
+                                                            <?= htmlspecialchars($e->customer_mobile ?? '-') ?>
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <span class="em-customer-name">
-                                                        <?= htmlspecialchars($customerName) ?>
-                                                    </span>
-                                                    <span class="em-customer-mobile">
-                                                        <i class="bx bx-phone"></i>
-                                                        <?= htmlspecialchars($e->customer_mobile ?? '-') ?>
+                                            </td>
+                                            <td>
+                                                <div class="em-product-cell">
+                                                    <div class="em-product-ico"><i class="bx bx-package"></i></div>
+                                                    <span class="em-product-name">
+                                                        <?= htmlspecialchars($e->product_name ?? '-') ?>
                                                     </span>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="em-product-cell">
-                                                <div class="em-product-ico"><i class="bx bx-package"></i></div>
-                                                <span class="em-product-name">
-                                                    <?= htmlspecialchars($e->product_name ?? '-') ?>
+                                            </td>
+                                            <td>
+                                                <span class="em-emi-num">
+                                                    <i class="bx bx-hash"></i>
+                                                    <?= isset($e->emi_number) ? (int) $e->emi_number : '-' ?>
                                                 </span>
+                                            </td>
+                                            <td>
+                                                <span class="em-amount">
+                                                    <span class="em-currency">₹</span>
+                                                    <?= number_format($amount, 2) ?>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="em-date">
+                                                    <i class="bx bx-calendar"></i>
+                                                    <?= !empty($dateValue) ? date('d M Y', strtotime($dateValue)) : '—' ?>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="em-badge <?= $status ?>">
+                                                    <i
+                                                        class="bx <?= $status === 'paid' ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
+                                                    <?= $statusLabel ?>
+                                                </span>
+                                            </td>
+                                            <td style="text-align:center">
+                                                <a href="<?= site_url('admin/emi/view/' . $e->id) ?>" class="em-act-btn">
+                                                    <i class="bx bx-show"></i> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="8">
+                                            <div class="em-empty">
+                                                <i class="bx bx-credit-card"></i>
+                                                <h4>No EMI Records Found</h4>
+                                                <p>There are no installment records to display at the moment.</p>
                                             </div>
-                                        </td>
-                                        <td>
-                                            <span class="em-emi-num">
-                                                <i class="bx bx-hash"></i>
-                                                <?= isset($e->emi_number) ? (int) $e->emi_number : '-' ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="em-amount">
-                                                <span class="em-currency">₹</span>
-                                                <?= number_format($amount, 2) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="em-date">
-                                                <i class="bx bx-calendar"></i>
-                                                <?= !empty($dateValue) ? date('d M Y', strtotime($dateValue)) : '—' ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <span class="em-badge <?= $status ?>">
-                                                <i
-                                                    class="bx <?= $status === 'paid' ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
-                                                <?= $statusLabel ?>
-                                            </span>
-                                        </td>
-                                        <td style="text-align:center">
-                                            <a href="<?= site_url('admin/emi/view/' . $e->id) ?>" class="em-act-btn">
-                                                <i class="bx bx-show"></i> View
-                                            </a>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="8">
-                                        <div class="em-empty">
-                                            <i class="bx bx-credit-card"></i>
-                                            <h4>No EMI Records Found</h4>
-                                            <p>There are no installment records to display at the moment.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
 
-                <div class="em-no-results" id="emNoResults">
-                    <i class="bx bx-search-alt"></i>
-                    No records match your search or filter.
-                </div>
+                    <div class="em-no-results" id="emNoResults">
+                        <i class="bx bx-search-alt"></i>
+                        No records match your search or filter.
+                    </div>
 
-                <div class="em-pagination-wrap" id="emPaginationWrap" style="display:none;">
-                    <div class="em-pagination-info" id="emPaginationInfo"></div>
-                    <div class="em-pagination" id="emPagination"></div>
-                </div>
+                    <div class="em-pagination-wrap" id="emPaginationWrap" style="display:none;">
+                        <div class="em-pagination-info" id="emPaginationInfo"></div>
+                        <div class="em-pagination" id="emPagination"></div>
+                    </div>
                 </div>
             </div>
         </div>

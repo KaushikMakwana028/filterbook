@@ -1960,12 +1960,29 @@
                     min-width: 80px !important;
                 }
 
-                .pd-table tbody tr.pd-data-row td:nth-child(4)::before { content: "Category:"; }
-                .pd-table tbody tr.pd-data-row td:nth-child(5)::before { content: "Added By:"; }
-                .pd-table tbody tr.pd-data-row td:nth-child(6)::before { content: "Brand:"; }
-                .pd-table tbody tr.pd-data-row td:nth-child(7)::before { content: "Unit:"; }
-                .pd-table tbody tr.pd-data-row td:nth-child(8)::before { content: "Qty:"; }
-                .pd-table tbody tr.pd-data-row td:nth-child(9)::before { content: "Price:"; }
+                .pd-table tbody tr.pd-data-row td:nth-child(4)::before {
+                    content: "Category:";
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(5)::before {
+                    content: "Added By:";
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(6)::before {
+                    content: "Brand:";
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(7)::before {
+                    content: "Unit:";
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(8)::before {
+                    content: "Qty:";
+                }
+
+                .pd-table tbody tr.pd-data-row td:nth-child(9)::before {
+                    content: "Price:";
+                }
 
                 /* Actions cell */
                 .pd-table tbody tr.pd-data-row td:nth-child(10) {
@@ -2176,7 +2193,7 @@
                                     $unitIcons = ['pcs' => '📦', 'box' => '📋', 'liter' => '🧴'];
                                     $unitIcon = $unitIcons[$unitLower] ?? '📦';
                                     $displayPrice = $row->sell_price !== null ? (float) $row->sell_price : (float) $row->purchase_price;
-                                    ?>
+                                ?>
                                     <tr class="pd-data-row" data-id="<?= $row->id ?>" data-name="<?= strtolower($row->name) ?>"
                                         data-category="<?= strtolower($row->category_name) ?>"
                                         data-brand="<?= strtolower($row->brand ?? '') ?>" data-unit="<?= $unitLower ?>"
@@ -2228,7 +2245,7 @@
 
                                         <td>
                                             <span class="pd-unit-badge <?= $unitClass ?>">
-                                                <?= $unitIcon ?>         <?= strtoupper($row->unit) ?>
+                                                <?= $unitIcon ?> <?= strtoupper($row->unit) ?>
                                             </span>
                                         </td>
 
@@ -2298,7 +2315,7 @@
                                 $unitLower = strtolower($row->unit ?? '');
                                 $unitClass = in_array($unitLower, ['pcs', 'box', 'liter']) ? 'pd-unit-' . $unitLower : 'pd-unit-default';
                                 $displayPrice = $row->sell_price !== null ? (float) $row->sell_price : (float) $row->purchase_price;
-                                ?>
+                            ?>
                                 <div class="pd-grid-item" data-name="<?= strtolower($row->name) ?>"
                                     data-category="<?= strtolower($row->category_name) ?>" data-unit="<?= $unitLower ?>"
                                     data-price="<?= $displayPrice ?>">
@@ -2460,7 +2477,7 @@
 
 <!-- ═══════ SCRIPTS ═══════ -->
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
         // ═══════ REFS ═══════
         const searchInput = document.getElementById('pdSearchInput');
@@ -2532,10 +2549,13 @@
             btn.className = 'pd-page-btn' + (extraClass ? ' ' + extraClass : '') + (!page ? ' disabled' : '');
             btn.innerHTML = label;
             if (page && extraClass !== 'active') {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', function() {
                     currentPage = page;
                     renderProductPagination();
-                    document.querySelector('.pd-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelector('.pd-card')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
                 });
             }
             paginationDiv.appendChild(btn);
@@ -2621,14 +2641,14 @@
         }
 
         // ═══════ SEARCH ═══════
-        searchInput.addEventListener('input', function () {
+        searchInput.addEventListener('input', function() {
             currentQuery = this.value.toLowerCase().trim();
             currentPage = 1;
             searchClear.classList.toggle('show', currentQuery !== '');
             renderProductPagination();
         });
 
-        searchClear.addEventListener('click', function () {
+        searchClear.addEventListener('click', function() {
             searchInput.value = '';
             searchClear.classList.remove('show');
             currentQuery = '';
@@ -2646,19 +2666,19 @@
         // ═══════ FILTER TOGGLE ═══════
         const filterToggle = document.getElementById('pdFilterToggle');
         if (filterToggle && filterDropdown && filterOverlay) {
-            filterToggle.addEventListener('click', function (e) {
+            filterToggle.addEventListener('click', function(e) {
                 e.stopPropagation();
                 const isOpen = filterDropdown.classList.contains('show');
                 filterDropdown.classList.toggle('show', !isOpen);
                 filterOverlay.classList.toggle('show', !isOpen && window.innerWidth <= 768);
             });
 
-            filterOverlay.addEventListener('click', function () {
+            filterOverlay.addEventListener('click', function() {
                 filterDropdown.classList.remove('show');
                 filterOverlay.classList.remove('show');
             });
 
-            document.addEventListener('click', function (e) {
+            document.addEventListener('click', function(e) {
                 if (!e.target.closest('.pd-filter-btn')) {
                     filterDropdown.classList.remove('show');
                     filterOverlay.classList.remove('show');
@@ -2667,7 +2687,7 @@
         }
 
         // ═══════ APPLY FILTERS ═══════
-        document.getElementById('pdApplyFilters').addEventListener('click', function () {
+        document.getElementById('pdApplyFilters').addEventListener('click', function() {
             const cat = document.getElementById('pdFilterCategory').value;
             const unit = document.getElementById('pdFilterUnit').value;
             const pMin = parseFloat(document.getElementById('pdPriceMin').value) || 0;
@@ -2688,8 +2708,14 @@
                 if (show) found++;
             });
 
-            if (cat) { addFilterTag('Category: ' + cat); filtersOn = true; }
-            if (unit) { addFilterTag('Unit: ' + unit.toUpperCase()); filtersOn = true; }
+            if (cat) {
+                addFilterTag('Category: ' + cat);
+                filtersOn = true;
+            }
+            if (unit) {
+                addFilterTag('Unit: ' + unit.toUpperCase());
+                filtersOn = true;
+            }
             if (pMin > 0 || pMax < Infinity) {
                 addFilterTag('Price: $' + pMin + ' - $' + (pMax === Infinity ? '∞' : pMax));
                 filtersOn = true;
@@ -2705,7 +2731,7 @@
             const tag = document.createElement('span');
             tag.className = 'pd-filter-tag';
             tag.innerHTML = text + ' <button><i class="bx bx-x"></i></button>';
-            tag.querySelector('button').addEventListener('click', function () {
+            tag.querySelector('button').addEventListener('click', function() {
                 tag.remove();
                 if (!filterTags.children.length) {
                     activeFiltersBar.classList.remove('show');
@@ -2725,21 +2751,23 @@
             noResults.style.display = 'none';
         }
 
-        document.getElementById('pdClearFilters').addEventListener('click', function () {
+        document.getElementById('pdClearFilters').addEventListener('click', function() {
             clearAllFilters();
             filterDropdown.classList.remove('show');
             filterOverlay.classList.remove('show');
         });
 
-        document.getElementById('pdClearAllFilters').addEventListener('click', function () {
+        document.getElementById('pdClearAllFilters').addEventListener('click', function() {
             clearAllFilters();
             activeFiltersBar.classList.remove('show');
             filterTags.innerHTML = '';
         });
 
         // ═══════ SELECT ALL ═══════
-        selectAll.addEventListener('change', function () {
-            rowChecks.forEach(cb => { cb.checked = this.checked; });
+        selectAll.addEventListener('change', function() {
+            rowChecks.forEach(cb => {
+                cb.checked = this.checked;
+            });
             updateBulk();
         });
         rowChecks.forEach(cb => cb.addEventListener('change', updateBulk));
@@ -2761,14 +2789,14 @@
         const tableView = document.getElementById('pdTableView');
         const gridView = document.getElementById('pdGridView');
 
-        tableViewBtn.addEventListener('click', function () {
+        tableViewBtn.addEventListener('click', function() {
             tableView.style.display = '';
             gridView.classList.remove('show');
             this.classList.add('active');
             gridViewBtn.classList.remove('active');
         });
 
-        gridViewBtn.addEventListener('click', function () {
+        gridViewBtn.addEventListener('click', function() {
             gridView.classList.add('show');
             tableView.style.display = 'none';
             this.classList.add('active');
@@ -2778,7 +2806,7 @@
         // ═══════ SORTING ═══════
         let sortState = {};
         document.querySelectorAll('.pd-table th.sortable').forEach(th => {
-            th.addEventListener('click', function () {
+            th.addEventListener('click', function() {
                 const key = this.dataset.sort;
                 sortState[key] = !sortState[key];
                 const icon = this.querySelector('.pd-sort-icon');
@@ -2805,7 +2833,7 @@
 
         // ═══════ VIEW MODAL ═══════
         document.querySelectorAll('.pd-view-trigger').forEach(btn => {
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function() {
                 const name = this.dataset.name;
                 document.getElementById('pdViewAvatar').textContent = name.substring(0, 2).toUpperCase();
                 document.getElementById('pdViewName').textContent = name;
@@ -2821,14 +2849,14 @@
             });
         });
 
-        window.pdCloseViewModal = function () {
+        window.pdCloseViewModal = function() {
             document.getElementById('pdViewModal').classList.remove('show');
             document.body.style.overflow = '';
         };
 
         // ═══════ DELETE MODAL ═══════
         document.querySelectorAll('.pd-delete-trigger').forEach(btn => {
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function() {
                 document.getElementById('pdDeleteName').textContent = '"' + this.dataset.name + '"';
                 document.getElementById('pdDeleteConfirm').href = '<?= base_url("index.php/admin/product/delete/") ?>' + this.dataset.id;
                 document.getElementById('pdDeleteModal').classList.add('show');
@@ -2836,14 +2864,14 @@
             });
         });
 
-        window.pdCloseDeleteModal = function () {
+        window.pdCloseDeleteModal = function() {
             document.getElementById('pdDeleteModal').classList.remove('show');
             document.body.style.overflow = '';
         };
 
         // Close modals on overlay click
         document.querySelectorAll('.pd-modal-overlay').forEach(overlay => {
-            overlay.addEventListener('click', function (e) {
+            overlay.addEventListener('click', function(e) {
                 if (e.target === this) {
                     this.classList.remove('show');
                     document.body.style.overflow = '';
@@ -2852,7 +2880,7 @@
         });
 
         // ═══════ REFRESH ═══════
-        document.getElementById('pdRefreshBtn').addEventListener('click', function () {
+        document.getElementById('pdRefreshBtn').addEventListener('click', function() {
             this.querySelector('i').classList.add('bx-spin');
             setTimeout(() => location.reload(), 600);
         });

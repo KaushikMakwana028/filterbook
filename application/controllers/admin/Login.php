@@ -111,6 +111,7 @@ class Login extends CI_Controller
 			$sessionData  = $this->buildUserSession($user);
 
 			if (!empty($planSummary['is_expired'])) {
+				// ✅ Expired - session set but NO persistence (expires on browser close)
 				$sessionData['plan_expired']    = true;
 				$sessionData['has_active_plan'] = false;
 				$this->session->set_userdata('admin', $sessionData);
@@ -124,6 +125,7 @@ class Login extends CI_Controller
 				return;
 			}
 
+			// ✅ Active plan - check if paid plan exists
 			$hasPaidPlan = !empty($planSummary['has_active_paid_plan']);
 			$sessionData['plan_expired']    = false;
 			$sessionData['has_active_plan'] = $hasPaidPlan;
@@ -131,8 +133,10 @@ class Login extends CI_Controller
 			$this->session->unset_userdata('super_admin');
 
 			if ($hasPaidPlan) {
+				// ✅ Paid plan - make session persistent (survive browser close)
 				$this->_make_session_persistent();
 			}
+			// Trial - session dies on browser close (login every time)
 
 			redirect(site_url('admin/dashboard'));
 			return;
@@ -142,9 +146,11 @@ class Login extends CI_Controller
 		redirect(site_url('admin/login'));
 	}
 
+	// ✅ Makes session survive browser close via cookie
 	private function _make_session_persistent()
 	{
 		$session_id = $this->session->session_id;
+		// Set cookie to last 30 days
 		setcookie(
 			$this->config->item('sess_cookie_name'),
 			$session_id,
@@ -167,17 +173,14 @@ class Login extends CI_Controller
 	private function requireAdminSession()
 	{
 		$admin = $this->session->userdata('admin');
-		$adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : (is_object($admin) ? (int) ($admin->id ?? 0) : 0);
-		$role = is_array($admin) ? (int) ($admin['role'] ?? 0) : (is_object($admin) ? (int) ($admin->role ?? 0) : 0);
 
-		if ($adminId <= 0 || $role !== 2) {
-			$this->session->unset_userdata('admin');
+		if (!$admin) {
 			$this->session->set_flashdata('error', 'Please sign in first.');
 			redirect(site_url('admin/login'));
 		}
 
 		$this->load->library('subscription_guard');
-		$this->subscription_guard->enforce($adminId);
+		$this->subscription_guard->enforce((int) $admin['id']);
 
 		return $admin;
 	}
@@ -185,29 +188,23 @@ class Login extends CI_Controller
 	private function getExistingPanelSessionUrl()
 	{
 		if ($this->session->userdata('super_admin')) {
-			$superAdmin = $this->session->userdata('super_admin');
-			$superAdminId = is_array($superAdmin) ? (int) ($superAdmin['id'] ?? 0) : (is_object($superAdmin) ? (int) ($superAdmin->id ?? 0) : 0);
-			$role = is_array($superAdmin) ? (int) ($superAdmin['role'] ?? 0) : (is_object($superAdmin) ? (int) ($superAdmin->role ?? 0) : 0);
-
-			if ($superAdminId > 0 && $role === 1) {
-				return site_url('super-admin/dashboard');
-			}
+			return site_url('super-admin/dashboard');
 		}
 
 		if ($this->session->userdata('admin')) {
 			$admin = $this->session->userdata('admin');
 			$adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : (is_object($admin) ? (int) ($admin->id ?? 0) : 0);
-			$role = is_array($admin) ? (int) ($admin['role'] ?? 0) : (is_object($admin) ? (int) ($admin->role ?? 0) : 0);
 
-			if ($adminId > 0 && $role === 2) {
+			if ($adminId > 0) {
 				$this->load->model('Plan_model');
 				$planSummary = $this->Plan_model->get_plan_summary($adminId);
 
 				if (!empty($planSummary['is_expired'])) {
 					return site_url('admin/plan');
 				}
-				return site_url('admin/dashboard');
 			}
+
+			return site_url('admin/dashboard');
 		}
 
 		return '';
@@ -375,24 +372,33 @@ class Login extends CI_Controller
 				'created_on' => date('Y-m-d H:i:s'),
 			);
 
-			$this->session->set_userdata('register_form_data', $data);
+			$this->session->set_userdata(
+				'register_form_data',
+				$data
+			);
 
-			// -------------------------------------------------------
-			// DEV MODE: OTP is fixed to 000000, SMS sending disabled.
-			// To re-enable live OTP, uncomment the lines below and
-			// comment out the $otp = '000000'; line.
-			// -------------------------------------------------------
-			// $otp = rand(100000, 999999);
-			// $this->_send_otp_via_sms($mobile, $otp);
-			$otp = '000000';
-			// -------------------------------------------------------
+			// Default OTP 123456 for testing | Uncomment random_int for live
+			$otp = 123456;
+			// $otp = random_int(100000, 999999);
 
-			$this->session->set_userdata('register_otp', $otp);
+			$this->session->set_userdata(
+				'register_otp',
+				$otp
+			);
+
+			// SMS commented for testing | Uncomment for live OTP
+			// $this->_send_otp_via_sms(
+			// 	$mobile,
+			// 	$otp
+			// );
 
 			$data['otp_type'] = 'register';
 			$data['mobile']   = $mobile;
 
-			$this->load->view('admin/otp_view', $data);
+			$this->load->view(
+				'admin/otp_view',
+				$data
+			);
 
 			return;
 		}
@@ -404,11 +410,14 @@ class Login extends CI_Controller
 	{
 		$entered_otp = $this->input->post('otp');
 
-		$session_otp = $this->session->userdata('register_otp');
+		$session_otp =
+			$this->session->userdata('register_otp');
 
-		$form_data = $this->session->userdata('register_form_data');
+		$form_data =
+			$this->session->userdata('register_form_data');
 
 		if (!$form_data || !$session_otp) {
+
 			redirect('admin/sign_up');
 		}
 
@@ -423,59 +432,86 @@ class Login extends CI_Controller
 			return;
 		}
 
-		$insert_id = $this->general_model->insert('users', $form_data);
+		$insert_id =
+			$this->general_model->insert(
+				'users',
+				$form_data
+			);
 
 		$user = $this->db
 			->where('id', $insert_id)
 			->get('users')
 			->row();
 
-		$this->session->set_userdata('admin', $this->buildUserSession($user));
+		$this->session->set_userdata(
+			'admin',
+			$this->buildUserSession($user)
+		);
 
-		$this->session->unset_userdata('register_otp');
-		$this->session->unset_userdata('register_form_data');
+		$this->session->unset_userdata(
+			'register_otp'
+		);
+
+		$this->session->unset_userdata(
+			'register_form_data'
+		);
 
 		redirect('admin/dashboard');
 	}
 
+
 	public function resend_otp($type = 'login')
 	{
 		if ($type == 'register') {
-			$form_data = $this->session->userdata('register_form_data');
+			$form_data =
+				$this->session
+				->userdata('register_form_data');
+
 			$mobile = $form_data['mobile'];
 
-			// -------------------------------------------------------
-			// DEV MODE: OTP is fixed to 000000, SMS sending disabled.
-			// To re-enable live OTP, uncomment the lines below and
-			// comment out the $otp = '000000'; line.
-			// -------------------------------------------------------
-			// $otp = rand(100000, 999999);
-			// $this->_send_otp_via_sms($mobile, $otp);
-			$otp = '000000';
-			// -------------------------------------------------------
+			// Default OTP 123456 for testing | Uncomment random_int for live
+			$otp = 123456;
+			// $otp = random_int(100000, 999999);
 
-			$this->session->set_userdata('register_otp', $otp);
+			$this->session->set_userdata(
+				'register_otp',
+				$otp
+			);
+
+			// SMS commented for testing | Uncomment for live OTP
+			// $this->_send_otp_via_sms(
+			// 	$mobile,
+			// 	$otp
+			// );
 		} else {
-			$mobile = $this->session->userdata('login_mobile');
+			$mobile =
+				$this->session
+				->userdata('login_mobile');
 
-			// -------------------------------------------------------
-			// DEV MODE: OTP is fixed to 000000, SMS sending disabled.
-			// To re-enable live OTP, uncomment the lines below and
-			// comment out the $otp = '000000'; line.
-			// -------------------------------------------------------
-			// $otp = rand(100000, 999999);
-			// $this->_send_otp_via_sms($mobile, $otp);
-			$otp = '000000';
-			// -------------------------------------------------------
+			// Default OTP 123456 for testing | Uncomment random_int for live
+			$otp = 123456;
+			// $otp = random_int(100000, 999999);
 
-			$this->session->set_userdata('login_otp', $otp);
+			$this->session->set_userdata(
+				'login_otp',
+				$otp
+			);
+
+			// SMS commented for testing | Uncomment for live OTP
+			// $this->_send_otp_via_sms(
+			// 	$mobile,
+			// 	$otp
+			// );
 		}
 
 		$data['success'] = 'OTP resent';
 		$data['otp_type'] = $type;
 		$data['mobile'] = $mobile;
 
-		$this->load->view('admin/otp_view', $data);
+		$this->load->view(
+			'admin/otp_view',
+			$data
+		);
 	}
 
 	public function logout()
@@ -499,12 +535,14 @@ class Login extends CI_Controller
 	{
 		$token = $this->input->get('token');
 
+		// No token → redirect
 		if (empty($token)) {
 			$this->session->set_flashdata('error', 'Invalid or missing reset link.');
 			redirect(site_url('admin/login'));
 			return;
 		}
 
+		// Decode & validate token
 		$decoded = json_decode(base64_decode(urldecode($token)), true);
 
 		if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
@@ -513,13 +551,15 @@ class Login extends CI_Controller
 			return;
 		}
 
+		// Check expiry
 		if (time() > $decoded['expire']) {
-			$data['step']  = 'expired';
-			$data['token'] = $token;
+			$data['step']    = 'expired';
+			$data['token']   = $token;
 			$this->load->view('admin/forgot_password', $data);
 			return;
 		}
 
+		// Check user exists
 		$user = $this->db->get_where('users', ['id' => $decoded['user_id']])->row_array();
 
 		if (!$user) {
@@ -528,21 +568,35 @@ class Login extends CI_Controller
 			return;
 		}
 
+		// All good → show reset form
 		$data['step']    = 'reset';
 		$data['token']   = $token;
 		$data['user_id'] = $decoded['user_id'];
 		$this->load->view('admin/forgot_password', $data);
 	}
-
 	public function reset_password()
 	{
 		header('Content-Type: application/json');
 
-		$input    = json_decode(file_get_contents('php://input'), true);
+		/* -------------------------
+       ONLY ALLOW POST
+    ------------------------- */
+		// $methodError = $this->ensureMethod('POST');
+		// if ($methodError !== null) {
+		//     return $methodError;
+		// }
+
+		/* -------------------------
+       GET INPUT
+    ------------------------- */
+		$input = json_decode(file_get_contents('php://input'), true);
 		$token    = trim((string)($input['token'] ?? ''));
 		$password = trim((string)($input['password'] ?? ''));
 		$confirm  = trim((string)($input['confirm_password'] ?? ''));
 
+		/* -------------------------
+       VALIDATION
+    ------------------------- */
 		if (empty($token)) {
 			return $this->output->set_output(json_encode([
 				'code'    => 400,
@@ -579,6 +633,9 @@ class Login extends CI_Controller
 			]));
 		}
 
+		/* -------------------------
+       DECODE & VALIDATE TOKEN
+    ------------------------- */
 		$decoded = json_decode(base64_decode($token), true);
 
 		if (!$decoded || !isset($decoded['user_id'], $decoded['expire'])) {
@@ -599,6 +656,9 @@ class Login extends CI_Controller
 			]));
 		}
 
+		/* -------------------------
+       CHECK USER EXISTS
+    ------------------------- */
 		$user = $this->db
 			->get_where('users', ['id' => $decoded['user_id']])
 			->row_array();
@@ -612,6 +672,9 @@ class Login extends CI_Controller
 			]));
 		}
 
+		/* -------------------------
+       UPDATE PASSWORD (MD5)
+    ------------------------- */
 		$this->db->where('id', $decoded['user_id']);
 		if ($this->db->affected_rows() < 1) {
 			return $this->output->set_output(json_encode([
@@ -622,6 +685,9 @@ class Login extends CI_Controller
 			]));
 		}
 
+		/* -------------------------
+       SUCCESS
+    ------------------------- */
 		return $this->output->set_output(json_encode([
 			'code'    => 200,
 			'status'  => true,
@@ -665,6 +731,8 @@ class Login extends CI_Controller
 		redirect(site_url('change_password'));
 	}
 
+
+
 	public function update_password()
 	{
 		$store_id = $this->input->post('store_id');
@@ -697,8 +765,10 @@ class Login extends CI_Controller
 		$url = 'http://mobicomm.dove-sms.com/submitsms.jsp?' . http_build_query($params);
 
 		$ch = curl_init();
+
 		curl_setopt($ch, CURLOPT_URL, $url);
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
 		$response = curl_exec($ch);
 
 		if (curl_errno($ch)) {
@@ -707,14 +777,17 @@ class Login extends CI_Controller
 		}
 
 		curl_close($ch);
+
 		return true;
 	}
+
 
 	public function send_login_otp()
 	{
 		$mobile = preg_replace('/\D/', '', $this->input->post('mobile'));
 
 		if (strlen($mobile) != 10) {
+
 			$this->session->set_flashdata('error', 'Invalid mobile number');
 			redirect('admin/login');
 		}
@@ -727,25 +800,35 @@ class Login extends CI_Controller
 			->row();
 
 		if (!$user) {
-			$this->session->set_flashdata('error', 'Mobile number not registered.');
+
+			$this->session->set_flashdata(
+				'error',
+				'Mobile number not registered.'
+			);
+
 			redirect('admin/sign_up');
 		}
 
-		// -------------------------------------------------------
-		// DEV MODE: OTP is fixed to 000000, SMS sending disabled.
-		// To re-enable live OTP, uncomment the lines below and
-		// comment out the $otp = '000000'; line.
-		// -------------------------------------------------------
-		// $otp = rand(100000, 999999);
-		// if (!$this->_send_otp_via_sms($mobile, $otp)) {
-		//     $this->session->set_flashdata('error', 'OTP sending failed');
-		//     redirect('admin/login');
-		// }
-		$otp = '000000';
-		// -------------------------------------------------------
+		// Default OTP 123456 for testing | Uncomment random_int for live
+		$otp = 123456;
+		// $otp = random_int(100000, 999999);
 
 		$this->session->set_userdata('login_otp', $otp);
 		$this->session->set_userdata('login_mobile', $mobile);
+
+		// SMS commented for testing | Uncomment the line below for live OTP
+		$sms_result = true;
+		// $sms_result = $this->_send_otp_via_sms($mobile, $otp);
+
+		if (!$sms_result) {
+
+			$this->session->set_flashdata(
+				'error',
+				'OTP sending failed'
+			);
+
+			redirect('admin/login');
+		}
 
 		$data['otp_type'] = 'login';
 		$data['mobile']   = $mobile;
@@ -753,22 +836,30 @@ class Login extends CI_Controller
 		$this->load->view('admin/otp_view', $data);
 	}
 
+
 	public function verify_login_otp()
 	{
 		$otp = $this->input->post('otp');
 
 		$session_otp = $this->session->userdata('login_otp');
-		$mobile      = $this->session->userdata('login_mobile');
+
+		$mobile = $this->session->userdata('login_mobile');
 
 		if (!$session_otp || !$mobile) {
-			$this->session->set_flashdata('error', 'Session expired');
+
+			$this->session->set_flashdata(
+				'error',
+				'Session expired'
+			);
+
 			redirect('admin/login');
 		}
 
 		if ($otp != $session_otp) {
-			$data['error']    = 'Invalid OTP';
+
+			$data['error'] = 'Invalid OTP';
 			$data['otp_type'] = 'login';
-			$data['mobile']   = $mobile;
+			$data['mobile'] = $mobile;
 
 			$this->load->view('admin/otp_view', $data);
 			return;
@@ -782,7 +873,12 @@ class Login extends CI_Controller
 			->row();
 
 		if (!$user) {
-			$this->session->set_flashdata('error', 'Account not found');
+
+			$this->session->set_flashdata(
+				'error',
+				'Account not found'
+			);
+
 			redirect('admin/login');
 		}
 

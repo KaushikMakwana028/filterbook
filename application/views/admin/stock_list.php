@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -112,10 +113,25 @@
             font-size: 1rem;
         }
 
-        .stat-icon.blue { background: #dbeafe; color: #2563eb; }
-        .stat-icon.green { background: #d1fae5; color: #059669; }
-        .stat-icon.yellow { background: #fef3c7; color: #d97706; }
-        .stat-icon.red { background: #fee2e2; color: #dc2626; }
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .stat-icon.yellow {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .stat-icon.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
 
         /* Table Card */
         .table-card {
@@ -374,9 +390,17 @@
             border-radius: 50%;
         }
 
-        .in-stock .status-dot { background: #10b981; }
-        .low-stock .status-dot { background: #f59e0b; }
-        .out-of-stock .status-dot { background: #ef4444; }
+        .in-stock .status-dot {
+            background: #10b981;
+        }
+
+        .low-stock .status-dot {
+            background: #f59e0b;
+        }
+
+        .out-of-stock .status-dot {
+            background: #ef4444;
+        }
 
         .price {
             font-weight: 600;
@@ -408,8 +432,13 @@
             color: var(--gray-700);
         }
 
-        .action-btn.edit:hover { color: var(--primary); }
-        .action-btn.delete:hover { color: var(--danger); }
+        .action-btn.edit:hover {
+            color: var(--primary);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger);
+        }
 
         /* Checkbox */
         .checkbox {
@@ -499,7 +528,8 @@
         }
 
         /* Responsive & Theme Variables Overrides */
-        :root, body {
+        :root,
+        body {
             --primary: #6366F1;
             --primary-hover: #4F46E5;
             --primary-light: #EEF2FF;
@@ -525,7 +555,8 @@
             --transition: all 0.18s ease;
         }
 
-        [data-theme="dark"] :root, [data-theme="dark"] body {
+        [data-theme="dark"] :root,
+        [data-theme="dark"] body {
             --text: var(--text-primary);
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
@@ -535,7 +566,8 @@
             --white: var(--bg-secondary);
         }
 
-        body, .page-content {
+        body,
+        .page-content {
             background-color: var(--bg) !important;
             color: var(--text) !important;
         }
@@ -552,6 +584,7 @@
             border-color: var(--primary) !important;
             color: #fff !important;
         }
+
         .btn-primary:hover {
             background-color: var(--primary-hover) !important;
             border-color: var(--primary-hover) !important;
@@ -665,11 +698,25 @@
                 min-width: 100px !important;
             }
 
-            .data-table tbody tr td:nth-child(2)::before { content: "ID:"; }
-            .data-table tbody tr td:nth-child(4)::before { content: "Model:"; }
-            .data-table tbody tr td:nth-child(5)::before { content: "Product:"; }
-            .data-table tbody tr td:nth-child(6)::before { content: "Quantity:"; }
-            .data-table tbody tr td:nth-child(7)::before { content: "Price:"; }
+            .data-table tbody tr td:nth-child(2)::before {
+                content: "ID:";
+            }
+
+            .data-table tbody tr td:nth-child(4)::before {
+                content: "Model:";
+            }
+
+            .data-table tbody tr td:nth-child(5)::before {
+                content: "Product:";
+            }
+
+            .data-table tbody tr td:nth-child(6)::before {
+                content: "Quantity:";
+            }
+
+            .data-table tbody tr td:nth-child(7)::before {
+                content: "Price:";
+            }
 
             /* Actions cell */
             .data-table tbody tr td:nth-child(8) {
@@ -685,248 +732,249 @@
 
 <body>
     <!-- Header -->
-     <div class="page-wrapper">
-    <div class="page-content">
-    <div class="page-header">
-        <div class="container">
-            <nav class="breadcrumb mb-2">
-                <a class="breadcrumb-item" href="#">Dashboard</a>
-                <span class="breadcrumb-item active">Stock Management</span>
-            </nav>
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <h1>Stock Management</h1>
-                <div class="d-flex gap-2">
-                    <button class="btn">
-                        <i class="fas fa-download"></i> Export
-                    </button>
-                    <button class="btn btn-primary">
-                        <i class="fas fa-plus" href="index.php/admin/stock/add"></i> Add Stock 
-                    </button>
+    <div class="page-wrapper">
+        <div class="page-content">
+            <div class="page-header">
+                <div class="container">
+                    <nav class="breadcrumb mb-2">
+                        <a class="breadcrumb-item" href="#">Dashboard</a>
+                        <span class="breadcrumb-item active">Stock Management</span>
+                    </nav>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <h1>Stock Management</h1>
+                        <div class="d-flex gap-2">
+                            <button class="btn">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                            <button class="btn btn-primary">
+                                <i class="fas fa-plus" href="index.php/admin/stock/add"></i> Add Stock
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="container">
+
+                    <?php
+                    $totalItems = count($stock);
+                    $totalQty = array_sum(array_map(fn($s) => $s->quantity, $stock));
+                    $totalValue = array_sum(array_map(fn($s) => $s->quantity * $s->price, $stock));
+                    $lowStockCount = count(array_filter($stock, fn($s) => $s->quantity > 0 && $s->quantity <= 10));
+                    $outOfStock = count(array_filter($stock, fn($s) => $s->quantity == 0));
+                    $inStockCount = count(array_filter($stock, fn($s) => $s->quantity > 10));
+                    ?>
+
+                    <!-- Stats -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3 col-sm-6">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-label">Total Products</div>
+                                        <div class="stat-value"><?= number_format($totalItems) ?></div>
+                                    </div>
+                                    <div class="stat-icon blue">
+                                        <i class="fas fa-box"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-label">Total Quantity</div>
+                                        <div class="stat-value"><?= number_format($totalQty) ?></div>
+                                    </div>
+                                    <div class="stat-icon green">
+                                        <i class="fas fa-cubes"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-label">Inventory Value</div>
+                                        <div class="stat-value">$<?= number_format($totalValue, 0) ?></div>
+                                    </div>
+                                    <div class="stat-icon yellow">
+                                        <i class="fas fa-dollar-sign"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="stat-card">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="stat-label">Low Stock Alerts</div>
+                                        <div class="stat-value"><?= $lowStockCount + $outOfStock ?></div>
+                                    </div>
+                                    <div class="stat-icon red">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table Card -->
+                    <div class="table-card">
+                        <div class="table-header">
+                            <h2>
+                                Inventory
+                                <span class="count"><?= $totalItems ?> items</span>
+                            </h2>
+                            <div class="toolbar">
+                                <div class="search-wrapper">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" class="search-input" id="searchInput" placeholder="Search..." onkeyup="filterTable()">
+                                </div>
+                                <button class="btn" onclick="exportCSV()">
+                                    <i class="fas fa-file-export"></i> Export
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Tabs -->
+                        <div class="filter-tabs">
+                            <div class="filter-tab active" onclick="filterStock('all', this)">
+                                All <span class="tab-count"><?= $totalItems ?></span>
+                            </div>
+                            <div class="filter-tab" onclick="filterStock('in-stock', this)">
+                                In Stock <span class="tab-count"><?= $inStockCount ?></span>
+                            </div>
+                            <div class="filter-tab" onclick="filterStock('low-stock', this)">
+                                Low Stock <span class="tab-count"><?= $lowStockCount ?></span>
+                            </div>
+                            <div class="filter-tab" onclick="filterStock('out-of-stock', this)">
+                                Out of Stock <span class="tab-count"><?= $outOfStock ?></span>
+                            </div>
+                        </div>
+
+                        <!-- Table -->
+                        <div style="overflow-x: auto;">
+                            <table class="data-table" id="stockTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;">
+                                            <input type="checkbox" class="checkbox" id="selectAll" onclick="toggleSelectAll()">
+                                        </th>
+                                        <th>ID</th>
+                                        <th>Brand</th>
+                                        <th>Model</th>
+                                        <th>Product</th>
+                                        <th>Quantity</th>
+                                        <th>Price</th>
+                                        <th style="width: 100px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                    $colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6'];
+                                    $i = 0;
+                                    foreach ($stock as $s) {
+                                        $qty = $s->quantity;
+                                        if ($qty == 0) {
+                                            $status = 'out-of-stock';
+                                        } elseif ($qty <= 10) {
+                                            $status = 'low-stock';
+                                        } else {
+                                            $status = 'in-stock';
+                                        }
+                                        $color = $colors[$i % count($colors)];
+                                        $initials = strtoupper(substr($s->brand_name, 0, 2));
+                                        $i++;
+                                    ?>
+                                        <tr data-status="<?= $status ?>">
+                                            <td><input type="checkbox" class="checkbox row-check"></td>
+                                            <td><span class="product-id"><?= str_pad($s->id, 4, '0', STR_PAD_LEFT) ?></span></td>
+                                            <td>
+                                                <div class="brand-cell">
+                                                    <div class="brand-logo" style="background: <?= $color ?>;"><?= $initials ?></div>
+                                                    <span class="brand-name"><?= htmlspecialchars($s->brand_name) ?></span>
+                                                </div>
+                                            </td>
+                                            <td><span class="model-text"><?= htmlspecialchars($s->model_number) ?></span></td>
+                                            <td>
+                                                <div class="product-name"><?= htmlspecialchars($s->product_name) ?></div>
+                                                <div class="product-sku">SKU: <?= htmlspecialchars($s->model_number) ?></div>
+                                            </td>
+                                            <td>
+                                                <span class="status-badge <?= $status ?>">
+                                                    <span class="status-dot"></span>
+                                                    <?= number_format($qty) ?>
+                                                </span>
+                                            </td>
+                                            <td><span class="price">$<?= number_format($s->price, 2) ?></span></td>
+                                            <td>
+                                                <div class="action-btns">
+
+                                                    <a href="<?= site_url('admin/stock/view/' . $s->id) ?>" class="action-btn" title="View">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+
+                                                    <a href="<?= site_url('admin/stock/edit/' . $s->id) ?>" class="action-btn edit" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+
+                                                    <a href="<?= site_url('admin/stock/delete/' . $s->id) ?>"
+                                                        class="action-btn delete"
+                                                        onclick="return confirm('Are you sure you want to delete this stock?')"
+                                                        title="Delete">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php } ?>
+
+                                    <?php if (empty($stock)) { ?>
+                                        <tr>
+                                            <td colspan="8">
+                                                <div class="empty-state">
+                                                    <i class="fas fa-box-open"></i>
+                                                    <h5>No items found</h5>
+                                                    <p>Add your first inventory item to get started.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php } ?>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="table-footer">
+                            <div class="table-info">
+                                Showing <strong>1-<?= min($totalItems, 10) ?></strong> of <strong><?= $totalItems ?></strong> items
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <select class="btn" style="padding: 0.375rem 0.75rem;">
+                                    <option>10 per page</option>
+                                    <option>25 per page</option>
+                                    <option>50 per page</option>
+                                </select>
+                                <div class="pagination">
+                                    <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                                    <button class="page-btn active">1</button>
+                                    <button class="page-btn">2</button>
+                                    <button class="page-btn">3</button>
+                                    <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Main Content -->
-    <div class="main-content">
-        <div class="container">
-
-            <?php
-                $totalItems = count($stock);
-                $totalQty = array_sum(array_map(fn($s) => $s->quantity, $stock));
-                $totalValue = array_sum(array_map(fn($s) => $s->quantity * $s->price, $stock));
-                $lowStockCount = count(array_filter($stock, fn($s) => $s->quantity > 0 && $s->quantity <= 10));
-                $outOfStock = count(array_filter($stock, fn($s) => $s->quantity == 0));
-                $inStockCount = count(array_filter($stock, fn($s) => $s->quantity > 10));
-            ?>
-
-            <!-- Stats -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-3 col-sm-6">
-                    <div class="stat-card">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="stat-label">Total Products</div>
-                                <div class="stat-value"><?= number_format($totalItems) ?></div>
-                            </div>
-                            <div class="stat-icon blue">
-                                <i class="fas fa-box"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <div class="stat-card">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="stat-label">Total Quantity</div>
-                                <div class="stat-value"><?= number_format($totalQty) ?></div>
-                            </div>
-                            <div class="stat-icon green">
-                                <i class="fas fa-cubes"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <div class="stat-card">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="stat-label">Inventory Value</div>
-                                <div class="stat-value">$<?= number_format($totalValue, 0) ?></div>
-                            </div>
-                            <div class="stat-icon yellow">
-                                <i class="fas fa-dollar-sign"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-3 col-sm-6">
-                    <div class="stat-card">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="stat-label">Low Stock Alerts</div>
-                                <div class="stat-value"><?= $lowStockCount + $outOfStock ?></div>
-                            </div>
-                            <div class="stat-icon red">
-                                <i class="fas fa-exclamation-triangle"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Table Card -->
-            <div class="table-card">
-                <div class="table-header">
-                    <h2>
-                        Inventory
-                        <span class="count"><?= $totalItems ?> items</span>
-                    </h2>
-                    <div class="toolbar">
-                        <div class="search-wrapper">
-                            <i class="fas fa-search"></i>
-                            <input type="text" class="search-input" id="searchInput" placeholder="Search..." onkeyup="filterTable()">
-                        </div>
-                        <button class="btn" onclick="exportCSV()">
-                            <i class="fas fa-file-export"></i> Export
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Filter Tabs -->
-                <div class="filter-tabs">
-                    <div class="filter-tab active" onclick="filterStock('all', this)">
-                        All <span class="tab-count"><?= $totalItems ?></span>
-                    </div>
-                    <div class="filter-tab" onclick="filterStock('in-stock', this)">
-                        In Stock <span class="tab-count"><?= $inStockCount ?></span>
-                    </div>
-                    <div class="filter-tab" onclick="filterStock('low-stock', this)">
-                        Low Stock <span class="tab-count"><?= $lowStockCount ?></span>
-                    </div>
-                    <div class="filter-tab" onclick="filterStock('out-of-stock', this)">
-                        Out of Stock <span class="tab-count"><?= $outOfStock ?></span>
-                    </div>
-                </div>
-
-                <!-- Table -->
-                <div style="overflow-x: auto;">
-                    <table class="data-table" id="stockTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px;">
-                                    <input type="checkbox" class="checkbox" id="selectAll" onclick="toggleSelectAll()">
-                                </th>
-                                <th>ID</th>
-                                <th>Brand</th>
-                                <th>Model</th>
-                                <th>Product</th>
-                                <th>Quantity</th>
-                                <th>Price</th>
-                                <th style="width: 100px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php
-                            $colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#14b8a6'];
-                            $i = 0;
-                            foreach ($stock as $s) {
-                                $qty = $s->quantity;
-                                if ($qty == 0) {
-                                    $status = 'out-of-stock';
-                                } elseif ($qty <= 10) {
-                                    $status = 'low-stock';
-                                } else {
-                                    $status = 'in-stock';
-                                }
-                                $color = $colors[$i % count($colors)];
-                                $initials = strtoupper(substr($s->brand_name, 0, 2));
-                                $i++;
-                            ?>
-                            <tr data-status="<?= $status ?>">
-                                <td><input type="checkbox" class="checkbox row-check"></td>
-                                <td><span class="product-id"><?= str_pad($s->id, 4, '0', STR_PAD_LEFT) ?></span></td>
-                                <td>
-                                    <div class="brand-cell">
-                                        <div class="brand-logo" style="background: <?= $color ?>;"><?= $initials ?></div>
-                                        <span class="brand-name"><?= htmlspecialchars($s->brand_name) ?></span>
-                                    </div>
-                                </td>
-                                <td><span class="model-text"><?= htmlspecialchars($s->model_number) ?></span></td>
-                                <td>
-                                    <div class="product-name"><?= htmlspecialchars($s->product_name) ?></div>
-                                    <div class="product-sku">SKU: <?= htmlspecialchars($s->model_number) ?></div>
-                                </td>
-                                <td>
-                                    <span class="status-badge <?= $status ?>">
-                                        <span class="status-dot"></span>
-                                        <?= number_format($qty) ?>
-                                    </span>
-                                </td>
-                                <td><span class="price">$<?= number_format($s->price, 2) ?></span></td>
-                                <td>
-                                  <div class="action-btns">
-
-    <a href="<?= site_url('admin/stock/view/'.$s->id) ?>" class="action-btn" title="View">
-        <i class="fas fa-eye"></i>
-    </a>
-
-    <a href="<?= site_url('admin/stock/edit/'.$s->id) ?>" class="action-btn edit" title="Edit">
-        <i class="fas fa-edit"></i>
-    </a>
-
-    <a href="<?= site_url('admin/stock/delete/'.$s->id) ?>" 
-       class="action-btn delete"
-       onclick="return confirm('Are you sure you want to delete this stock?')"
-       title="Delete">
-        <i class="fas fa-trash"></i>
-    </a>
-
-</div>
-                                </td>
-                            </tr>
-                            <?php } ?>
-
-                            <?php if (empty($stock)) { ?>
-                            <tr>
-                                <td colspan="8">
-                                    <div class="empty-state">
-                                        <i class="fas fa-box-open"></i>
-                                        <h5>No items found</h5>
-                                        <p>Add your first inventory item to get started.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                            <?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Footer -->
-                <div class="table-footer">
-                    <div class="table-info">
-                        Showing <strong>1-<?= min($totalItems, 10) ?></strong> of <strong><?= $totalItems ?></strong> items
-                    </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <select class="btn" style="padding: 0.375rem 0.75rem;">
-                            <option>10 per page</option>
-                            <option>25 per page</option>
-                            <option>50 per page</option>
-                        </select>
-                        <div class="pagination">
-                            <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
-                            <button class="page-btn active">1</button>
-                            <button class="page-btn">2</button>
-                            <button class="page-btn">3</button>
-                            <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>     </div>
     </div>
 
     <script>
@@ -940,7 +988,7 @@
         function filterStock(status, tab) {
             document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
-            
+
             document.querySelectorAll('#stockTable tbody tr').forEach(row => {
                 row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
             });
@@ -969,7 +1017,9 @@
                 if (cols.length) csv.push(cols.join(','));
             });
 
-            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const blob = new Blob([csv.join('\n')], {
+                type: 'text/csv'
+            });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = 'stock_export.csv';
@@ -977,4 +1027,5 @@
         }
     </script>
 </body>
+
 </html>

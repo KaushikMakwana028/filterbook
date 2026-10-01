@@ -809,9 +809,17 @@ $buildPageUrl = static function ($page, $adminId, $searchValue) {
             min-width: 80px !important;
         }
 
-        .acd-table tbody tr td:nth-child(3)::before { content: "Mobile:"; }
-        .acd-table tbody tr td:nth-child(4)::before { content: "Address:"; }
-        .acd-table tbody tr td:nth-child(5)::before { content: "Orders:"; }
+        .acd-table tbody tr td:nth-child(3)::before {
+            content: "Mobile:";
+        }
+
+        .acd-table tbody tr td:nth-child(4)::before {
+            content: "Address:";
+        }
+
+        .acd-table tbody tr td:nth-child(5)::before {
+            content: "Orders:";
+        }
     }
 </style>
 
@@ -931,7 +939,7 @@ $buildPageUrl = static function ($page, $adminId, $searchValue) {
                             $nameParts = explode(' ', trim($customer->name ?? 'U'));
                             $initials = strtoupper(
                                 substr($nameParts[0] ?? '', 0, 1) .
-                                substr($nameParts[1] ?? '', 0, 1)
+                                    substr($nameParts[1] ?? '', 0, 1)
                             );
                             $initials = $initials ?: 'U';
                             $totalOrders = (int) ($customer->total_orders ?? 0);
@@ -1002,16 +1010,16 @@ $buildPageUrl = static function ($page, $adminId, $searchValue) {
                 $prev_p = null;
                 foreach ($pages_shown as $p):
                     if ($prev_p !== null && $p - $prev_p > 1):
-                        ?>
+                ?>
                         <span style="padding:0 4px;color:var(--ink-4);font-size:14px;line-height:36px;">…</span>
-                        <?php
+                    <?php
                     endif;
                     ?>
                     <a href="<?= $buildPageUrl($p, (int) ($adminAccount->id ?? 0), $searchValue); ?>"
                         class="acd-page <?= $p === $currentPage ? 'active' : ''; ?>">
                         <?= $p; ?>
                     </a>
-                    <?php
+                <?php
                     $prev_p = $p;
                 endforeach;
                 ?>

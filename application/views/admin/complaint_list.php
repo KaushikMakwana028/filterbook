@@ -372,14 +372,37 @@
                 letter-spacing: 0.03em;
             }
 
-            .cp-avatar.purple { background: linear-gradient(135deg, #818cf8, #6366f1); }
-            .cp-avatar.teal { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
-            .cp-avatar.rose { background: linear-gradient(135deg, #fb7185, #e11d48); }
-            .cp-avatar.amber { background: linear-gradient(135deg, #fbbf24, #d97706); }
-            .cp-avatar.blue { background: linear-gradient(135deg, #60a5fa, #2563eb); }
-            .cp-avatar.emerald { background: linear-gradient(135deg, #34d399, #059669); }
-            .cp-avatar.violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
-            .cp-avatar.cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); }
+            .cp-avatar.purple {
+                background: linear-gradient(135deg, #818cf8, #6366f1);
+            }
+
+            .cp-avatar.teal {
+                background: linear-gradient(135deg, #2dd4bf, #0d9488);
+            }
+
+            .cp-avatar.rose {
+                background: linear-gradient(135deg, #fb7185, #e11d48);
+            }
+
+            .cp-avatar.amber {
+                background: linear-gradient(135deg, #fbbf24, #d97706);
+            }
+
+            .cp-avatar.blue {
+                background: linear-gradient(135deg, #60a5fa, #2563eb);
+            }
+
+            .cp-avatar.emerald {
+                background: linear-gradient(135deg, #34d399, #059669);
+            }
+
+            .cp-avatar.violet {
+                background: linear-gradient(135deg, #a78bfa, #7c3aed);
+            }
+
+            .cp-avatar.cyan {
+                background: linear-gradient(135deg, #22d3ee, #0891b2);
+            }
 
             .cp-customer-name {
                 font-weight: 600;
@@ -500,10 +523,12 @@
                 background-color: rgba(217, 119, 6, 0.16) !important;
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D97706' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
             }
+
             [data-theme="dark"] select.cp-status-approved {
                 background-color: rgba(5, 150, 105, 0.16) !important;
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
             }
+
             [data-theme="dark"] select.cp-status-reject {
                 background-color: rgba(220, 38, 38, 0.16) !important;
                 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23DC2626' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
@@ -548,8 +573,13 @@
                 color: var(--danger);
             }
 
-            [data-theme="dark"] .cp-act-btn.view:hover { background: rgba(37, 99, 235, 0.16); }
-            [data-theme="dark"] .cp-act-btn.delete:hover { background: rgba(220, 38, 38, 0.16); }
+            [data-theme="dark"] .cp-act-btn.view:hover {
+                background: rgba(37, 99, 235, 0.16);
+            }
+
+            [data-theme="dark"] .cp-act-btn.delete:hover {
+                background: rgba(220, 38, 38, 0.16);
+            }
 
             /* ──────────────────────────────────────
                FOOTER / PAGINATION
@@ -761,7 +791,8 @@
 
                 /* Show Customer details cell at top of mobile card */
                 .cp-table tbody tr.cp-data-row td:nth-child(1) {
-                    display: none; /* Hide # column */
+                    display: none;
+                    /* Hide # column */
                 }
 
                 .cp-table tbody tr.cp-data-row td:nth-child(2) {
@@ -800,10 +831,21 @@
                     margin-top: 2px;
                 }
 
-                .cp-table tbody tr.cp-data-row td:nth-child(3)::before { content: "Product:"; }
-                .cp-table tbody tr.cp-data-row td:nth-child(4)::before { content: "Issue:"; }
-                .cp-table tbody tr.cp-data-row td:nth-child(5)::before { content: "Details:"; }
-                .cp-table tbody tr.cp-data-row td:nth-child(6)::before { content: "Status:"; }
+                .cp-table tbody tr.cp-data-row td:nth-child(3)::before {
+                    content: "Product:";
+                }
+
+                .cp-table tbody tr.cp-data-row td:nth-child(4)::before {
+                    content: "Issue:";
+                }
+
+                .cp-table tbody tr.cp-data-row td:nth-child(5)::before {
+                    content: "Details:";
+                }
+
+                .cp-table tbody tr.cp-data-row td:nth-child(6)::before {
+                    content: "Status:";
+                }
 
                 .cp-details-box {
                     max-width: 100%;
@@ -927,112 +969,112 @@
                 <!-- Table Card -->
                 <div class="cp-table-card">
                     <div class="cp-table-wrap">
-                    <table class="cp-table" id="cpTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 50px">#</th>
-                                <th>Customer</th>
-                                <th>Product</th>
-                                <th>Issue</th>
-                                <th>Details</th>
-                                <th>Status</th>
-                                <th style="text-align: right">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cpTableBody">
-                            <?php if (!empty($complaints)): ?>
-                                <?php foreach ($complaints as $index => $complaint):
-                                    $rawStatus = (int) $complaint->status;
-                                    $statusKey = 'approved';
-                                    if ($rawStatus === 1) {
-                                        $statusKey = 'pending';
-                                    } elseif ($rawStatus === 3) {
-                                        $statusKey = 'reject';
-                                    }
-                                    $initials = strtoupper(substr(trim($complaint->name), 0, 2));
-                                    $colorClass = $avatarColors[$index % count($avatarColors)];
-                                    $searchData = strtolower($complaint->name . ' ' . $complaint->mobile . ' ' . $complaint->area . ' ' . $complaint->product_name . ' ' . $complaint->serial_number . ' ' . $complaint->issue . ' ' . $complaint->complain_details);
-                                ?>
-                                    <tr class="cp-data-row" data-search="<?= htmlspecialchars($searchData) ?>" data-status="<?= $statusKey ?>">
-                                        <td data-label="#"><span class="cp-row-num"><?= $index + 1 ?></span></td>
-                                        <td data-label="Customer">
-                                            <div class="cp-customer-cell">
-                                                <div class="cp-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
-                                                <div>
-                                                    <span class="cp-customer-name"><?= htmlspecialchars($complaint->name) ?></span>
-                                                    <div class="cp-customer-meta"><i class="bx bx-phone"></i> <?= htmlspecialchars($complaint->mobile) ?></div>
-                                                    <div class="cp-customer-meta"><i class="bx bx-map"></i> <?= htmlspecialchars($complaint->area) ?></div>
+                        <table class="cp-table" id="cpTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px">#</th>
+                                    <th>Customer</th>
+                                    <th>Product</th>
+                                    <th>Issue</th>
+                                    <th>Details</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cpTableBody">
+                                <?php if (!empty($complaints)): ?>
+                                    <?php foreach ($complaints as $index => $complaint):
+                                        $rawStatus = (int) $complaint->status;
+                                        $statusKey = 'approved';
+                                        if ($rawStatus === 1) {
+                                            $statusKey = 'pending';
+                                        } elseif ($rawStatus === 3) {
+                                            $statusKey = 'reject';
+                                        }
+                                        $initials = strtoupper(substr(trim($complaint->name), 0, 2));
+                                        $colorClass = $avatarColors[$index % count($avatarColors)];
+                                        $searchData = strtolower($complaint->name . ' ' . $complaint->mobile . ' ' . $complaint->area . ' ' . $complaint->product_name . ' ' . $complaint->serial_number . ' ' . $complaint->issue . ' ' . $complaint->complain_details);
+                                    ?>
+                                        <tr class="cp-data-row" data-search="<?= htmlspecialchars($searchData) ?>" data-status="<?= $statusKey ?>">
+                                            <td data-label="#"><span class="cp-row-num"><?= $index + 1 ?></span></td>
+                                            <td data-label="Customer">
+                                                <div class="cp-customer-cell">
+                                                    <div class="cp-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
+                                                    <div>
+                                                        <span class="cp-customer-name"><?= htmlspecialchars($complaint->name) ?></span>
+                                                        <div class="cp-customer-meta"><i class="bx bx-phone"></i> <?= htmlspecialchars($complaint->mobile) ?></div>
+                                                        <div class="cp-customer-meta"><i class="bx bx-map"></i> <?= htmlspecialchars($complaint->area) ?></div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td data-label="Product">
-                                            <div class="cp-product-name"><?= htmlspecialchars($complaint->product_name) ?></div>
-                                            <div class="cp-product-model"><i class="bx bx-chip"></i> <?= htmlspecialchars($complaint->serial_number) ?></div>
-                                        </td>
-                                        <td data-label="Issue">
-                                            <span class="cp-issue-badge">
-                                                <i class="bx bx-error-circle"></i>
-                                                <?= htmlspecialchars($complaint->issue) ?>
-                                            </span>
-                                        </td>
-                                        <td data-label="Details">
-                                            <?php $details = trim((string) $complaint->complain_details); ?>
-                                            <?php if (!empty($details)): ?>
-                                                <div class="cp-details-box"><?= nl2br(htmlspecialchars($details)) ?></div>
-                                            <?php else: ?>
-                                                <span class="cp-details-empty">No details provided</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td data-label="Status">
-                                            <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>">
-                                                <input type="hidden" name="redirect" value="list">
-                                                <select name="status" class="cp-status-select cp-status-<?= $statusKey ?>" onchange="this.form.submit()">
-                                                    <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                                    <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
-                                                    <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
-                                                </select>
-                                            </form>
-                                        </td>
-                                        <td data-label="Actions">
-                                            <div class="cp-actions">
-                                                <a href="<?= site_url('admin/complaint/view/' . (int) $complaint->id) ?>" class="cp-act-btn view" title="View Details">
-                                                    <i class="bx bx-show"></i>
-                                                </a>
-                                                <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="cp-act-btn delete" onclick="return confirm('Are you sure you want to delete this complaint?')" title="Delete">
-                                                    <i class="bx bx-trash"></i>
-                                                </a>
+                                            </td>
+                                            <td data-label="Product">
+                                                <div class="cp-product-name"><?= htmlspecialchars($complaint->product_name) ?></div>
+                                                <div class="cp-product-model"><i class="bx bx-chip"></i> <?= htmlspecialchars($complaint->serial_number) ?></div>
+                                            </td>
+                                            <td data-label="Issue">
+                                                <span class="cp-issue-badge">
+                                                    <i class="bx bx-error-circle"></i>
+                                                    <?= htmlspecialchars($complaint->issue) ?>
+                                                </span>
+                                            </td>
+                                            <td data-label="Details">
+                                                <?php $details = trim((string) $complaint->complain_details); ?>
+                                                <?php if (!empty($details)): ?>
+                                                    <div class="cp-details-box"><?= nl2br(htmlspecialchars($details)) ?></div>
+                                                <?php else: ?>
+                                                    <span class="cp-details-empty">No details provided</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td data-label="Status">
+                                                <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>">
+                                                    <input type="hidden" name="redirect" value="list">
+                                                    <select name="status" class="cp-status-select cp-status-<?= $statusKey ?>" onchange="this.form.submit()">
+                                                        <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
+                                                        <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
+                                                        <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td data-label="Actions">
+                                                <div class="cp-actions">
+                                                    <a href="<?= site_url('admin/complaint/view/' . (int) $complaint->id) ?>" class="cp-act-btn view" title="View Details">
+                                                        <i class="bx bx-show"></i>
+                                                    </a>
+                                                    <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="cp-act-btn delete" onclick="return confirm('Are you sure you want to delete this complaint?')" title="Delete">
+                                                        <i class="bx bx-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr class="cp-empty-row">
+                                        <td colspan="7">
+                                            <div class="cp-empty">
+                                                <div class="cp-empty-icon"><i class="bx bx-message-square-x"></i></div>
+                                                <h4>No Complaints Found</h4>
+                                                <p>When customers submit complaints, they will appear here for you to manage and resolve.</p>
                                             </div>
                                         </td>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php else: ?>
-                                <tr class="cp-empty-row">
-                                    <td colspan="7">
-                                        <div class="cp-empty">
-                                            <div class="cp-empty-icon"><i class="bx bx-message-square-x"></i></div>
-                                            <h4>No Complaints Found</h4>
-                                            <p>When customers submit complaints, they will appear here for you to manage and resolve.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- No Results -->
-                <div class="cp-no-results" id="cpNoResults" style="display: none;">
-                    <i class="bx bx-search-alt"></i>
-                    No complaints match your search or filter criteria.
-                </div>
-
-                <!-- Pagination -->
-                <?php if (!empty($complaints)): ?>
-                    <div class="cp-pagination-wrap" id="cpPaginationWrap">
-                        <div class="cp-pagination-info" id="cpPaginationInfo"></div>
-                        <div class="cp-pagination" id="cpPagination"></div>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
                     </div>
-                <?php endif; ?>
+
+                    <!-- No Results -->
+                    <div class="cp-no-results" id="cpNoResults" style="display: none;">
+                        <i class="bx bx-search-alt"></i>
+                        No complaints match your search or filter criteria.
+                    </div>
+
+                    <!-- Pagination -->
+                    <?php if (!empty($complaints)): ?>
+                        <div class="cp-pagination-wrap" id="cpPaginationWrap">
+                            <div class="cp-pagination-info" id="cpPaginationInfo"></div>
+                            <div class="cp-pagination" id="cpPagination"></div>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

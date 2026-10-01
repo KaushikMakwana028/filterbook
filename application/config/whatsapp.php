@@ -1,0 +1,4 @@
+<?php
+$config['whatsapp_phone_number_id'] = '1147277541792683';  
+$config['whatsapp_access_token']    = 'EAAOVQGlfCXYBRXxv3r2MWPjwFYtLNkeP3JCSX6QbYvP3ZBr8uZCfLE9XvQ6Wd5FnkjULg1VSOZBvzZBEg4EE2qg4XNsWfXWWYK150xm1ZA64bB7GPlJ4sfMQBAWTm9n7fQNiwQa0xsc9pndqM5QooZAZAZBeKedJIOdmpOUNMYIS3nNSeRZAGZA3BCNZBagY8TnXQZBNgQZDZD';
+?>

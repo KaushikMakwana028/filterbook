@@ -928,7 +928,7 @@
                                         $bgColor = $avatarColors[$index % count($avatarColors)];
                                         $initials = strtoupper(substr(trim($row->name), 0, 2));
                                         $slug = url_title($row->name, '-', TRUE);
-                                        ?>
+                                    ?>
                                         <tr class="ct-data-row">
                                             <td><span class="ct-row-num"></span></td>
                                             <td>
@@ -1023,7 +1023,7 @@
     </div>
 </div>
 <script>
-    (function () {
+    (function() {
         let currentPage = 1;
         let searchQuery = '';
 
@@ -1113,29 +1113,32 @@
             btn.className = 'ct-page-btn' + (extraClass ? ' ' + extraClass : '') + (!page ? ' disabled' : '');
             btn.innerHTML = label;
             if (page && extraClass !== 'active') {
-                btn.onclick = function () {
+                btn.onclick = function() {
                     currentPage = page;
                     render();
-                    document.querySelector('.ct-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelector('.ct-card').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
                 };
             }
             paginationDiv.appendChild(btn);
         }
 
-        searchInput.addEventListener('input', function () {
+        searchInput.addEventListener('input', function() {
             searchQuery = this.value.toLowerCase().trim();
             currentPage = 1;
             render();
         });
 
-        perPageSelect.addEventListener('change', function () {
+        perPageSelect.addEventListener('change', function() {
             currentPage = 1;
             render();
         });
 
         // Delete modal
         document.querySelectorAll('.ct-delete-trigger').forEach(btn => {
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function() {
                 const id = this.getAttribute('data-id');
                 const name = this.getAttribute('data-name');
                 document.getElementById('ctDeleteName').textContent = '"' + name + '"';
@@ -1144,15 +1147,15 @@
             });
         });
 
-        window.ctCloseDeleteModal = function () {
+        window.ctCloseDeleteModal = function() {
             document.getElementById('ctDeleteModal').classList.remove('show');
         };
 
-        document.getElementById('ctDeleteModal').addEventListener('click', function (e) {
+        document.getElementById('ctDeleteModal').addEventListener('click', function(e) {
             if (e.target === this) ctCloseDeleteModal();
         });
 
-        document.addEventListener('keydown', function (e) {
+        document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') ctCloseDeleteModal();
         });
 

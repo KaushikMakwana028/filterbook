@@ -1854,6 +1854,7 @@
         border: none !important;
         padding: 0 !important;
     }
+
     .catalog-page .page-header h1 {
         font-size: 1.625rem !important;
         font-weight: 700 !important;
@@ -1862,6 +1863,7 @@
         margin: 0 !important;
         line-height: 1.2 !important;
     }
+
     .catalog-page .page-header p {
         font-size: 0.875rem !important;
         color: var(--text-secondary) !important;
@@ -1885,20 +1887,24 @@
         text-decoration: none !important;
         border: none !important;
     }
+
     .catalog-page .btn-primary {
         background: var(--primary) !important;
         color: var(--white) !important;
         box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3) !important;
     }
+
     .catalog-page .btn-primary:hover {
         background: var(--primary-hover) !important;
         color: var(--white) !important;
     }
+
     .catalog-page .btn-secondary {
         background: var(--white) !important;
         color: var(--text) !important;
         border: 1px solid var(--border) !important;
     }
+
     .catalog-page .btn-secondary:hover {
         background: var(--bg) !important;
         border-color: #D1D5DB !important;
@@ -1926,6 +1932,7 @@
         color: var(--text) !important;
         transition: all 0.18s ease !important;
     }
+
     #searchInput:focus {
         outline: none !important;
         border-color: var(--primary) !important;
@@ -1937,10 +1944,12 @@
         width: 100% !important;
         border-collapse: collapse !important;
     }
+
     .table-card thead {
         background: var(--bg) !important;
         border-bottom: 1px solid var(--border) !important;
     }
+
     .table-card thead th {
         padding: 0.75rem 1.25rem !important;
         text-align: left !important;
@@ -1952,14 +1961,17 @@
         white-space: nowrap !important;
         border: none !important;
     }
+
     .table-card tbody tr {
         border-bottom: 1px solid var(--border-light) !important;
         background: var(--white) !important;
         transition: all 0.18s ease !important;
     }
+
     .table-card tbody tr:hover {
         background: var(--bg) !important;
     }
+
     .table-card tbody td {
         padding: 1rem 1.25rem !important;
         font-size: 0.875rem !important;
@@ -1979,14 +1991,17 @@
         flex-wrap: wrap !important;
         gap: 0.75rem !important;
     }
+
     .table-info {
         font-size: 0.8125rem !important;
         color: var(--text-secondary) !important;
     }
+
     .table-info strong {
         color: var(--text) !important;
         font-weight: 600 !important;
     }
+
     .page-btn {
         min-width: 2rem !important;
         height: 2rem !important;
@@ -2005,11 +2020,13 @@
         font-family: inherit !important;
         text-decoration: none !important;
     }
+
     .page-btn:hover:not(.active):not(:disabled) {
         background: var(--bg) !important;
         border-color: #D1D5DB !important;
         color: var(--text) !important;
     }
+
     .page-btn.active {
         background: var(--primary) !important;
         border-color: var(--primary) !important;

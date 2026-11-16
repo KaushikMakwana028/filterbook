@@ -239,11 +239,12 @@
             <span class="info-label">Payment Method</span>
             <span class="info-value">
                 <span class="badge badge-success">
-                    <?= (int)$order->payment_type === 1 ? 'EMI' : 'Cash' ?>
+                    <!-- <?= (int)$order->payment_type === 1 ? 'EMI' : 'Cash' ?> -->
+                    Cash
                 </span>
             </span>
         </div>
-        <?php if ((int)$order->payment_type === 1): ?>
+        <!-- <?php if ((int)$order->payment_type === 1): ?>
             <div class="info-row">
                 <span class="info-label">Down Payment</span>
                 <span class="info-value">₹<?= number_format($order->down_payment, 2) ?></span>
@@ -256,7 +257,7 @@
                 <span class="info-label">EMI Duration</span>
                 <span class="info-value"><?= $order->emi_duration ?> Months</span>
             </div>
-        <?php endif; ?>
+        <?php endif; ?> -->
     </div>
 
     <!-- Customer Card -->
@@ -312,7 +313,7 @@
     <?php endif; ?>
 
     <!-- EMI Log Card -->
-    <?php if ((int)$order->payment_type === 1 && !empty($emis)): ?>
+    <!-- <?php if ((int)$order->payment_type === 1 && !empty($emis)): ?>
         <div class="card">
             <div class="card-title">
                 <i class="fa-solid fa-credit-card"></i> EMI Payments
@@ -342,7 +343,7 @@
                 </tbody>
             </table>
         </div>
-    <?php endif; ?>
+    <?php endif; ?> -->
 
     <!-- Raise Complaint Button -->
     <a href="<?= site_url('complaint/' . $order->customer_id . '?order_id=' . $order->id) ?>" class="btn-complaint">

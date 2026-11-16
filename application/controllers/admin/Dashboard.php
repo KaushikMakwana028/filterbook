@@ -28,6 +28,7 @@ class Dashboard extends CI_Controller
             redirect(site_url('super-admin/dashboard'));
         }
 
+        /*
         // ✅ Expired - redirect to plan page with alert, NO logout
         if (!empty($admin['plan_expired'])) {
             $this->session->set_flashdata('plan_expired', true);
@@ -40,6 +41,7 @@ class Dashboard extends CI_Controller
         }
 
         $this->subscription_guard->enforce((int) $admin['id']);
+        */
     }
 
 
@@ -47,14 +49,16 @@ class Dashboard extends CI_Controller
     public function index()
     {
         $store_id = $this->session->userdata('admin')['id'];
-        $this->data['upcoming_emi'] = $this->dashboard_model->get_upcoming_emi($store_id);
+        // $this->data['upcoming_emi'] = $this->dashboard_model->get_upcoming_emi($store_id);
+        $this->data['upcoming_emi'] = [];
 
 
         $this->data['upcoming_services'] = $this->dashboard_model->get_upcoming_services($store_id);
         $this->data['upcoming_amc_expiry'] = $this->dashboard_model->get_upcoming_amc_expiry($store_id);
         $this->data['latest_complaints'] = $this->dashboard_model->get_latest_complaints($store_id, 3);
         $this->data['customers'] = $this->general_model->getCount('customers', array('store_id' => $store_id));
-        $this->data['plan_status'] = $this->Plan_model->get_plan_status($store_id);
+        // $this->data['plan_status'] = $this->Plan_model->get_plan_status($store_id);
+        $this->data['plan_status'] = null;
         $start_date = date('Y-m-01');
         $end_date = date('Y-m-t');
 
@@ -98,10 +102,13 @@ class Dashboard extends CI_Controller
         $service_counts = $this->general_model->getServiceStatusCountsThisMonth($store_id);
         $this->data['thismonth_pending_services'] = $service_counts['pending_services'];
         $this->data['thismonth_fulfilled_services'] = $service_counts['fulfilled_services'];
-        $emi_counts = $this->general_model->getEmiStatusCountsThisMonth($store_id);
-        $this->data['thismonth_emi_customers'] = $emi_counts['emi_customers'];
-        $this->data['thismonth_pending_emis'] = $emi_counts['pending_emis'];
-        $this->data['thismonth_paid_emis'] = $emi_counts['paid_emis'];
+        // $emi_counts = $this->general_model->getEmiStatusCountsThisMonth($store_id);
+        // $this->data['thismonth_emi_customers'] = $emi_counts['emi_customers'];
+        // $this->data['thismonth_pending_emis'] = $emi_counts['pending_emis'];
+        // $this->data['thismonth_paid_emis'] = $emi_counts['paid_emis'];
+        $this->data['thismonth_emi_customers'] = 0;
+        $this->data['thismonth_pending_emis'] = 0;
+        $this->data['thismonth_paid_emis'] = 0;
         $current_year = date('Y');
 
         $salesSummary = $this->dashboard_model->get_sales_summary($store_id);
@@ -132,7 +139,8 @@ class Dashboard extends CI_Controller
         $this->data['monthly_orders'] = $monthly_orders;
         $this->data['monthly_revenue'] = $monthly_revenue;
         $this->data['monthly_profit'] = $monthly_profit;
-        $this->data['plan_summary'] = $this->Plan_model->get_plan_summary($store_id);
+        // $this->data['plan_summary'] = $this->Plan_model->get_plan_summary($store_id);
+        $this->data['plan_summary'] = [];
 
         $this->load->view('admin/header');
 

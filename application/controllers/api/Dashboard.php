@@ -169,6 +169,7 @@ class Dashboard extends CI_Controller
 
     $storeId = (int) $user->id;
 
+    /*
     // ✅ Get latest active/trial plan
     $plan = $this->db
         ->from('user_subscriptions')
@@ -208,11 +209,14 @@ class Dashboard extends CI_Controller
             }
         }
     }
+    */
+    $expireMessage = '';
 
     $startDate = date('Y-m-01');
     $endDate   = date('Y-m-t');
 
-    $upcomingEmi       = $this->dashboard_model->get_upcoming_emi($storeId);
+    // $upcomingEmi       = $this->dashboard_model->get_upcoming_emi($storeId);
+    $upcomingEmi       = [];
     $upcomingServices  = $this->dashboard_model->get_upcoming_services($storeId);
     $upcomingAmcExpiry = $this->dashboard_model->get_upcoming_amc_expiry($storeId);
     $latestComplaints  = $this->dashboard_model->get_latest_complaints($storeId, 3);
@@ -267,7 +271,8 @@ class Dashboard extends CI_Controller
     );
 
     $serviceCounts = $this->general_model->getServiceStatusCountsThisMonth($storeId);
-    $emiCounts     = $this->general_model->getEmiStatusCountsThisMonth($storeId);
+    // $emiCounts     = $this->general_model->getEmiStatusCountsThisMonth($storeId);
+    $emiCounts     = ['emi_customers' => 0, 'pending_emis' => 0, 'paid_emis' => 0];
 
     return $this->respond([
         'code'   => 200,
@@ -275,9 +280,9 @@ class Dashboard extends CI_Controller
         'message' => 'Dashboard data fetched successfully.',
 
         // ✅ Plan expiry warning
-       'plan_expire_warning' => [
-    'message' => $expireMessage,
-],
+        // 'plan_expire_warning' => [
+        //     'message' => $expireMessage,
+        // ],
 
         'data' => [
 
@@ -307,13 +312,13 @@ class Dashboard extends CI_Controller
                 'this_month_services'           => (int) $this->general_model->getServiceCountThisMonth($storeId),
                 'this_month_pending_services'   => (int) $serviceCounts['pending_services'],
                 'this_month_fulfilled_services' => (int) $serviceCounts['fulfilled_services'],
-                'this_month_emi_customers'      => (int) $emiCounts['emi_customers'],
-                'this_month_pending_emis'       => (int) $emiCounts['pending_emis'],
-                'this_month_paid_emis'          => (int) $emiCounts['paid_emis'],
+                // 'this_month_emi_customers'      => (int) $emiCounts['emi_customers'],
+                // 'this_month_pending_emis'       => (int) $emiCounts['pending_emis'],
+                // 'this_month_paid_emis'          => (int) $emiCounts['paid_emis'],
             ],
 
             'upcoming' => [
-                'emi'        => $this->mapUpcomingEmi($upcomingEmi),
+                // 'emi'        => $this->mapUpcomingEmi($upcomingEmi),
                 'services'   => $this->mapUpcomingServices($upcomingServices),
                 'amc_expiry' => $this->mapUpcomingAmc($upcomingAmcExpiry),
             ],

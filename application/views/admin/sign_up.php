@@ -6,24 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="<?= base_url('assets/images/favicon-32x32.png') ?>" type="image/png">
 
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/css/icons.css') ?>" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/css/intlTelInput.css" />
 
     <style>
         :root {
-            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.95);
-            --input-focus: #764ba2;
+            --primary-gradient: linear-gradient(135deg, #0690ec 0%, #1766d6 100%);
+            --glass-bg: #ffffff;
+            --input-focus: #0a9bf5;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: #f8f9fa;
-            background-image: radial-gradient(at 0% 0%, rgba(102, 126, 234, 0.15) 0, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(118, 75, 162, 0.15) 0, transparent 50%);
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+            background: #eaf4fc;
             min-height: 100vh;
         }
 

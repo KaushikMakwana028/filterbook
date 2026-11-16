@@ -7,21 +7,24 @@
 	<link rel="icon" href="<?= base_url('assets/images/favicon-32x32.png') ?>" type="image/png">
 
 	<link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-		rel="stylesheet">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link href="<?= base_url('assets/css/icons.css') ?>" rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/css/intlTelInput.css" />
 
 	<style>
 		:root {
-			--login-primary: #4361ee;
-			--login-primary-dark: #3a0ca3;
-			--login-surface: rgba(255, 255, 255, 0.9);
-			--bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+			--login-primary: #0a9bf5;
+			--login-primary-dark: #1a7fe0;
+			--btn: linear-gradient(135deg, #0690ec, #1766d6);
+			--login-surface: #ffffff;
+			--bg-gradient: #eaf4fc;
 		}
 
 		body {
-			font-family: 'Plus Jakarta Sans', sans-serif;
+			font-family: 'Poppins', system-ui, -apple-system, sans-serif;
 			background: var(--bg-gradient);
 			min-height: 100vh;
 			display: flex;
@@ -134,20 +137,22 @@
 		}
 
 		.btn-primary {
-			background: var(--login-primary);
+			background: var(--btn);
 			border: none;
 			padding: 12px;
-			border-radius: 12px;
-			font-weight: 700;
-			letter-spacing: 0.5px;
+			border-radius: 14px;
+			font-weight: 600;
+			font-size: 14px;
+			letter-spacing: 0.2px;
 			transition: all 0.3s ease;
 			margin-top: 10px;
+			box-shadow: 0 8px 18px -8px rgba(10, 110, 220, 0.8);
 		}
 
 		.btn-primary:hover {
-			background: var(--login-primary-dark);
+			background: var(--btn);
 			transform: translateY(-2px);
-			box-shadow: 0 8px 15px rgba(67, 97, 238, 0.3);
+			box-shadow: 0 12px 24px -6px rgba(10, 110, 220, 0.9);
 		}
 
 		.forgot-link {

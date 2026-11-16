@@ -666,10 +666,10 @@
                     <div class="feature-icon"><i class="bx bxs-shield-alt-2"></i></div>
                     Genuine Product
                 </div>
-                <div class="feature-item">
+                <!-- <div class="feature-item">
                     <div class="feature-icon"><i class="bx bxs-credit-card"></i></div>
                     EMI Available
-                </div>
+                </div> -->
             </div>
 
             <!-- Actions -->

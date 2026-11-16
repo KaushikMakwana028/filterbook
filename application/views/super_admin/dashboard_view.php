@@ -215,7 +215,7 @@ $stats = $stats ?? [];
         <div class="sa-card-note">Complaints in all stores</div>
     </div>
 
-    <div class="sa-card">
+    <!-- <div class="sa-card">
         <div class="sa-card-header">
             <div class="sa-card-icon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -243,5 +243,5 @@ $stats = $stats ?? [];
         </div>
         <div class="sa-card-value"><?= number_format((int) ($stats['trial_plans'] ?? 0)); ?></div>
         <div class="sa-card-note">Stores on free trial</div>
-    </div>
+    </div> -->
 </div>

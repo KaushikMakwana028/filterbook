@@ -1,1252 +1,920 @@
 <div class="page-wrapper">
     <div class="page-content">
-
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-            /* ──────────────────────────────────────
-               TOKENS
-               ────────────────────────────────────── */
-            .cp-page {
-                --primary: #6366F1;
-                --primary-hover: #4F46E5;
-                --primary-light: #EEF2FF;
-                --text: #1F2937;
-                --text-secondary: #6B7280;
-                --text-muted: #9CA3AF;
-                --border: #E5E7EB;
-                --border-light: #F3F4F6;
-                --bg: #F9FAFB;
-                --white: #FFFFFF;
-                --success: #059669;
-                --success-bg: #ECFDF5;
-                --warning: #D97706;
-                --warning-bg: #FFFBEB;
-                --danger: #DC2626;
-                --danger-bg: #FEF2F2;
-                --info: #2563EB;
-                --info-bg: #EFF6FF;
-                --radius: 8px;
-                --radius-lg: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-                --transition: all 0.18s ease;
+            /* Complaint List - Selvar Reference Design (Unified FilterBook Theme) */
+            .cml-wrap {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: var(--font, 'Poppins', sans-serif);
+                color: var(--ink);
             }
 
-            [data-theme="dark"] .cp-page {
-                --text: var(--text-primary);
-                --text-secondary: #94a3b8;
-                --text-muted: #64748b;
-                --border: var(--border-color);
-                --border-light: rgba(255, 255, 255, 0.06);
-                --bg: var(--bg-tertiary);
-                --white: var(--bg-secondary);
-            }
-
-            .cp-page,
-            .cp-page *,
-            .cp-page *::before,
-            .cp-page *::after {
-                box-sizing: border-box;
-            }
-
-            .cp-page {
-                font-family: 'Inter', -apple-system, sans-serif;
-                color: var(--text);
-                line-height: 1.5;
-            }
-
-            .cp-page-content {
-                background: var(--bg);
-                border-radius: 16px;
-                padding: 1.25rem 1.25rem 1.5rem;
-            }
-
-            /* Apply main background */
-            .page-content {
-                background-color: var(--bg) !important;
-            }
-
-            /* ──────────────────────────────────────
-               PAGE HEADER
-               ────────────────────────────────────── */
-            .cp-page-header {
+            /* Header */
+            .cml-head {
                 display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 1.25rem;
                 flex-wrap: wrap;
-                gap: 1rem;
+                gap: 16px;
+                align-items: flex-end;
+                justify-content: space-between;
+                margin-bottom: 22px;
             }
-
-            .cp-page-header-left h1 {
-                font-size: 1.625rem;
+            .cml-head-left h1 {
+                font-size: clamp(24px, 4vw, 30px);
                 font-weight: 700;
-                color: var(--text);
-                letter-spacing: -0.02em;
+                letter-spacing: -0.5px;
+                color: var(--ink);
+                margin: 0 0 4px 0;
+            }
+            .cml-head-left p {
+                color: var(--mut);
+                font-size: 13.5px;
                 margin: 0;
             }
-
-            .cp-page-header-left p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0.25rem 0 0;
-            }
-
-            .cp-page-header-right {
+            .cml-head-actions {
                 display: flex;
-                gap: 0.75rem;
+                gap: 10px;
+                align-items: center;
+                flex-wrap: wrap;
             }
 
-            /* ──────────────────────────────────────
-               BUTTONS
-               ────────────────────────────────────── */
-            .cp-btn {
+            /* Sort Pill Group */
+            .cml-sort-group {
                 display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.625rem 1.25rem;
-                border-radius: var(--radius);
-                font-size: 0.875rem;
+                gap: 4px;
+                background: var(--soft);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 4px;
+            }
+            .cml-sort-btn {
+                border: 0;
+                background: transparent;
+                padding: 7px 14px;
+                border-radius: 9px;
+                font-size: 13px;
                 font-weight: 500;
                 font-family: inherit;
+                color: var(--mut);
                 cursor: pointer;
-                transition: var(--transition);
-                border: none;
-                white-space: nowrap;
-                text-decoration: none;
+                transition: all 0.15s ease;
             }
-
-            .cp-btn-primary {
-                background: var(--primary);
-                color: var(--white);
-                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
+            .cml-sort-btn:hover {
+                color: var(--ink);
             }
-
-            .cp-btn-primary:hover {
-                background: var(--primary-hover);
-                color: var(--white);
-                text-decoration: none;
-            }
-
-            .cp-btn-secondary {
-                background: var(--white);
-                color: var(--text);
-                border: 1px solid var(--border);
-            }
-
-            .cp-btn-secondary:hover {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                text-decoration: none;
-                color: var(--text);
-            }
-
-            .cp-btn-sm {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.8125rem;
-            }
-
-            .cp-records-pill {
-                border-radius: 999px;
-                cursor: default;
+            .cml-sort-btn.active {
+                background: var(--card);
+                color: var(--ink);
                 font-weight: 600;
-                color: var(--text-secondary);
-                background: var(--white);
-                border: 1px solid var(--border);
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
             }
 
-            .cp-records-pill i {
-                color: var(--primary);
-            }
-
-            /* ──────────────────────────────────────
-               FLASH ALERTS
-               ────────────────────────────────────── */
-            .cp-alert {
+            /* Alerts */
+            .cml-alert {
                 display: flex;
                 align-items: center;
-                gap: 0.75rem;
-                padding: 0.875rem 1.25rem;
-                border-radius: var(--radius);
-                margin-bottom: 1.25rem;
-                font-size: 0.875rem;
+                gap: 10px;
+                padding: 12px 18px;
+                border-radius: 12px;
+                margin-bottom: 18px;
+                font-size: 13px;
                 font-weight: 500;
             }
-
-            .cp-alert-success {
-                background: var(--success-bg);
-                color: var(--success);
-                border: 1px solid rgba(5, 150, 105, 0.2);
+            .cml-alert.success {
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.25);
+                color: #10b981;
+            }
+            .cml-alert.error {
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.25);
+                color: #ef4444;
+            }
+            .cml-alert .close-alert {
+                margin-left: auto;
+                background: none;
+                border: none;
+                color: inherit;
+                cursor: pointer;
+                font-size: 16px;
             }
 
-            .cp-alert-danger {
-                background: var(--danger-bg);
-                color: var(--danger);
-                border: 1px solid rgba(220, 38, 38, 0.2);
-            }
-
-            /* ──────────────────────────────────────
-               TOOLBAR
-               ────────────────────────────────────── */
-            .cp-toolbar {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 1rem;
-                margin-bottom: 1rem;
-                flex-wrap: wrap;
-            }
-
-            .cp-toolbar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                flex: 1;
-                flex-wrap: wrap;
-            }
-
-            .cp-toolbar-right {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .cp-search {
-                position: relative;
-                max-width: 320px;
-                flex: 1;
-                min-width: 200px;
-            }
-
-            .cp-search input {
-                width: 100%;
-                padding: 0.625rem 1rem 0.625rem 2.5rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                font-size: 0.875rem;
-                font-family: inherit;
-                background: var(--white);
-                color: var(--text);
-                transition: var(--transition);
-            }
-
-            .cp-search input:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-            }
-
-            .cp-search input::placeholder {
-                color: var(--text-muted);
-            }
-
-            .cp-search .search-icon {
-                position: absolute;
-                left: 0.875rem;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--text-muted);
-                font-size: 0.8125rem;
-            }
-
-            .cp-filter-select,
-            .cp-per-page select {
-                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
-                border: 1px solid var(--border) !important;
-                border-radius: 999px !important;
-                font-size: 0.8125rem !important;
-                font-weight: 600 !important;
-                font-family: inherit !important;
-                color: var(--text) !important;
-                cursor: pointer !important;
-                outline: none !important;
-                transition: var(--transition) !important;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-                background-size: 12px 12px !important;
-            }
-
-            [data-theme="dark"] .cp-filter-select,
-            [data-theme="dark"] .cp-per-page select {
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-            }
-
-            .cp-filter-select:focus,
-            .cp-per-page select:focus {
-                border-color: var(--primary) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
-            }
-
-            .cp-per-page {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-                font-weight: 500;
-            }
-
-            /* ──────────────────────────────────────
-               TABLE CARD
-               ────────────────────────────────────── */
-            .cp-table-card {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                box-shadow: var(--shadow);
+            /* Main Card Panel */
+            .cml-panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                box-shadow: var(--sh);
                 overflow: hidden;
             }
 
-            .cp-table-wrap {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+            /* Toolbar (Search + Limit) */
+            .cml-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                align-items: center;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--line);
             }
-
-            .cp-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            .cp-table thead {
-                background: var(--bg);
-                border-bottom: 1px solid var(--border);
-            }
-
-            .cp-table thead th {
-                padding: 0.75rem 1.25rem;
-                text-align: left;
-                font-size: 0.72rem;
-                font-weight: 600;
-                color: var(--text-secondary);
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                white-space: nowrap;
-                transition: var(--transition);
-                border: none;
-            }
-
-            .cp-table tbody tr {
-                border-bottom: 1px solid var(--border-light);
-                transition: var(--transition);
-                background: var(--white);
-            }
-
-            .cp-table tbody tr:last-child {
-                border-bottom: none;
-            }
-
-            .cp-table tbody tr:hover {
-                background: var(--bg);
-            }
-
-            .cp-table tbody td {
-                padding: 1rem 1.25rem;
-                font-size: 0.875rem;
-                vertical-align: middle;
-                color: var(--text);
-                border: none;
-            }
-
-            /* Customer cell */
-            .cp-customer-cell {
+            .cml-search {
+                flex: 1 1 320px;
                 display: flex;
                 align-items: center;
-                gap: 0.875rem;
+                gap: 10px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 0 14px;
+                height: 42px;
+                background: var(--soft);
+                transition: border-color 0.2s, background 0.2s;
+            }
+            .cml-search:focus-within {
+                border-color: var(--brand);
+                background: var(--card);
+                box-shadow: 0 0 0 3px var(--tint);
+            }
+            .cml-search i {
+                color: var(--mut);
+                font-size: 15px;
+            }
+            .cml-search input {
+                border: 0;
+                outline: 0;
+                flex: 1;
+                font-size: 13.5px;
+                font-family: inherit;
+                background: transparent;
+                color: var(--ink);
+                min-width: 0;
+            }
+            .cml-search .search-clear {
+                background: none;
+                border: none;
+                color: var(--mut);
+                cursor: pointer;
+                display: none;
+                font-size: 14px;
+                padding: 0;
+            }
+            .cml-search .search-clear.show {
+                display: block;
             }
 
-            .cp-avatar {
-                width: 2.625rem;
-                height: 2.625rem;
+            /* Show per-page select */
+            .cml-show-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: var(--mut);
+                margin-left: auto;
+            }
+            .cml-select {
+                height: 40px;
+                border: 1px solid var(--line);
                 border-radius: 10px;
+                padding: 0 12px;
+                font-size: 13px;
+                font-family: inherit;
+                background: var(--card);
+                color: var(--ink);
+                outline: none;
+                cursor: pointer;
+            }
+            .cml-select:focus {
+                border-color: var(--brand);
+            }
+
+            /* Column Headers */
+            .cml-cols {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 0 20px;
+                height: 42px;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: var(--mut);
+                text-transform: uppercase;
+                background: var(--soft);
+                border-bottom: 1px solid var(--line);
+            }
+            .cml-grid {
+                grid-template-columns: 2fr 1.6fr 1.6fr 1.8fr 1.3fr 110px;
+            }
+
+            /* Complaint Rows */
+            .cml-row {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 20px;
+                min-height: 56px;
+                border-bottom: 1px solid var(--line);
+                transition: background 0.15s ease;
+            }
+            .cml-row:hover {
+                background: var(--soft);
+            }
+            .cml-row:last-child {
+                border-bottom: 0;
+            }
+
+            /* Customer Cell */
+            .cml-who {
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
+                gap: 12px;
+                min-width: 0;
+            }
+            .cml-avatar {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                color: #fff;
                 font-weight: 700;
+                font-size: 13px;
                 flex-shrink: 0;
-                color: var(--white);
-                text-transform: uppercase;
-                letter-spacing: 0.03em;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
             }
-
-            .cp-avatar.purple {
-                background: linear-gradient(135deg, #818cf8, #6366f1);
+            .cml-who-text {
+                min-width: 0;
             }
-
-            .cp-avatar.teal {
-                background: linear-gradient(135deg, #2dd4bf, #0d9488);
-            }
-
-            .cp-avatar.rose {
-                background: linear-gradient(135deg, #fb7185, #e11d48);
-            }
-
-            .cp-avatar.amber {
-                background: linear-gradient(135deg, #fbbf24, #d97706);
-            }
-
-            .cp-avatar.blue {
-                background: linear-gradient(135deg, #60a5fa, #2563eb);
-            }
-
-            .cp-avatar.emerald {
-                background: linear-gradient(135deg, #34d399, #059669);
-            }
-
-            .cp-avatar.violet {
-                background: linear-gradient(135deg, #a78bfa, #7c3aed);
-            }
-
-            .cp-avatar.cyan {
-                background: linear-gradient(135deg, #22d3ee, #0891b2);
-            }
-
-            .cp-customer-name {
+            .cml-who-name {
+                display: block;
                 font-weight: 600;
-                color: var(--text);
+                font-size: 14px;
+                color: var(--ink);
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                max-width: 200px;
-                display: block;
-                font-size: 0.9375rem;
             }
 
-            .cp-customer-meta {
-                font-size: 0.75rem;
-                color: var(--text-secondary);
-                margin-top: 0.125rem;
+            /* Mobile & Area */
+            .cml-mob {
                 display: flex;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+            }
+            .cml-mob i {
+                color: var(--brand);
+                font-size: 13px;
+            }
+            .cml-mob a {
+                color: var(--ink);
+                text-decoration: none;
+            }
+            .cml-mob a:hover {
+                color: var(--brand);
+                text-decoration: underline;
             }
 
-            .cp-customer-meta i {
-                color: var(--text-muted);
-            }
-
-            /* Product info */
-            .cp-product-name {
-                font-weight: 600;
-                color: var(--text);
-            }
-
-            .cp-product-model {
-                font-size: 0.75rem;
-                color: var(--text-secondary);
-                margin-top: 0.125rem;
+            /* Product Cell */
+            .cml-prod {
                 display: flex;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+                min-width: 0;
             }
-
-            .cp-product-model i {
-                color: var(--text-muted);
+            .cml-prod i {
+                color: var(--mut);
+                font-size: 13.5px;
+                flex-shrink: 0;
+            }
+            .cml-prod span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
             /* Issue Badge */
-            .cp-issue-badge {
+            .cml-issue {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.375rem;
-                padding: 0.3rem 0.7rem;
-                border-radius: var(--radius);
-                font-size: 0.75rem;
+                gap: 6px;
+                background: rgba(239, 68, 68, 0.1);
+                color: #ef4444;
+                font-size: 12px;
                 font-weight: 600;
-                background: var(--danger-bg);
-                color: var(--danger);
-                border: 1px solid rgba(220, 38, 38, 0.1);
+                padding: 4px 10px;
+                border-radius: 999px;
+                max-width: 100%;
             }
-
-            /* Details Box */
-            .cp-details-box {
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-                max-width: 260px;
+            .cml-issue span {
                 overflow: hidden;
                 text-overflow: ellipsis;
-                display: -webkit-box;
-                -webkit-line-clamp: 2;
-                -webkit-box-orient: vertical;
-                line-height: 1.5;
+                white-space: nowrap;
             }
 
-            .cp-details-empty {
-                color: var(--text-muted);
-                font-style: italic;
-                font-size: 0.8125rem;
-            }
-
-            /* Status Select dropdown inside table */
-            .cp-status-select {
-                min-width: 110px;
+            /* Status Dropdown */
+            .cml-status-select {
+                padding: 5px 12px;
                 border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 700;
-                padding: 0.35rem 1.75rem 0.35rem 0.75rem !important;
-                border: 1px solid transparent !important;
+                font-size: 12px;
+                font-weight: 600;
+                border: 1px solid var(--line);
+                background: var(--card);
                 cursor: pointer;
+                outline: none;
                 font-family: inherit;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                background-repeat: no-repeat !important;
-                background-position: right 8px center !important;
-                outline: none !important;
+                transition: all 0.15s ease;
             }
-
-            .cp-status-pending {
-                background-color: var(--warning-bg) !important;
-                color: var(--warning) !important;
-                border-color: rgba(217, 119, 6, 0.3) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D97706' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+            .cml-status-select.pending {
+                background: rgba(245, 158, 11, 0.12);
+                color: #f59e0b;
+                border-color: rgba(245, 158, 11, 0.3);
             }
-
-            .cp-status-approved {
-                background-color: var(--success-bg) !important;
-                color: var(--success) !important;
-                border-color: rgba(5, 150, 105, 0.3) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+            .cml-status-select.approved {
+                background: rgba(16, 185, 129, 0.12);
+                color: #10b981;
+                border-color: rgba(16, 185, 129, 0.3);
             }
-
-            .cp-status-reject {
-                background-color: var(--danger-bg) !important;
-                color: var(--danger) !important;
-                border-color: rgba(220, 38, 38, 0.3) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23DC2626' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-            }
-
-            [data-theme="dark"] select.cp-status-pending {
-                background-color: rgba(217, 119, 6, 0.16) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23D97706' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-            }
-
-            [data-theme="dark"] select.cp-status-approved {
-                background-color: rgba(5, 150, 105, 0.16) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
-            }
-
-            [data-theme="dark"] select.cp-status-reject {
-                background-color: rgba(220, 38, 38, 0.16) !important;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23DC2626' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+            .cml-status-select.reject {
+                background: rgba(239, 68, 68, 0.12);
+                color: #ef4444;
+                border-color: rgba(239, 68, 68, 0.3);
             }
 
             /* Action Buttons */
-            .cp-actions {
+            .cml-acts {
                 display: flex;
-                align-items: center;
-                gap: 0.25rem;
+                gap: 6px;
                 justify-content: flex-end;
+                align-items: center;
             }
-
-            .cp-act-btn {
-                width: 2rem;
-                height: 2rem;
-                border: none;
-                background: none;
-                border-radius: var(--radius);
-                color: var(--text-muted);
+            .cml-act-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                display: grid;
+                place-items: center;
+                color: var(--mut);
+                background: var(--card);
+                border: 1px solid var(--line);
+                font-size: 13.5px;
+                text-decoration: none !important;
+                transition: all 0.15s ease;
                 cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: var(--transition);
-                font-size: 0.85rem;
-                text-decoration: none;
+            }
+            .cml-act-btn:hover {
+                background: var(--tint);
+                color: var(--brand);
+                border-color: var(--brand);
+            }
+            .cml-act-btn.wa:hover {
+                background: rgba(37, 211, 102, 0.12);
+                color: #25d366;
+                border-color: #25d366;
+            }
+            .cml-act-btn.del:hover {
+                background: rgba(239, 68, 68, 0.12);
+                color: #ef4444;
+                border-color: #ef4444;
             }
 
-            .cp-act-btn:hover {
-                background: var(--bg);
-                color: var(--text);
-            }
-
-            .cp-act-btn.view:hover {
-                background: var(--info-bg);
-                color: var(--info);
-            }
-
-            .cp-act-btn.delete:hover {
-                background: var(--danger-bg);
-                color: var(--danger);
-            }
-
-            [data-theme="dark"] .cp-act-btn.view:hover {
-                background: rgba(37, 99, 235, 0.16);
-            }
-
-            [data-theme="dark"] .cp-act-btn.delete:hover {
-                background: rgba(220, 38, 38, 0.16);
-            }
-
-            /* ──────────────────────────────────────
-               FOOTER / PAGINATION
-               ────────────────────────────────────── */
-            .cp-pagination-wrap {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 0.875rem 1.25rem;
-                border-top: 1px solid var(--border);
-                flex-wrap: wrap;
-                gap: 0.75rem;
-            }
-
-            .cp-pagination-info {
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-            }
-
-            .cp-pagination-info strong {
-                color: var(--text);
-                font-weight: 600;
-            }
-
-            .cp-pagination {
-                display: flex;
-                align-items: center;
-                gap: 0.25rem;
-            }
-
-            .cp-page-btn {
-                min-width: 2rem;
-                height: 2rem;
-                padding: 0 0.4rem;
-                border: 1px solid var(--border);
-                background: var(--white);
-                border-radius: var(--radius);
-                color: var(--text-secondary);
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
-                font-weight: 500;
-                transition: var(--transition);
-                font-family: inherit;
-                text-decoration: none;
-            }
-
-            .cp-page-btn:hover:not(.active):not(.disabled) {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                color: var(--text);
-            }
-
-            .cp-page-btn.active {
-                background: var(--primary);
-                border-color: var(--primary);
-                color: var(--white);
-            }
-
-            .cp-page-btn.disabled {
-                opacity: 0.4;
-                cursor: not-allowed;
-                pointer-events: none;
-            }
-
-            .cp-page-ellipsis {
-                color: var(--text-muted);
-                font-size: 0.75rem;
-                padding: 0 0.25rem;
-            }
-
-            /* Empty / No Results */
-            .cp-empty {
+            /* Empty State */
+            .cml-empty {
+                padding: 60px 20px;
                 text-align: center;
-                padding: 4rem 2rem;
+                display: none;
             }
-
-            .cp-empty-icon {
-                width: 4rem;
-                height: 4rem;
+            .cml-empty-icon {
+                width: 72px;
+                height: 72px;
                 border-radius: 50%;
-                background: var(--bg);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                margin: 0 auto 1rem;
-                font-size: 1.5rem;
-                color: var(--text-muted);
+                background: var(--tint);
+                color: var(--brand);
+                display: grid;
+                place-content: center;
+                font-size: 30px;
+                margin: 0 auto 16px;
             }
-
-            .cp-empty h4 {
-                font-size: 1rem;
-                font-weight: 600;
-                color: var(--text);
-                margin: 0 0 0.25rem 0;
+            .cml-empty h4 {
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--ink);
+                margin: 0 0 6px 0;
             }
-
-            .cp-empty p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
+            .cml-empty p {
+                font-size: 13px;
+                color: var(--mut);
                 margin: 0;
             }
 
-            .cp-no-results {
-                text-align: center;
-                padding: 3rem 2rem;
-                color: var(--text-muted);
-                font-size: 0.875rem;
+            /* Footer / Pagination */
+            .cml-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 20px;
+                border-top: 1px solid var(--line);
+                background: var(--card);
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .cml-foot-info {
+                font-size: 13px;
+                color: var(--mut);
+            }
+            .cml-foot-info b {
+                color: var(--ink);
+            }
+            .cml-pagination {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .cml-page-btn {
+                min-width: 34px;
+                height: 34px;
+                padding: 0 8px;
+                border-radius: 10px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                font-size: 13px;
                 font-weight: 500;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                font-family: inherit;
+            }
+            .cml-page-btn:hover:not(.disabled) {
+                background: var(--tint);
+                border-color: var(--brand);
+                color: var(--brand);
+            }
+            .cml-page-btn.active {
+                background: var(--btn) !important;
+                color: #fff !important;
+                border-color: transparent !important;
+            }
+            .cml-page-btn.disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
             }
 
-            .cp-no-results i {
-                font-size: 1.75rem;
-                display: block;
-                margin-bottom: 0.5rem;
-                color: var(--border);
+            .cml-mob-label {
+                display: none;
             }
 
-            /* ══════════════════════════════════════════
-               MOBILE — TABLE BECOMES CARDS
-               ══════════════════════════════════════════ */
-            @media (max-width: 768px) {
-                .cp-page-content {
-                    padding: 0.875rem 0.75rem 1.25rem;
+            /* Mobile (< 960px) */
+            @media (max-width: 960px) {
+                .cml-cols {
+                    display: none;
                 }
-
-                .cp-page-header {
-                    flex-direction: column;
-                    gap: 0.75rem;
-                    margin-bottom: 1rem;
+                .cml-toolbar {
+                    padding: 12px 14px;
+                    gap: 10px;
                 }
-
-                .cp-page-header-left h1 {
-                    font-size: 1.3rem;
-                }
-
-                .cp-page-header-right {
+                .cml-search {
                     width: 100%;
+                    flex: 1 1 100%;
                 }
-
-                .cp-page-header-right .cp-btn {
+                .cml-show-wrap {
+                    margin-left: 0;
                     width: 100%;
-                    justify-content: center;
-                }
-
-                .cp-toolbar {
-                    flex-direction: column;
-                    align-items: stretch;
-                    gap: 0.625rem;
-                    margin-bottom: 0.875rem;
-                }
-
-                .cp-toolbar-left {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
-                .cp-search {
-                    max-width: 100%;
-                }
-
-                .cp-per-page {
                     justify-content: space-between;
                 }
-
-                .cp-toolbar-right {
-                    justify-content: flex-end;
-                }
-
-                .cp-table-card {
-                    background: transparent;
-                    border: none;
-                    box-shadow: none;
-                    border-radius: 0;
-                }
-
-                .cp-table-wrap {
-                    overflow: visible;
-                }
-
-                .cp-table thead {
-                    display: none;
-                }
-
-                .cp-table,
-                .cp-table tbody {
-                    display: block;
-                    width: 100%;
-                }
-
-                .cp-table tbody tr.cp-data-row {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                    padding: 0.875rem 1rem;
-                    margin-bottom: 0.625rem;
-                    position: relative;
-                }
-
-                .cp-table tbody tr.cp-data-row td {
-                    display: none;
-                    padding: 0;
-                    border: none;
-                    font-size: 0.875rem;
-                }
-
-                /* Show Customer details cell at top of mobile card */
-                .cp-table tbody tr.cp-data-row td:nth-child(1) {
-                    display: none;
-                    /* Hide # column */
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(2) {
-                    display: block;
-                    padding-bottom: 0.75rem;
-                    border-bottom: 1px solid var(--border-light);
-                    margin-bottom: 0.625rem;
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(2) .cp-customer-name {
-                    max-width: 100%;
-                }
-
-                /* Show product, issue, details, status, actions as flex rows */
-                .cp-table tbody tr.cp-data-row td:nth-child(3),
-                .cp-table tbody tr.cp-data-row td:nth-child(4),
-                .cp-table tbody tr.cp-data-row td:nth-child(5),
-                .cp-table tbody tr.cp-data-row td:nth-child(6) {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                    padding: 0.25rem 0;
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(3)::before,
-                .cp-table tbody tr.cp-data-row td:nth-child(4)::before,
-                .cp-table tbody tr.cp-data-row td:nth-child(5)::before,
-                .cp-table tbody tr.cp-data-row td:nth-child(6)::before {
-                    font-size: 0.7rem;
-                    font-weight: 600;
-                    color: var(--text-muted);
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 70px;
-                    margin-top: 2px;
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(3)::before {
-                    content: "Product:";
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(4)::before {
-                    content: "Issue:";
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(5)::before {
-                    content: "Details:";
-                }
-
-                .cp-table tbody tr.cp-data-row td:nth-child(6)::before {
-                    content: "Status:";
-                }
-
-                .cp-details-box {
-                    max-width: 100%;
-                    -webkit-line-clamp: 3;
-                }
-
-                /* Actions footer */
-                .cp-table tbody tr.cp-data-row td:nth-child(7) {
-                    display: flex;
-                    justify-content: flex-end;
-                    padding-top: 0.625rem;
-                    margin-top: 0.5rem;
-                    border-top: 1px solid var(--border-light);
-                }
-
-                /* Empty state row block */
-                .cp-table tbody tr.cp-empty-row {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                }
-
-                .cp-table tbody tr.cp-empty-row td {
-                    display: block;
-                    border: none;
-                    padding: 0;
-                }
-
-                .cp-pagination-wrap {
+                .cml-head {
                     flex-direction: column;
-                    align-items: center;
-                    gap: 0.625rem;
-                    padding: 0.75rem 0;
-                    border-top: none;
-                    background: transparent;
+                    align-items: flex-start;
+                    gap: 12px;
                 }
-
-                .cp-pagination-info {
-                    font-size: 0.75rem;
+                .cml-head-actions {
+                    width: 100%;
+                    justify-content: space-between;
+                }
+                .cml-sort-group {
+                    flex: 1;
+                }
+                .cml-sort-btn {
+                    flex: 1;
                     text-align: center;
+                    padding: 7px 6px;
                 }
-            }
-
-            @media (max-width: 480px) {
-                .cp-page-content {
-                    padding: 0.75rem 0.5rem 1rem;
+                .cml-list-container {
+                    padding: 12px;
+                    display: grid;
+                    gap: 12px;
+                    background: var(--soft);
                 }
-
-                .cp-page-btn {
-                    min-width: 1.75rem;
-                    height: 1.75rem;
-                    font-size: 0.75rem;
+                .cml-row {
+                    border: 1px solid var(--line);
+                    border-radius: 16px;
+                    background: var(--card);
+                    padding: 16px;
+                    min-height: 0;
+                    gap: 12px;
+                    grid-template-columns: 1fr auto;
+                    grid-template-areas:
+                        "who acts"
+                        "mob mob"
+                        "prod issue"
+                        "status status";
+                }
+                .cml-row:hover {
+                    background: var(--card);
+                }
+                .cml-who {
+                    grid-area: who;
+                }
+                .cml-acts {
+                    grid-area: acts;
+                }
+                .cml-mob {
+                    grid-area: mob;
+                    padding-top: 10px;
+                    border-top: 1px dashed var(--line);
+                }
+                .cml-prod {
+                    grid-area: prod;
+                }
+                .cml-issue {
+                    grid-area: issue;
+                    justify-self: end;
+                }
+                .cml-grid-status {
+                    grid-area: status;
+                    padding-top: 10px;
+                    border-top: 1px dashed var(--line);
+                }
+                .cml-mob-label {
+                    display: block;
+                    font-size: 10px;
+                    font-weight: 600;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: var(--mut);
+                    margin-bottom: 2px;
                 }
             }
         </style>
 
         <?php
-        $avatarColors = ['purple', 'teal', 'rose', 'amber', 'blue', 'emerald', 'violet', 'cyan'];
         $totalComplaints = !empty($complaints) ? count($complaints) : 0;
+        $pastelColors = ['#6366f1', '#14b8a6', '#f43f5e', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
         ?>
 
-        <div class="cp-page">
-            <div class="cp-page-content">
+        <div class="cml-wrap">
 
-                <!-- Page Header -->
-                <div class="cp-page-header">
-                    <div class="cp-page-header-left">
-                        <h1>Complaints</h1>
-                        <p>Track and manage customer complaints and resolutions</p>
-                    </div>
+            <!-- Flash Messages -->
+            <?php if ($this->session->flashdata('success')): ?>
+                <div class="cml-alert success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Flash Messages -->
-                <?php if ($this->session->flashdata('success')): ?>
-                    <div class="cp-alert cp-alert-success">
-                        <i class="bx bx-check-circle" style="font-size: 1.25rem;"></i>
-                        <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($this->session->flashdata('error')): ?>
-                    <div class="cp-alert cp-alert-danger">
-                        <i class="bx bx-error-circle" style="font-size: 1.25rem;"></i>
-                        <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Toolbar -->
-                <div class="cp-toolbar">
-                    <div class="cp-toolbar-left">
-                        <div class="cp-search">
-                            <input type="text" id="cpSearchInput" placeholder="Search name, mobile, product, issue..." oninput="cpApplyFilters()">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
-                        <select id="cpStatusFilter" class="cp-filter-select" onchange="cpApplyFilters()">
-                            <option value="">All Status</option>
-                            <option value="pending">Pending</option>
-                            <option value="approved">Approved</option>
-                            <option value="reject">Reject</option>
-                        </select>
-                        <div class="cp-per-page">
-                            <span>Show</span>
-                            <select id="cpPerPage" onchange="cpResetPage()">
-                                <option value="10">10</option>
-                                <option value="15" selected>15</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="cp-toolbar-right">
-                        <span class="cp-btn cp-btn-secondary cp-btn-sm cp-records-pill">
-                            <i class="bx bx-list-ul"></i>
-                            <span id="cpToolbarCount"><?= $totalComplaints ?></span> records
-                        </span>
-                    </div>
+            <?php if ($this->session->flashdata('error')): ?>
+                <div class="cml-alert error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Table Card -->
-                <div class="cp-table-card">
-                    <div class="cp-table-wrap">
-                        <table class="cp-table" id="cpTable">
-                            <thead>
-                                <tr>
-                                    <th style="width: 50px">#</th>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Issue</th>
-                                    <th>Details</th>
-                                    <th>Status</th>
-                                    <th style="text-align: right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cpTableBody">
-                                <?php if (!empty($complaints)): ?>
-                                    <?php foreach ($complaints as $index => $complaint):
-                                        $rawStatus = (int) $complaint->status;
-                                        $statusKey = 'approved';
-                                        if ($rawStatus === 1) {
-                                            $statusKey = 'pending';
-                                        } elseif ($rawStatus === 3) {
-                                            $statusKey = 'reject';
-                                        }
-                                        $initials = strtoupper(substr(trim($complaint->name), 0, 2));
-                                        $colorClass = $avatarColors[$index % count($avatarColors)];
-                                        $searchData = strtolower($complaint->name . ' ' . $complaint->mobile . ' ' . $complaint->area . ' ' . $complaint->product_name . ' ' . $complaint->serial_number . ' ' . $complaint->issue . ' ' . $complaint->complain_details);
-                                    ?>
-                                        <tr class="cp-data-row" data-search="<?= htmlspecialchars($searchData) ?>" data-status="<?= $statusKey ?>">
-                                            <td data-label="#"><span class="cp-row-num"><?= $index + 1 ?></span></td>
-                                            <td data-label="Customer">
-                                                <div class="cp-customer-cell">
-                                                    <div class="cp-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
-                                                    <div>
-                                                        <span class="cp-customer-name"><?= htmlspecialchars($complaint->name) ?></span>
-                                                        <div class="cp-customer-meta"><i class="bx bx-phone"></i> <?= htmlspecialchars($complaint->mobile) ?></div>
-                                                        <div class="cp-customer-meta"><i class="bx bx-map"></i> <?= htmlspecialchars($complaint->area) ?></div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td data-label="Product">
-                                                <div class="cp-product-name"><?= htmlspecialchars($complaint->product_name) ?></div>
-                                                <div class="cp-product-model"><i class="bx bx-chip"></i> <?= htmlspecialchars($complaint->serial_number) ?></div>
-                                            </td>
-                                            <td data-label="Issue">
-                                                <span class="cp-issue-badge">
-                                                    <i class="bx bx-error-circle"></i>
-                                                    <?= htmlspecialchars($complaint->issue) ?>
-                                                </span>
-                                            </td>
-                                            <td data-label="Details">
-                                                <?php $details = trim((string) $complaint->complain_details); ?>
-                                                <?php if (!empty($details)): ?>
-                                                    <div class="cp-details-box"><?= nl2br(htmlspecialchars($details)) ?></div>
-                                                <?php else: ?>
-                                                    <span class="cp-details-empty">No details provided</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td data-label="Status">
-                                                <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>">
-                                                    <input type="hidden" name="redirect" value="list">
-                                                    <select name="status" class="cp-status-select cp-status-<?= $statusKey ?>" onchange="this.form.submit()">
-                                                        <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                                        <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
-                                                        <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
-                                                    </select>
-                                                </form>
-                                            </td>
-                                            <td data-label="Actions">
-                                                <div class="cp-actions">
-                                                    <a href="<?= site_url('admin/complaint/view/' . (int) $complaint->id) ?>" class="cp-act-btn view" title="View Details">
-                                                        <i class="bx bx-show"></i>
-                                                    </a>
-                                                    <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="cp-act-btn delete" onclick="return confirm('Are you sure you want to delete this complaint?')" title="Delete">
-                                                        <i class="bx bx-trash"></i>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr class="cp-empty-row">
-                                        <td colspan="7">
-                                            <div class="cp-empty">
-                                                <div class="cp-empty-icon"><i class="bx bx-message-square-x"></i></div>
-                                                <h4>No Complaints Found</h4>
-                                                <p>When customers submit complaints, they will appear here for you to manage and resolve.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- No Results -->
-                    <div class="cp-no-results" id="cpNoResults" style="display: none;">
-                        <i class="bx bx-search-alt"></i>
-                        No complaints match your search or filter criteria.
-                    </div>
-
-                    <!-- Pagination -->
-                    <?php if (!empty($complaints)): ?>
-                        <div class="cp-pagination-wrap" id="cpPaginationWrap">
-                            <div class="cp-pagination-info" id="cpPaginationInfo"></div>
-                            <div class="cp-pagination" id="cpPagination"></div>
-                        </div>
-                    <?php endif; ?>
+            <!-- Page Header -->
+            <div class="cml-head">
+                <div class="cml-head-left">
+                    <h1><span id="cmlTotalCount"><?= $totalComplaints ?></span> complaints</h1>
+                    <p>Track and manage customer complaints and resolutions</p>
+                </div>
+                <div class="cml-head-actions">
+                    <!-- Sort Pills -->
+                    <!-- <div class="cml-sort-group" id="cmlSortGroup">
+                        <button type="button" class="cml-sort-btn active" data-sort="recent">Recent</button>
+                        <button type="button" class="cml-sort-btn" data-sort="customer">Customer</button>
+                    </div> -->
                 </div>
             </div>
+
+            <!-- Main Panel -->
+            <div class="cml-panel">
+
+                <!-- Toolbar: Search + Limit -->
+                <div class="cml-toolbar">
+                    <div class="cml-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="cmlSearchInput" placeholder="Find a complaint by customer, mobile, product, issue..." autocomplete="off">
+                        <button type="button" class="search-clear" id="cmlSearchClear"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <!-- Show Limit -->
+                    <div class="cml-show-wrap">
+                        <span>Show</span>
+                        <select id="cmlLimit" class="cml-select">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Column Headers (Desktop) -->
+                <div class="cml-cols cml-grid">
+                    <div>Customer</div>
+                    <div>Mobile / Area</div>
+                    <div>Product</div>
+                    <div>Issue</div>
+                    <div>Status</div>
+                    <div style="text-align: right;">Actions</div>
+                </div>
+
+                <!-- List Container -->
+                <div class="cml-list-container" id="cmlListContainer">
+                    <?php if (!empty($complaints)): ?>
+                        <?php foreach ($complaints as $index => $c):
+                            $rawStatus = (int) $c->status;
+                            $statusKey = 'approved';
+                            if ($rawStatus === 1) {
+                                $statusKey = 'pending';
+                            } elseif ($rawStatus === 3) {
+                                $statusKey = 'reject';
+                            }
+                            $trimmedName = trim($c->name ?? '');
+                            $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'CP';
+                            $color = $pastelColors[$c->id % count($pastelColors)];
+                            $cleanMobile = preg_replace('/[^0-9]/', '', (string)$c->mobile);
+                        ?>
+                            <div class="cml-row cml-grid cml-item"
+                                 data-id="<?= $c->id ?>"
+                                 data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
+                                 data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
+                                 data-product="<?= htmlspecialchars(strtolower((string)$c->product_name)) ?>"
+                                 data-issue="<?= htmlspecialchars(strtolower((string)$c->issue)) ?>"
+                                 data-area="<?= htmlspecialchars(strtolower((string)$c->area)) ?>">
+
+                                <!-- Customer Cell -->
+                                <div class="cml-who">
+                                    <div class="cml-avatar" style="background: <?= $color ?>;">
+                                        <?= htmlspecialchars($initials) ?>
+                                    </div>
+                                    <div class="cml-who-text">
+                                        <b class="cml-who-name"><?= htmlspecialchars($trimmedName ?: 'Unnamed Customer') ?></b>
+                                    </div>
+                                </div>
+
+                                <!-- Mobile / Area -->
+                                <div class="cml-mob">
+                                    <span class="cml-mob-label">Contact</span>
+                                    <i class="bi bi-telephone"></i>
+                                    <?php if (!empty($c->mobile)): ?>
+                                        <a href="tel:<?= htmlspecialchars($c->mobile) ?>" title="Call Customer">
+                                            <?= htmlspecialchars($c->mobile) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <span style="color: var(--mut);">—</span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($c->area)): ?>
+                                        <span style="color: var(--mut); margin: 0 4px;">•</span>
+                                        <span style="color: var(--mut);"><?= htmlspecialchars($c->area) ?></span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Product -->
+                                <div class="cml-prod">
+                                    <span class="cml-mob-label">Product</span>
+                                    <i class="bi bi-box-seam"></i>
+                                    <span><?= htmlspecialchars($c->product_name ?? '—') ?></span>
+                                </div>
+
+                                <!-- Issue -->
+                                <div>
+                                    <span class="cml-mob-label">Issue</span>
+                                    <span class="cml-issue">
+                                        <i class="bi bi-exclamation-circle-fill"></i>
+                                        <span><?= htmlspecialchars($c->issue ?? 'General Issue') ?></span>
+                                    </span>
+                                </div>
+
+                                <!-- Status Dropdown -->
+                                <div class="cml-grid-status">
+                                    <span class="cml-mob-label">Status</span>
+                                    <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $c->id) ?>" style="margin: 0;">
+                                        <input type="hidden" name="redirect" value="list">
+                                        <select name="status" class="cml-status-select <?= $statusKey ?>" onchange="this.form.submit()">
+                                            <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
+                                            <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
+                                            <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
+                                        </select>
+                                    </form>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="cml-acts">
+                                    <a href="<?= site_url('admin/complaint/view/' . (int) $c->id) ?>" class="cml-act-btn" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <?php if (!empty($cleanMobile)): ?>
+                                        <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="cml-act-btn wa" title="Chat on WhatsApp">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                    <?php endif; ?>
+                                    <a href="<?= site_url('admin/complaint/delete/' . (int) $c->id) ?>" class="cml-act-btn del" title="Delete Complaint" onclick="return confirm('Are you sure you want to delete this complaint?')">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Empty State -->
+                <div class="cml-empty" id="cmlEmptyState">
+                    <div class="cml-empty-icon"><i class="bi bi-chat-square-text"></i></div>
+                    <h4>No Complaints Found</h4>
+                    <p>No complaints match your search criteria.</p>
+                </div>
+
+                <!-- Foot / Pagination -->
+                <div class="cml-foot" id="cmlFoot">
+                    <div class="cml-foot-info" id="cmlFootInfo">
+                        Showing <b>1</b> to <b>10</b> of <b><?= $totalComplaints ?></b> complaints
+                    </div>
+                    <div class="cml-pagination" id="cmlPagination"></div>
+                </div>
+
+            </div>
+
         </div>
 
+        <!-- Client-Side Instant Search, Sort & Pagination -->
         <script>
-            (function() {
-                var currentPage = 1;
-                var allRows = [];
-                var filteredRows = [];
+            document.addEventListener('DOMContentLoaded', function () {
+                const searchInput = document.getElementById('cmlSearchInput');
+                const searchClear = document.getElementById('cmlSearchClear');
+                const limitSelect = document.getElementById('cmlLimit');
+                const listContainer = document.getElementById('cmlListContainer');
+                const emptyState = document.getElementById('cmlEmptyState');
+                const footInfo = document.getElementById('cmlFootInfo');
+                const paginationDiv = document.getElementById('cmlPagination');
+                const totalCountSpan = document.getElementById('cmlTotalCount');
+                const sortBtns = document.querySelectorAll('.cml-sort-btn');
 
-                function init() {
-                    allRows = Array.from(document.querySelectorAll('#cpTable .cp-data-row'));
-                    filteredRows = allRows.slice();
-                    renderPage();
+                let allItems = Array.from(document.querySelectorAll('.cml-item'));
+                let currentSort = 'recent';
+                let currentQuery = '';
+                let currentPage = 1;
+
+                function getLimit() {
+                    return limitSelect ? parseInt(limitSelect.value, 10) || 10 : 10;
                 }
 
-                function getPerPage() {
-                    var sel = document.getElementById('cpPerPage');
-                    return sel ? parseInt(sel.value, 10) : 15;
-                }
+                function applyFilterAndSort() {
+                    let filtered = allItems.filter(item => {
+                        if (currentQuery) {
+                            const name = item.dataset.name || '';
+                            const mobile = item.dataset.mobile || '';
+                            const prod = item.dataset.product || '';
+                            const issue = item.dataset.issue || '';
+                            const area = item.dataset.area || '';
+                            if (!name.includes(currentQuery) &&
+                                !mobile.includes(currentQuery) &&
+                                !prod.includes(currentQuery) &&
+                                !issue.includes(currentQuery) &&
+                                !area.includes(currentQuery)) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
 
-                function getTotalPages() {
-                    return Math.max(1, Math.ceil(filteredRows.length / getPerPage()));
-                }
+                    if (currentSort === 'customer') {
+                        filtered.sort((a, b) => (a.dataset.name || '').localeCompare(b.dataset.name || ''));
+                    } else { // 'recent'
+                        filtered.sort((a, b) => (parseInt(b.dataset.id, 10) || 0) - (parseInt(a.dataset.id, 10) || 0));
+                    }
 
-                function renderPage() {
-                    var perPage = getPerPage();
-                    var totalPages = getTotalPages();
+                    const total = filtered.length;
+                    const limit = getLimit();
+                    const totalPages = Math.max(1, Math.ceil(total / limit));
+
                     if (currentPage > totalPages) currentPage = totalPages;
                     if (currentPage < 1) currentPage = 1;
 
-                    var start = (currentPage - 1) * perPage;
-                    var end = start + perPage;
+                    const start = (currentPage - 1) * limit;
+                    const end = start + limit;
 
-                    allRows.forEach(function(r) {
-                        r.style.display = 'none';
-                    });
-                    filteredRows.forEach(function(r, i) {
-                        if (i >= start && i < end) {
-                            r.style.display = '';
-                            var num = r.querySelector('.cp-row-num');
-                            if (num) num.textContent = i + 1;
-                        }
+                    allItems.forEach(item => item.style.display = 'none');
+
+                    filtered.slice(start, end).forEach(item => {
+                        item.style.display = 'grid';
+                        listContainer.appendChild(item);
                     });
 
-                    var infoEl = document.getElementById('cpPaginationInfo');
-                    if (infoEl) {
-                        var s = filteredRows.length > 0 ? start + 1 : 0;
-                        var e = Math.min(end, filteredRows.length);
-                        infoEl.innerHTML = 'Showing <strong>' + s + '</strong> to <strong>' + e + '</strong> of <strong>' + filteredRows.length + '</strong> complaints';
+                    if (emptyState) {
+                        emptyState.style.display = (total === 0) ? 'block' : 'none';
                     }
 
-                    var countEl = document.getElementById('cpToolbarCount');
-                    if (countEl) countEl.textContent = filteredRows.length + ' records';
+                    if (totalCountSpan) {
+                        totalCountSpan.textContent = total;
+                    }
 
-                    buildPagination(totalPages);
+                    if (footInfo) {
+                        const showStart = total > 0 ? start + 1 : 0;
+                        const showEnd = Math.min(end, total);
+                        footInfo.innerHTML = `Showing <b>${showStart}</b> to <b>${showEnd}</b> of <b>${total}</b> complaints`;
+                    }
+
+                    renderPagination(totalPages);
                 }
 
-                function buildPagination(totalPages) {
-                    var c = document.getElementById('cpPagination');
-                    if (!c) return;
-                    c.innerHTML = '';
+                function renderPagination(totalPages) {
+                    if (!paginationDiv) return;
+                    paginationDiv.innerHTML = '';
+                    if (totalPages <= 1) return;
 
-                    var prev = document.createElement('button');
-                    prev.className = 'cp-page-btn nav-btn' + (currentPage <= 1 ? ' disabled' : '');
-                    prev.innerHTML = '<i class="bx bx-chevron-left"></i>';
-                    prev.onclick = function() {
-                        if (currentPage > 1) {
-                            currentPage--;
-                            renderPage();
-                            scrollToTable();
+                    const makeBtn = (html, page, disabled, active) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'cml-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                        btn.innerHTML = html;
+                        if (!disabled && !active) {
+                            btn.addEventListener('click', () => {
+                                currentPage = page;
+                                applyFilterAndSort();
+                                listContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
                         }
+                        return btn;
                     };
-                    c.appendChild(prev);
 
-                    var pages = smartPages(currentPage, totalPages);
-                    pages.forEach(function(p) {
-                        if (p === '...') {
-                            var ell = document.createElement('span');
-                            ell.className = 'cp-page-ellipsis';
-                            ell.textContent = '•••';
-                            c.appendChild(ell);
-                        } else {
-                            var btn = document.createElement('button');
-                            btn.className = 'cp-page-btn' + (p === currentPage ? ' active' : '');
-                            btn.textContent = p;
-                            btn.onclick = (function(pg) {
-                                return function() {
-                                    currentPage = pg;
-                                    renderPage();
-                                    scrollToTable();
-                                };
-                            })(p);
-                            c.appendChild(btn);
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-left"></i>', currentPage - 1, currentPage === 1, false));
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                            if (p === 3 || p === totalPages - 2) {
+                                const ell = document.createElement('span');
+                                ell.className = 'cml-page-btn disabled';
+                                ell.textContent = '…';
+                                paginationDiv.appendChild(ell);
+                            }
+                            continue;
                         }
-                    });
+                        paginationDiv.appendChild(makeBtn(String(p), p, false, p === currentPage));
+                    }
 
-                    var next = document.createElement('button');
-                    next.className = 'cp-page-btn nav-btn' + (currentPage >= totalPages ? ' disabled' : '');
-                    next.innerHTML = '<i class="bx bx-chevron-right"></i>';
-                    next.onclick = function() {
-                        if (currentPage < totalPages) {
-                            currentPage++;
-                            renderPage();
-                            scrollToTable();
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-right"></i>', currentPage + 1, currentPage === totalPages, false));
+                }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        currentQuery = this.value.trim().toLowerCase();
+                        if (searchClear) searchClear.classList.toggle('show', !!currentQuery);
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                if (searchClear) {
+                    searchClear.addEventListener('click', function () {
+                        if (searchInput) {
+                            searchInput.value = '';
+                            searchInput.focus();
                         }
-                    };
-                    c.appendChild(next);
-                }
-
-                function smartPages(cur, total) {
-                    if (total <= 7) {
-                        var a = [];
-                        for (var i = 1; i <= total; i++) a.push(i);
-                        return a;
-                    }
-                    var p = [1];
-                    if (cur > 3) p.push('...');
-                    for (var j = Math.max(2, cur - 1); j <= Math.min(total - 1, cur + 1); j++) p.push(j);
-                    if (cur < total - 2) p.push('...');
-                    p.push(total);
-                    return p;
-                }
-
-                function scrollToTable() {
-                    var el = document.querySelector('.cp-table-card');
-                    if (el) el.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
+                        currentQuery = '';
+                        this.classList.remove('show');
+                        currentPage = 1;
+                        applyFilterAndSort();
                     });
                 }
 
-                window.cpApplyFilters = function() {
-                    var q = (document.getElementById('cpSearchInput').value || '').toLowerCase().trim();
-                    var status = document.getElementById('cpStatusFilter').value;
-                    currentPage = 1;
-
-                    filteredRows = allRows.filter(function(row) {
-                        var sd = (row.getAttribute('data-search') || '');
-                        var rs = (row.getAttribute('data-status') || '');
-                        return (q === '' || sd.indexOf(q) > -1) && (status === '' || rs === status);
+                if (limitSelect) {
+                    limitSelect.addEventListener('change', function () {
+                        currentPage = 1;
+                        applyFilterAndSort();
                     });
-
-                    var nr = document.getElementById('cpNoResults');
-                    var pw = document.getElementById('cpPaginationWrap');
-
-                    if (filteredRows.length === 0 && (q || status)) {
-                        allRows.forEach(function(r) {
-                            r.style.display = 'none';
-                        });
-                        if (nr) nr.style.display = 'block';
-                        if (pw) pw.style.display = 'none';
-                        var ce = document.getElementById('cpToolbarCount');
-                        if (ce) ce.textContent = '0 records';
-                    } else {
-                        if (nr) nr.style.display = 'none';
-                        if (pw) pw.style.display = '';
-                        renderPage();
-                    }
-                };
-
-                window.cpResetPage = function() {
-                    currentPage = 1;
-                    renderPage();
-                };
-
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', init);
-                } else {
-                    init();
                 }
-            })();
+
+                sortBtns.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        sortBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentSort = this.dataset.sort || 'recent';
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                });
+
+                applyFilterAndSort();
+            });
         </script>
     </div>
 </div>

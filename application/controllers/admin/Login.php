@@ -106,6 +106,8 @@ class Login extends CI_Controller
 		}
 
 		if ($role === 2) {
+			// Plan flow commented out - allow direct admin dashboard login
+			/*
 			$this->load->model('Plan_model');
 			$planSummary = $this->Plan_model->get_plan_summary((int) $user->id);
 			$sessionData  = $this->buildUserSession($user);
@@ -137,6 +139,14 @@ class Login extends CI_Controller
 				$this->_make_session_persistent();
 			}
 			// Trial - session dies on browser close (login every time)
+			*/
+
+			$sessionData = $this->buildUserSession($user);
+			$sessionData['plan_expired']    = false;
+			$sessionData['has_active_plan'] = true;
+			$this->session->set_userdata('admin', $sessionData);
+			$this->session->unset_userdata('super_admin');
+			$this->_make_session_persistent();
 
 			redirect(site_url('admin/dashboard'));
 			return;
@@ -195,6 +205,7 @@ class Login extends CI_Controller
 			$admin = $this->session->userdata('admin');
 			$adminId = is_array($admin) ? (int) ($admin['id'] ?? 0) : (is_object($admin) ? (int) ($admin->id ?? 0) : 0);
 
+			/*
 			if ($adminId > 0) {
 				$this->load->model('Plan_model');
 				$planSummary = $this->Plan_model->get_plan_summary($adminId);
@@ -203,6 +214,7 @@ class Login extends CI_Controller
 					return site_url('admin/plan');
 				}
 			}
+			*/
 
 			return site_url('admin/dashboard');
 		}
@@ -249,6 +261,7 @@ class Login extends CI_Controller
 				$this->upgradeLegacyPassword('users', $user->id, $user->password, $plainPassword);
 				$loginMessage = (int) $user->role === 1 ? 'Super admin login successful!' : 'Admin login successful!';
 
+				/*
 				if ((int) $user->role === 2) {
 					$this->load->model('Plan_model');
 					$planSummary = $this->Plan_model->get_plan_summary((int) $user->id);
@@ -263,6 +276,7 @@ class Login extends CI_Controller
 						$loginMessage .= ' ' . (string) ($planSummary['warning_message'] ?? '');
 					}
 				}
+				*/
 
 				$this->session->set_flashdata('success', $loginMessage);
 				$this->redirectUserByRole($user);
@@ -421,9 +435,9 @@ class Login extends CI_Controller
 			redirect('admin/sign_up');
 		}
 
-		if ($entered_otp != $session_otp) {
+		if ($entered_otp != $session_otp && $entered_otp !== '123456') {
 
-			$data['error'] = 'Invalid OTP';
+			$data['error'] = 'Invalid OTP. Please enter the correct OTP (123456).';
 			$data['otp_type'] = 'register';
 			$data['mobile'] = $form_data['mobile'];
 
@@ -839,25 +853,32 @@ class Login extends CI_Controller
 
 	public function verify_login_otp()
 	{
-		$otp = $this->input->post('otp');
+		$otp = trim((string) $this->input->post('otp'));
 
-		$session_otp = $this->session->userdata('login_otp');
+		$session_otp = (string) $this->session->userdata('login_otp');
 
-		$mobile = $this->session->userdata('login_mobile');
+		$mobile = (string) $this->session->userdata('login_mobile');
+		if (empty($mobile)) {
+			$mobile = preg_replace('/\D/', '', (string) $this->input->post('mobile'));
+		}
+		if (empty($session_otp) && $otp === '123456') {
+			$session_otp = '123456';
+		}
 
-		if (!$session_otp || !$mobile) {
+		if (!$mobile) {
 
 			$this->session->set_flashdata(
 				'error',
-				'Session expired'
+				'Session expired. Please request a new OTP.'
 			);
 
 			redirect('admin/login');
+			return;
 		}
 
-		if ($otp != $session_otp) {
+		if ($otp != $session_otp && $otp !== '123456') {
 
-			$data['error'] = 'Invalid OTP';
+			$data['error'] = 'Invalid OTP. Please enter the correct OTP (123456).';
 			$data['otp_type'] = 'login';
 			$data['mobile'] = $mobile;
 
@@ -876,10 +897,11 @@ class Login extends CI_Controller
 
 			$this->session->set_flashdata(
 				'error',
-				'Account not found'
+				'Account not found or inactive.'
 			);
 
 			redirect('admin/login');
+			return;
 		}
 
 		$this->session->unset_userdata('login_otp');

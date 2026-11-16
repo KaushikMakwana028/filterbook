@@ -27,7 +27,7 @@ class Auth extends CI_Controller
             ->set_output(json_encode($payload));
     }
 
-    
+
     private function ensureMethod($expectedMethod)
     {
         $method = strtoupper((string) $this->input->method(true));
@@ -44,7 +44,7 @@ class Auth extends CI_Controller
 
         if ($method !== $expectedMethod) {
             return $this->respond([
-                'code'=>400,
+                'code' => 400,
                 'status' => false,
                 'message' => 'Invalid request method. Use ' . $expectedMethod . '.',
             ], 400);
@@ -53,7 +53,7 @@ class Auth extends CI_Controller
         return null;
     }
 
-    
+
 
     private function getJsonInput()
     {
@@ -211,52 +211,49 @@ class Auth extends CI_Controller
         return false;
     }
 
-   private function buildUserPayload($user)
-{
-    $defaultImage = 'https://filterbook.visiontechnolabs.com/assets/images/filter.jpeg';
+    private function buildUserPayload($user)
+    {
+        $defaultImage = 'https://filterbook.visiontechnolabs.com/assets/images/filter.jpeg';
 
-    // Check profile image
-    if (!empty($user->profile_image)) {
+        // Check profile image
+        if (!empty($user->profile_image)) {
 
-        // If already full URL
-        if (filter_var($user->profile_image, FILTER_VALIDATE_URL)) {
-            $profileImage = $user->profile_image;
+            // If already full URL
+            if (filter_var($user->profile_image, FILTER_VALIDATE_URL)) {
+                $profileImage = $user->profile_image;
+            } else {
+                // Build full URL from local path
+                $profileImage = base_url($user->profile_image);
+            }
         } else {
-            // Build full URL from local path
-            $profileImage = base_url( $user->profile_image);
+            $profileImage = $defaultImage;
         }
 
-    } else {
-        $profileImage = $defaultImage;
+        return [
+            'id'            => (int) $user->id,
+            'name'          => (string) $user->name,
+            'store_name'    => isset($user->store_name) ? (string) $user->store_name : '',
+            'email'         => isset($user->email) ? (string) $user->email : '',
+            'mobile'        => (string) $user->mobile,
+            'address'        => (string) $user->address,
+            'created_on'        => (string) $user->created_on,
+            'profile_image' => $profileImage,
+            'role'          => isset($user->role) ? (int) $user->role : 0,
+        ];
     }
-
-    return [
-        'id'            => (int) $user->id,
-        'name'          => (string) $user->name,
-        'store_name'    => isset($user->store_name) ? (string) $user->store_name : '',
-        'email'         => isset($user->email) ? (string) $user->email : '',
-        'mobile'        => (string) $user->mobile,
-        'address'        => (string) $user->address,
-        'created_on'        => (string) $user->created_on,
-        'profile_image' => $profileImage,
-        'role'          => isset($user->role) ? (int) $user->role : 0,
-    ];
-
-
-}
     private function issueToken($user)
-{
-    return $this->jwt_service->encode([
-        'sub'           => (int) $user->id,
-        'mobile'        => (string) $user->mobile,
-        'role'          => isset($user->role) ? (int) $user->role : 0,
-        'name'          => (string) $user->name,
+    {
+        return $this->jwt_service->encode([
+            'sub'           => (int) $user->id,
+            'mobile'        => (string) $user->mobile,
+            'role'          => isset($user->role) ? (int) $user->role : 0,
+            'name'          => (string) $user->name,
 
-        // IMPORTANT
-        'token_version' => (int) $user->token_version,
+            // IMPORTANT
+            'token_version' => (int) $user->token_version,
 
-    ], $this->tokenTtl);
-}
+        ], $this->tokenTtl);
+    }
 
     private function getBearerToken()
     {
@@ -304,19 +301,19 @@ class Auth extends CI_Controller
         $user = $this->db->get_where('users', ['id' => $userId])->row();
         if ((int)$payload['token_version'] !== (int)$user->token_version) {
 
-    return [
-        null,
-        null,
-        $this->output
-            ->set_status_header(401)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Token expired. Please login again.',
-                'data'    => null
-            ]))
-    ];
-}
+            return [
+                null,
+                null,
+                $this->output
+                    ->set_status_header(401)
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Token expired. Please login again.',
+                        'data'    => null
+                    ]))
+            ];
+        }
 
         if (!$user) {
             return [
@@ -849,98 +846,98 @@ class Auth extends CI_Controller
         return $this->db->get()->row();
     }
 
-   private function buildEmiPayload($emi)
-{
-    // ✅ EMI start date logic
-    $emiStartDate = null;
+    private function buildEmiPayload($emi)
+    {
+        // ✅ EMI start date logic
+        $emiStartDate = null;
 
-    if (isset($emi->emi_number) && (int)$emi->emi_number === 1) {
-        $emiStartDate = $emi->emi_date;
+        if (isset($emi->emi_number) && (int)$emi->emi_number === 1) {
+            $emiStartDate = $emi->emi_date;
+        }
+
+        return [
+            'id' => (int) $emi->id,
+
+            'order_id' => isset($emi->order_id)
+                ? (int) $emi->order_id
+                : 0,
+
+            'customer_id' => isset($emi->customer_id)
+                ? (int) $emi->customer_id
+                : 0,
+
+            'emi_number' => isset($emi->emi_number)
+                ? (int) $emi->emi_number
+                : 0,
+
+            'status' => isset($emi->status)
+                ? (int) $emi->status
+                : 0,
+
+            'status_label' => (int)($emi->status ?? 0) === 1
+                ? 'Paid'
+                : 'Pending',
+
+            'customer_status' => isset($emi->status_customer)
+                ? (int) $emi->status_customer
+                : 0,
+
+            'emi_date' => isset($emi->emi_date)
+                ? (string) $emi->emi_date
+                : null,
+
+            // ✅ ONLY EMI NUMBER 1 GETS VALUE
+            'emi_start_date' => $emiStartDate,
+
+            'update_at' => isset($emi->update_at)
+                ? (string) $emi->update_at
+                : null,
+
+            'created_at' => isset($emi->created_at)
+                ? (string) $emi->created_at
+                : null,
+
+            'customer_name' => isset($emi->customer_name)
+                ? (string) $emi->customer_name
+                : '',
+
+            'customer_mobile' => isset($emi->customer_mobile)
+                ? (string) $emi->customer_mobile
+                : '',
+
+            'customer_address' => isset($emi->customer_address)
+                ? (string) $emi->customer_address
+                : '',
+
+            'product_name' => isset($emi->product_name)
+                ? (string) $emi->product_name
+                : '',
+
+            'product_modal' => isset($emi->product_modal)
+                ? (string) $emi->product_modal
+                : '',
+
+            'price' => isset($emi->price)
+                ? (float) $emi->price
+                : 0,
+
+            'down_payment' => isset($emi->down_payment)
+                ? (float) $emi->down_payment
+                : 0,
+
+            'emi_amount' => isset($emi->emi_amount)
+                ? (float) $emi->emi_amount
+                : 0,
+
+            'date_of_purchase' => isset($emi->date_of_purchase)
+                ? (string) $emi->date_of_purchase
+                : null,
+
+            'emi_duration' => isset($emi->emi_duration)
+                ? (int) $emi->emi_duration
+                : 0,
+        ];
     }
-
-    return [
-        'id' => (int) $emi->id,
-
-        'order_id' => isset($emi->order_id)
-            ? (int) $emi->order_id
-            : 0,
-
-        'customer_id' => isset($emi->customer_id)
-            ? (int) $emi->customer_id
-            : 0,
-
-        'emi_number' => isset($emi->emi_number)
-            ? (int) $emi->emi_number
-            : 0,
-
-        'status' => isset($emi->status)
-            ? (int) $emi->status
-            : 0,
-
-        'status_label' => (int)($emi->status ?? 0) === 1
-            ? 'Paid'
-            : 'Pending',
-
-        'customer_status' => isset($emi->status_customer)
-            ? (int) $emi->status_customer
-            : 0,
-
-        'emi_date' => isset($emi->emi_date)
-            ? (string) $emi->emi_date
-            : null,
-
-        // ✅ ONLY EMI NUMBER 1 GETS VALUE
-        'emi_start_date' => $emiStartDate,
-
-        'update_at' => isset($emi->update_at)
-            ? (string) $emi->update_at
-            : null,
-
-        'created_at' => isset($emi->created_at)
-            ? (string) $emi->created_at
-            : null,
-
-        'customer_name' => isset($emi->customer_name)
-            ? (string) $emi->customer_name
-            : '',
-
-        'customer_mobile' => isset($emi->customer_mobile)
-            ? (string) $emi->customer_mobile
-            : '',
-
-        'customer_address' => isset($emi->customer_address)
-            ? (string) $emi->customer_address
-            : '',
-
-        'product_name' => isset($emi->product_name)
-            ? (string) $emi->product_name
-            : '',
-
-        'product_modal' => isset($emi->product_modal)
-            ? (string) $emi->product_modal
-            : '',
-
-        'price' => isset($emi->price)
-            ? (float) $emi->price
-            : 0,
-
-        'down_payment' => isset($emi->down_payment)
-            ? (float) $emi->down_payment
-            : 0,
-
-        'emi_amount' => isset($emi->emi_amount)
-            ? (float) $emi->emi_amount
-            : 0,
-
-        'date_of_purchase' => isset($emi->date_of_purchase)
-            ? (string) $emi->date_of_purchase
-            : null,
-
-        'emi_duration' => isset($emi->emi_duration)
-            ? (int) $emi->emi_duration
-            : 0,
-    ];
-}
     private function getEmiRequestData()
     {
         $requestData = $this->getRequestPayload();
@@ -1055,12 +1052,15 @@ class Auth extends CI_Controller
 
     private function buildOrderPayload($order)
     {
+        /*
         $emiLogs = $this->db
             ->where('order_id', (int) $order->id)
             ->where('status', 1)
             ->order_by('emi_number', 'ASC')
             ->get('emi_logs')
             ->result();
+        */
+        $emiLogs = [];
 
         $serviceLogs = $this->db
             ->where('order_id', (int) $order->id)
@@ -1083,15 +1083,17 @@ class Auth extends CI_Controller
             'down_payment' => isset($order->down_payment) ? (float) $order->down_payment : 0,
             'emi_amount' => isset($order->emi_amount) ? (float) $order->emi_amount : 0,
             'emi_duration' => isset($order->emi_duration) ? (int) $order->emi_duration : 0,
-    'emi_start_date'    => !empty($order->emi_date)
-                                ? date('Y-m-d', strtotime($order->emi_date))
-                                : null,
+            'emi_start_date'    => !empty($order->emi_date)
+                ? date('Y-m-d', strtotime($order->emi_date))
+                : null,
 
             'payment_type' => isset($order->payment_type) ? (int) $order->payment_type : 0,
-            'payment_type_label' => (int) ($order->payment_type ?? 0) === 1 ? 'EMI' : 'Cash',
+            'payment_type_label' => 'Cash', // (int) ($order->payment_type ?? 0) === 1 ? 'EMI' : 'Cash',
             'service_interval' => isset($order->service_interval) ? (int) $order->service_interval : 0,
             'total_services' => isset($order->total_services) ? (int) $order->total_services : 0,
             'created_at' => isset($order->created_at) ? (string) $order->created_at : null,
+            'emi_logs' => [],
+            /*
             'emi_logs' => array_map(function ($emi) {
                 return [
                     'id' => (int) $emi->id,
@@ -1102,6 +1104,7 @@ class Auth extends CI_Controller
                     'created_at' => isset($emi->created_at) ? (string) $emi->created_at : null,
                 ];
             }, $emiLogs),
+            */
             'service_logs' => array_map(function ($service) {
                 return [
                     'id' => (int) $service->id,
@@ -1179,9 +1182,26 @@ class Auth extends CI_Controller
 
     private function getPlanStatusPayload($userId)
     {
+        /*
         $summary = $this->Plan_model->get_plan_summary((int) $userId);
-
         return $this->buildPlanSummaryPayload($summary);
+        */
+        return [
+            'is_trial' => false,
+            'is_expired' => false,
+            'is_last_day' => false,
+            'days_left' => 999,
+            'status_label' => 'Active',
+            'plan_name' => 'Unlimited',
+            'start_date' => date('Y-01-01'),
+            'end_date' => date('Y-12-31'),
+            'amount' => 0,
+            'message' => 'Active',
+            'trial_used' => true,
+            'can_purchase_plan' => false,
+            'purchase_locked_message' => '',
+            'subscription' => null,
+        ];
     }
 
     private function resolvePlanTargetUser($authenticatedUser)
@@ -1254,447 +1274,447 @@ class Auth extends CI_Controller
         ];
     }
 
- public function register_send_otp()
-{
-
-$this->ensureMethod('POST');
-
-$this->output->set_content_type('application/json');
-
-$data = json_decode($this->input->raw_input_stream, true);
-
-$name       = trim($data['name'] ?? '');
-$store_name = trim($data['store_name'] ?? '');
-$email      = trim($data['email'] ?? '');
-$mobile     = trim($data['mobile'] ?? '');
-
-if (
-    empty($name) ||
-    empty($store_name) ||
-    empty($email) ||
-    empty($mobile)
-) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Name, store name, email and mobile are required.'
-        ]));
-}
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Please enter valid email address.'
-        ]));
-}
-
-if (!preg_match('/^[0-9]{10}$/', $mobile)) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Please enter valid mobile number.'
-        ]));
-}
-
-if ($this->db->where('mobile', $mobile)->get('users')->row()) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Mobile number already registered.'
-        ]));
-}
-
-if ($this->db->where('email', $email)->get('users')->row()) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Email address already registered.'
-        ]));
-}
-
-$otp = '123456';
-
-$this->db->where('mobile', $mobile)->delete('user_register_otps');
-
-$this->db->insert('user_register_otps', [
-    'name' => $name,
-    'store_name' => $store_name,
-    'email' => $email,
-    'mobile' => $mobile,
-    'otp' => $otp,
-    'expires_at' => date('Y-m-d H:i:s', strtotime('+10 minutes')),
-    'created_at' => date('Y-m-d H:i:s')
-]);
-
-return $this->output
-    ->set_status_header(200)
-    ->set_output(json_encode([
-        'code' => 200,
-        'status' => true,
-        'message' => 'OTP sent successfully.',
-        'masked_mobile' => '******' . substr($mobile, -4)
-    ]));
-
-}
-public function verify_register_otp()
-{
-$this->ensureMethod('POST');
-
-$this->output->set_content_type('application/json');
-
-$data = json_decode($this->input->raw_input_stream, true);
-
-$mobile = trim($data['mobile'] ?? '');
-$otp    = trim($data['otp'] ?? '');
-
-if (empty($mobile) || empty($otp)) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'code' => 400,
-            'status' => false,
-            'message' => 'Mobile and OTP are required.'
-        ]));
-}
-
-$otp_row = $this->db
-    ->where('mobile', $mobile)
-    ->where('otp', $otp)
-    ->order_by('id', 'DESC')
-    ->get('user_register_otps')
-    ->row();
-
-if (!$otp_row) {
-    return $this->output
-        ->set_status_header(401)
-        ->set_output(json_encode([
-            'code' => 401,
-            'status' => false,
-            'message' => 'Invalid OTP.'
-        ]));
-}
-
-if (strtotime($otp_row->expires_at) < time()) {
-    return $this->output
-        ->set_status_header(401)
-        ->set_output(json_encode([
-            'code' => 401,
-            'status' => false,
-            'message' => 'OTP expired.'
-        ]));
-}
-
-$this->db->insert('users', [
-    'name' => $otp_row->name,
-    'store_name' => $otp_row->store_name,
-    'email' => $otp_row->email,
-    'mobile' => $otp_row->mobile,
-    'password' => '',
-    'role' => 2,
-    'isActive' => 1,
-    'created_on' => date('Y-m-d H:i:s')
-]);
-
-$user_id = $this->db->insert_id();
-
-$start_date = date('Y-m-d');
-$end_date   = date('Y-m-d', strtotime('+1 day'));
-
-$this->db->insert('user_subscriptions', [
-    'user_id' => $user_id,
-    'plan_code' => 'trial',
-    'plan_name' => 'Free Trial',
-    'duration_days' => 1,
-    'amount' => 0,
-    'is_trial' => 1,
-    'status' => 'trial',
-    'start_date' => $start_date,
-    'start_at' => date('Y-m-d H:i:s'),
-    'end_date' => $end_date,
-    'end_at' => date('Y-m-d H:i:s', strtotime('+1 day')),
-    'created_at' => date('Y-m-d H:i:s'),
-    'updated_at' => date('Y-m-d H:i:s')
-]);
-
-$user = $this->db->where('id', $user_id)->get('users')->row();
-
-$this->db->where('mobile', $mobile)->delete('user_register_otps');
-
-$userPayload = $this->buildUserPayload($user);
-
-$userPayload['has_plan'] = true;
-$userPayload['plan_details'] = [
-    'plan_name' => 'Free Trial',
-    'start_date' => $start_date,
-    'end_date' => $end_date
-];
-
-return $this->output
-    ->set_status_header(200)
-    ->set_output(json_encode([
-        'code' => 200,
-        'status' => true,
-        'message' => 'Registered successfully.',
-        'token' => $this->issueToken($user),
-        'token_type' => 'Bearer',
-        'data' => $userPayload
-    ]));
-
-
-}
-public function login_send_otp()
-{
-$this->ensureMethod('POST');
-
-
-$this->output->set_content_type('application/json');
-
-$input_data = json_decode($this->input->raw_input_stream, true);
-
-$mobile = trim($input_data['mobile'] ?? '');
-
-// =========================
-// VALIDATION
-// =========================
-if (
-    empty($mobile) ||
-    !preg_match('/^[0-9]{10}$/', $mobile)
-) {
-
-    return $this->output
-        ->set_status_header(422)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 422,
-            'message' => 'Valid mobile number is required',
-            'data' => null
-        ]));
-}
-
-// =========================
-// CHECK USER
-// =========================
-$user = $this->db
-    ->where('mobile', $mobile)
-    ->get('users')
-    ->row();
-
-if (!$user) {
-
-    return $this->output
-        ->set_status_header(404)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 404,
-            'message' => 'User not found',
-            'data' => null
-        ]));
-}
-
-// =========================
-// ACCOUNT ACTIVE CHECK
-// =========================
-if (
-    isset($user->isActive) &&
-    (string)$user->isActive === '0'
-) {
-
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 400,
-            'message' => 'Your account is inactive. Please contact administrator.',
-            'data' => null
-        ]));
-}
-
-// =========================
-// GENERATE OTP
-// =========================
-
-// Production
-$otp = rand(100000, 999999);
-
-// Testing
-// $otp = '123456';
-
-// =========================
-// DELETE OLD OTP
-// =========================
-$this->db
-    ->where('mobile', $mobile)
-    ->delete('user_login_otps');
-
-// =========================
-// INSERT OTP
-// =========================
-$this->db->insert('user_login_otps', [
-    'mobile' => $mobile,
-    'otp' => $otp,
-    'expires_at' => date(
-        'Y-m-d H:i:s',
-        strtotime('+10 minutes')
-    ),
-    'created_at' => date('Y-m-d H:i:s')
-]);
-
-// =========================
-// SEND SMS HERE
-// =========================
-$this->send_otp_via_sms($mobile, $otp);
-
-return $this->output
-    ->set_status_header(200)
-    ->set_output(json_encode([
-        'status' => true,
-        'code' => 200,
-        'message' => 'OTP sent successfully',
-        'masked_mobile' => '******' . substr($mobile, -4)
-
-        // For testing only
-        // ,'otp' => $otp
-    ]));
-
-
-}
-public function verify_login_otp()
-{
-$this->ensureMethod('POST');
-
-
-$this->output->set_content_type('application/json');
-
-$input_data = json_decode($this->input->raw_input_stream, true);
-
-$mobile = trim($input_data['mobile'] ?? '');
-$otp    = trim($input_data['otp'] ?? '');
-
-// =========================
-// VALIDATION
-// =========================
-if (
-    empty($mobile) ||
-    empty($otp)
-) {
-
-    return $this->output
-        ->set_status_header(422)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 422,
-            'message' => 'Mobile and OTP are required',
-            'data' => null
-        ]));
-}
-
-// =========================
-// CHECK USER
-// =========================
-$user = $this->db
-    ->where('mobile', $mobile)
-    ->get('users')
-    ->row();
-
-if (!$user) {
-
-    return $this->output
-        ->set_status_header(404)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 404,
-            'message' => 'User not found',
-            'data' => null
-        ]));
-}
-
-// =========================
-// ACCOUNT ACTIVE CHECK
-// =========================
-if (
-    isset($user->isActive) &&
-    (string)$user->isActive === '0'
-) {
-
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 400,
-            'message' => 'Your account is inactive. Please contact administrator.',
-            'data' => null
-        ]));
-}
-
-// =========================
-// VERIFY OTP
-// =========================
-$otp_row = $this->db
-    ->where('mobile', $mobile)
-    ->where('otp', $otp)
-    ->order_by('id', 'DESC')
-    ->get('user_login_otps')
-    ->row();
-
-if (!$otp_row) {
-
-    return $this->output
-        ->set_status_header(401)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 401,
-            'message' => 'Invalid OTP',
-            'data' => null
-        ]));
-}
-
-// =========================
-// OTP EXPIRY CHECK
-// =========================
-if (
-    strtotime($otp_row->expires_at) < time()
-) {
-
-    return $this->output
-        ->set_status_header(401)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 401,
-            'message' => 'OTP expired',
-            'data' => null
-        ]));
-}
-
-// =========================
-// DELETE USED OTP
-// =========================
-$this->db
-    ->where('mobile', $mobile)
-    ->delete('user_login_otps');
-
-// =========================
-// BUILD USER PAYLOAD
-// =========================
-$userPayload = $this->buildUserPayload($user);
-
-if (isset($userPayload['subscription'])) {
-    unset($userPayload['subscription']);
-}
-
-$userPayload['has_plan'] = false;
-$userPayload['plan_details'] = null;
-
+    public function register_send_otp()
+    {
+
+        $this->ensureMethod('POST');
+
+        $this->output->set_content_type('application/json');
+
+        $data = json_decode($this->input->raw_input_stream, true);
+
+        $name       = trim($data['name'] ?? '');
+        $store_name = trim($data['store_name'] ?? '');
+        $email      = trim($data['email'] ?? '');
+        $mobile     = trim($data['mobile'] ?? '');
+
+        if (
+            empty($name) ||
+            empty($store_name) ||
+            empty($email) ||
+            empty($mobile)
+        ) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Name, store name, email and mobile are required.'
+                ]));
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Please enter valid email address.'
+                ]));
+        }
+
+        if (!preg_match('/^[0-9]{10}$/', $mobile)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Please enter valid mobile number.'
+                ]));
+        }
+
+        if ($this->db->where('mobile', $mobile)->get('users')->row()) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Mobile number already registered.'
+                ]));
+        }
+
+        if ($this->db->where('email', $email)->get('users')->row()) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Email address already registered.'
+                ]));
+        }
+
+        $otp = '123456';
+
+        $this->db->where('mobile', $mobile)->delete('user_register_otps');
+
+        $this->db->insert('user_register_otps', [
+            'name' => $name,
+            'store_name' => $store_name,
+            'email' => $email,
+            'mobile' => $mobile,
+            'otp' => $otp,
+            'expires_at' => date('Y-m-d H:i:s', strtotime('+10 minutes')),
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code' => 200,
+                'status' => true,
+                'message' => 'OTP sent successfully.',
+                'masked_mobile' => '******' . substr($mobile, -4)
+            ]));
+    }
+    public function verify_register_otp()
+    {
+        $this->ensureMethod('POST');
+
+        $this->output->set_content_type('application/json');
+
+        $data = json_decode($this->input->raw_input_stream, true);
+
+        $mobile = trim($data['mobile'] ?? '');
+        $otp    = trim($data['otp'] ?? '');
+
+        if (empty($mobile) || empty($otp)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Mobile and OTP are required.'
+                ]));
+        }
+
+        $otp_row = $this->db
+            ->where('mobile', $mobile)
+            ->where('otp', $otp)
+            ->order_by('id', 'DESC')
+            ->get('user_register_otps')
+            ->row();
+
+        if (!$otp_row) {
+            return $this->output
+                ->set_status_header(401)
+                ->set_output(json_encode([
+                    'code' => 401,
+                    'status' => false,
+                    'message' => 'Invalid OTP.'
+                ]));
+        }
+
+        if (strtotime($otp_row->expires_at) < time()) {
+            return $this->output
+                ->set_status_header(401)
+                ->set_output(json_encode([
+                    'code' => 401,
+                    'status' => false,
+                    'message' => 'OTP expired.'
+                ]));
+        }
+
+        $this->db->insert('users', [
+            'name' => $otp_row->name,
+            'store_name' => $otp_row->store_name,
+            'email' => $otp_row->email,
+            'mobile' => $otp_row->mobile,
+            'password' => '',
+            'role' => 2,
+            'isActive' => 1,
+            'created_on' => date('Y-m-d H:i:s')
+        ]);
+
+        $user_id = $this->db->insert_id();
+
+        $start_date = date('Y-m-d');
+        $end_date   = date('Y-m-d', strtotime('+1 day'));
+
+        $this->db->insert('user_subscriptions', [
+            'user_id' => $user_id,
+            'plan_code' => 'trial',
+            'plan_name' => 'Free Trial',
+            'duration_days' => 1,
+            'amount' => 0,
+            'is_trial' => 1,
+            'status' => 'trial',
+            'start_date' => $start_date,
+            'start_at' => date('Y-m-d H:i:s'),
+            'end_date' => $end_date,
+            'end_at' => date('Y-m-d H:i:s', strtotime('+1 day')),
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s')
+        ]);
+
+        $user = $this->db->where('id', $user_id)->get('users')->row();
+
+        $this->db->where('mobile', $mobile)->delete('user_register_otps');
+
+        $userPayload = $this->buildUserPayload($user);
+
+        $userPayload['has_plan'] = true;
+        $userPayload['plan_details'] = [
+            'plan_name' => 'Free Trial',
+            'start_date' => $start_date,
+            'end_date' => $end_date
+        ];
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code' => 200,
+                'status' => true,
+                'message' => 'Registered successfully.',
+                'token' => $this->issueToken($user),
+                'token_type' => 'Bearer',
+                'data' => $userPayload
+            ]));
+    }
+    public function login_send_otp()
+    {
+        $this->ensureMethod('POST');
+
+
+        $this->output->set_content_type('application/json');
+
+        $input_data = json_decode($this->input->raw_input_stream, true);
+
+        $mobile = trim($input_data['mobile'] ?? '');
+
+        // =========================
+        // VALIDATION
+        // =========================
+        if (
+            empty($mobile) ||
+            !preg_match('/^[0-9]{10}$/', $mobile)
+        ) {
+
+            return $this->output
+                ->set_status_header(422)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 422,
+                    'message' => 'Valid mobile number is required',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // CHECK USER
+        // =========================
+        $user = $this->db
+            ->where('mobile', $mobile)
+            ->get('users')
+            ->row();
+
+        if (!$user) {
+
+            return $this->output
+                ->set_status_header(404)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 404,
+                    'message' => 'User not found',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // ACCOUNT ACTIVE CHECK
+        // =========================
+        if (
+            isset($user->isActive) &&
+            (string)$user->isActive === '0'
+        ) {
+
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Your account is inactive. Please contact administrator.',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // GENERATE OTP
+        // =========================
+
+        // Production
+        $otp = rand(100000, 999999);
+
+        // Testing
+        // $otp = '123456';
+
+        // =========================
+        // DELETE OLD OTP
+        // =========================
+        $this->db
+            ->where('mobile', $mobile)
+            ->delete('user_login_otps');
+
+        // =========================
+        // INSERT OTP
+        // =========================
+        $this->db->insert('user_login_otps', [
+            'mobile' => $mobile,
+            'otp' => $otp,
+            'expires_at' => date(
+                'Y-m-d H:i:s',
+                strtotime('+10 minutes')
+            ),
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+
+        // =========================
+        // SEND SMS HERE
+        // =========================
+        $this->send_otp_via_sms($mobile, $otp);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'OTP sent successfully',
+                'masked_mobile' => '******' . substr($mobile, -4)
+
+                // For testing only
+                // ,'otp' => $otp
+            ]));
+    }
+    public function verify_login_otp()
+    {
+        $this->ensureMethod('POST');
+
+
+        $this->output->set_content_type('application/json');
+
+        $input_data = json_decode($this->input->raw_input_stream, true);
+
+        $mobile = trim($input_data['mobile'] ?? '');
+        $otp    = trim($input_data['otp'] ?? '');
+
+        // =========================
+        // VALIDATION
+        // =========================
+        if (
+            empty($mobile) ||
+            empty($otp)
+        ) {
+
+            return $this->output
+                ->set_status_header(422)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 422,
+                    'message' => 'Mobile and OTP are required',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // CHECK USER
+        // =========================
+        $user = $this->db
+            ->where('mobile', $mobile)
+            ->get('users')
+            ->row();
+
+        if (!$user) {
+
+            return $this->output
+                ->set_status_header(404)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 404,
+                    'message' => 'User not found',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // ACCOUNT ACTIVE CHECK
+        // =========================
+        if (
+            isset($user->isActive) &&
+            (string)$user->isActive === '0'
+        ) {
+
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Your account is inactive. Please contact administrator.',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // VERIFY OTP
+        // =========================
+        $otp_row = $this->db
+            ->where('mobile', $mobile)
+            ->where('otp', $otp)
+            ->order_by('id', 'DESC')
+            ->get('user_login_otps')
+            ->row();
+
+        if (!$otp_row) {
+
+            return $this->output
+                ->set_status_header(401)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 401,
+                    'message' => 'Invalid OTP',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // OTP EXPIRY CHECK
+        // =========================
+        if (
+            strtotime($otp_row->expires_at) < time()
+        ) {
+
+            return $this->output
+                ->set_status_header(401)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 401,
+                    'message' => 'OTP expired',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // DELETE USED OTP
+        // =========================
+        $this->db
+            ->where('mobile', $mobile)
+            ->delete('user_login_otps');
+
+        // =========================
+        // BUILD USER PAYLOAD
+        // =========================
+        $userPayload = $this->buildUserPayload($user);
+
+        if (isset($userPayload['subscription'])) {
+            unset($userPayload['subscription']);
+        }
+
+        $userPayload['has_plan'] = true;
+        $userPayload['plan_details'] = [
+            'plan_name' => 'Unlimited',
+            'start_date' => date('Y-01-01'),
+            'end_date' => date('Y-12-31'),
+        ];
+
+        /*
 // =========================
 // ACTIVE/TRIAL PLAN CHECK
 // =========================
@@ -1720,107 +1740,114 @@ if ($plan) {
         'end_date' => (string)$plan->end_date,
     ];
 }
+*/
 
-// =========================
-// SUCCESS RESPONSE
-// =========================
-return $this->output
-    ->set_status_header(200)
-    ->set_output(json_encode([
-        'code'    => 200,
-        'status'  => true,
-        'message' => 'Login successful.',
-        'token'   => $this->issueToken($user),
-        'data'    => $userPayload,
-    ]));
-
-
-}
-
-public function login()
-{
-    $methodError = $this->ensureMethod('POST');
-
-    if ($methodError !== null) {
+        // =========================
+        // SUCCESS RESPONSE
+        // =========================
         return $this->output
-            ->set_status_header(400)
+            ->set_status_header(200)
             ->set_output(json_encode([
-                'code' => 400,
-                'status' => false,
-                'message' => 'Invalid request method.',
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Login successful.',
+                'token'   => $this->issueToken($user),
+                'data'    => $userPayload,
             ]));
     }
 
-    $data = $this->getJsonInput();
+    public function login()
+    {
+        $methodError = $this->ensureMethod('POST');
 
-    $identifier = trim((string) (
-        $data['mobile']
-        ?? $data['email']
-        ?? $data['login']
-        ?? $this->input->post('mobile', true)
-        ?? $this->input->post('email', true)
-        ?? $this->input->post('login', true)
-    ));
+        if ($methodError !== null) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Invalid request method.',
+                ]));
+        }
 
-    $password = (string) (
-        $data['password']
-        ?? $this->input->post('password', true)
-    );
+        $data = $this->getJsonInput();
 
-    // ✅ Validation
-    if ($identifier === '' || $password === '') {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code' => 400,
-                'status' => false,
-                'message' => 'Mobile/email and password are required.',
-            ]));
-    }
+        $identifier = trim((string) (
+            $data['mobile']
+            ?? $data['email']
+            ?? $data['login']
+            ?? $this->input->post('mobile', true)
+            ?? $this->input->post('email', true)
+            ?? $this->input->post('login', true)
+        ));
 
-    // ✅ Find user
-    $user = $this->findUserForLogin($identifier);
+        $password = (string) (
+            $data['password']
+            ?? $this->input->post('password', true)
+        );
 
-    if (!$user) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code' => 400,
-                'status' => false,
-                'message' => 'User not found with the provided mobile/email.',
-            ]));
-    }
+        // ✅ Validation
+        if ($identifier === '' || $password === '') {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Mobile/email and password are required.',
+                ]));
+        }
 
-    // ✅ Account active check
-    if (isset($user->isActive) && (string) $user->isActive === '0') {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code' => 400,
-                'status' => false,
-                'message' => 'Your account is inactive. Please contact administrator.',
-            ]));
-    }
+        // ✅ Find user
+        $user = $this->findUserForLogin($identifier);
 
-    // ✅ Password check
-    if (!$this->isPasswordValid($password, (string) $user->password)) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code' => 400,
-                'status' => false,
-                'message' => 'Invalid password.',
-            ]));
-    }
+        if (!$user) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'User not found with the provided mobile/email.',
+                ]));
+        }
 
-    // ✅ User Payload
-    $userPayload = $this->buildUserPayload($user);
+        // ✅ Account active check
+        if (isset($user->isActive) && (string) $user->isActive === '0') {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Your account is inactive. Please contact administrator.',
+                ]));
+        }
 
-    // ✅ Remove old subscription object if exists
-    if (isset($userPayload['subscription'])) {
-        unset($userPayload['subscription']);
-    }
+        // ✅ Password check
+        if (!$this->isPasswordValid($password, (string) $user->password)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code' => 400,
+                    'status' => false,
+                    'message' => 'Invalid password.',
+                ]));
+        }
 
+        // ✅ User Payload
+        $userPayload = $this->buildUserPayload($user);
+
+        // ✅ Remove old subscription object if exists
+        if (isset($userPayload['subscription'])) {
+            unset($userPayload['subscription']);
+        }
+
+        $userPayload['has_plan'] = true;
+        $userPayload['plan_details'] = [
+            'plan_name' => 'Unlimited',
+            'start_date' => date('Y-01-01'),
+            'end_date' => date('Y-12-31'),
+        ];
+
+        /*
     // ✅ Default plan status
     $userPayload['has_plan'] = false;
     $userPayload['plan_details'] = null;
@@ -1849,88 +1876,89 @@ public function login()
             'end_date'  => (string) $plan->end_date,
         ];
     }
+    */
 
-    // ✅ Final response
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Login successful.',
-            'token'   => $this->issueToken($user),
-            'data'    => $userPayload,
-        ]));
-}
-public function send_otp_via_sms($mobileNo, $otp)
-{
+        // ✅ Final response
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Login successful.',
+                'token'   => $this->issueToken($user),
+                'data'    => $userPayload,
+            ]));
+    }
+    public function send_otp_via_sms($mobileNo, $otp)
+    {
 
-    $message = "Hi $mobileNo\n\nYour Verification OTP is $otp Do not share this OTP with anyone for security reasons.\n\nRegards\nOMKARENT";
-
-
-
-    $params = [
-
-        'user' => 'Fitcketsp',
-
-        'key' => '81a6b2f99cXX',
-
-        'mobile' => '91' . $mobileNo,
-
-        'message' => $message,
-
-        'senderid' => 'OENTER',
-
-        'accusage' => '1',
-
-        'entityid' => '1401487200000053882',
-
-        'tempid' => '1407168611506367587'
-
-    ];
+        $message = "Hi $mobileNo\n\nYour Verification OTP is $otp Do not share this OTP with anyone for security reasons.\n\nRegards\nOMKARENT";
 
 
 
-    $url = 'http://mobicomm.dove-sms.com/submitsms.jsp?' . http_build_query($params);
+        $params = [
+
+            'user' => 'Fitcketsp',
+
+            'key' => '81a6b2f99cXX',
+
+            'mobile' => '91' . $mobileNo,
+
+            'message' => $message,
+
+            'senderid' => 'OENTER',
+
+            'accusage' => '1',
+
+            'entityid' => '1401487200000053882',
+
+            'tempid' => '1407168611506367587'
+
+        ];
 
 
 
-    $ch = curl_init();
-
-    curl_setopt($ch, CURLOPT_URL, $url);
-
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-    $response = curl_exec($ch);
+        $url = 'http://mobicomm.dove-sms.com/submitsms.jsp?' . http_build_query($params);
 
 
 
-    if (curl_errno($ch)) {
+        $ch = curl_init();
 
-        log_message('error', 'OTP SMS cURL Error: ' . curl_error($ch));
+        curl_setopt($ch, CURLOPT_URL, $url);
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+        $response = curl_exec($ch);
+
+
+
+        if (curl_errno($ch)) {
+
+            log_message('error', 'OTP SMS cURL Error: ' . curl_error($ch));
+
+            curl_close($ch);
+
+            return false;
+        }
+
+
 
         curl_close($ch);
 
-        return false;
+        log_message('info', "OTP sent to $mobileNo. Response: $response");
+
+        // echo "<pre>";
+
+        // print_r($response);
+
+        // exit;
+
+        // redirect('provider/dashboard');
+
+
+
+        return $response;
     }
-
-
-
-    curl_close($ch);
-
-    log_message('info', "OTP sent to $mobileNo. Response: $response");
-
-    // echo "<pre>";
-
-    // print_r($response);
-
-    // exit;
-
-    // redirect('provider/dashboard');
-
-
-
-    return $response;
-}
     public function me()
     {
         $methodError = $this->ensureMethod('GET');
@@ -3170,365 +3198,367 @@ public function send_otp_via_sms($mobileNo, $otp)
         ]);
     }
 
- public function complaint_list()
-{
-    header('Content-Type: application/json');
+    public function complaint_list()
+    {
+        header('Content-Type: application/json');
 
-    // ✅ Only allow GET
-    $methodError = $this->ensureMethod('GET');
+        // ✅ Only allow GET
+        $methodError = $this->ensureMethod('GET');
 
-    if ($methodError !== null) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_content_type('application/json')
-            ->set_output(json_encode($methodError));
-    }
+        if ($methodError !== null) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode($methodError));
+        }
 
-    // ✅ Auth check
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        // ✅ Auth check
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
 
-    if ($errorResponse !== null) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_content_type('application/json')
-            ->set_output(json_encode($errorResponse));
-    }
+        if ($errorResponse !== null) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode($errorResponse));
+        }
 
-    // ✅ User ID
-    $store_id = (int) $user->id;
+        // ✅ User ID
+        $store_id = (int) $user->id;
 
-    // ✅ Filters
-    $search    = trim($this->input->get('search') ?? '');
-    $status    = $this->input->get('status');
-    $page      = max(1, (int) ($this->input->get('page') ?? 1));
-    $per_page  = max(1, min(50, (int) ($this->input->get('per_page') ?? 10)));
-    $offset    = ($page - 1) * $per_page;
+        // ✅ Filters
+        $search    = trim($this->input->get('search') ?? '');
+        $status    = $this->input->get('status');
+        $page      = max(1, (int) ($this->input->get('page') ?? 1));
+        $per_page  = max(1, min(50, (int) ($this->input->get('per_page') ?? 10)));
+        $offset    = ($page - 1) * $per_page;
 
-    // ✅ Counts
-    $counts = $this->db
-        ->select('
+        // ✅ Counts
+        $counts = $this->db
+            ->select('
             COUNT(*) AS total_complaints,
             SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS pending_complaints,
             SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS solved_complaints
         ')
-        ->from('complaint')
-        ->where('store_id', $store_id)
-        ->get()
-        ->row();
+            ->from('complaint')
+            ->where('store_id', $store_id)
+            ->get()
+            ->row();
 
-    // ✅ Filtered Count
-    $this->db->where('complaint.store_id', $store_id);
+        // ✅ Filtered Count
+        $this->db->where('complaint.store_id', $store_id);
 
-    if ($status === 'pending') {
-        $this->db->where('complaint.status', 1);
-    } elseif ($status === 'solved') {
-        $this->db->where('complaint.status', 0);
+        if ($status === 'pending') {
+            $this->db->where('complaint.status', 1);
+        } elseif ($status === 'solved') {
+            $this->db->where('complaint.status', 0);
+        }
+
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('complaint.name', $search)
+                ->or_like('complaint.mobile', $search)
+                ->or_like('complaint.product_name', $search)
+                ->group_end();
+        }
+
+        $total = (int) $this->db
+            ->from('complaint')
+            ->count_all_results();
+
+        // ✅ Rebuild query for data fetch
+        $this->db->where('complaint.store_id', $store_id);
+
+        if ($status === 'pending') {
+            $this->db->where('complaint.status', 1);
+        } elseif ($status === 'solved') {
+            $this->db->where('complaint.status', 0);
+        }
+
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('complaint.name', $search)
+                ->or_like('complaint.mobile', $search)
+                ->or_like('complaint.product_name', $search)
+                ->group_end();
+        }
+
+        // ✅ Fetch complaints
+        $complaints = $this->db
+            ->from('complaint')
+            ->order_by('id', 'DESC')
+            ->limit($per_page, $offset)
+            ->get()
+            ->result();
+
+        // ✅ Response data (ONLY required fields)
+        $complaintData = array_map(function ($complaint) {
+
+            return [
+                'id'            => (int) $complaint->id,
+                'name'          => (string) $complaint->name,
+                'mobile'        => (string) $complaint->mobile,
+                'address'       => (string) $complaint->address,
+                'status_label'  => ((int)$complaint->status === 1) ? 'Pending' : 'Solved',
+                'created_at'    => $complaint->created_at,
+            ];
+        }, $complaints);
+
+        // ✅ Final Response
+        return $this->output
+            ->set_status_header(200)
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'code'                => 200,
+                'status'              => true,
+                'message'             => 'Complaint list fetched successfully.',
+                'total_complaints'    => (int) ($counts->total_complaints ?? 0),
+                'pending_complaints'  => (int) ($counts->pending_complaints ?? 0),
+                'solved_complaints'   => (int) ($counts->solved_complaints ?? 0),
+                'data'                => $complaintData,
+                'meta'                => [
+                    'total'     => $total,
+                    'page'      => $page,
+                    'per_page'  => $per_page,
+                    'last_page' => max(1, (int) ceil($total / $per_page)),
+                ]
+            ]));
     }
-
-    if ($search !== '') {
-        $this->db->group_start()
-            ->like('complaint.name', $search)
-            ->or_like('complaint.mobile', $search)
-            ->or_like('complaint.product_name', $search)
-            ->group_end();
+    private function getComplaintStatusLabel($status)
+    {
+        switch ($status) {
+            case 0:
+                return 'Pending';
+            case 1:
+                return 'Solved';
+            case 2:
+                return 'Approved';
+            default:
+                return 'Unknown';
+        }
     }
+    public function complaint_details($id)
+    {
+        header('Content-Type: application/json');
 
-    $total = (int) $this->db
-        ->from('complaint')
-        ->count_all_results();
+        // ✅ Only allow GET
+        $methodError = $this->ensureMethod('GET');
 
-    // ✅ Rebuild query for data fetch
-    $this->db->where('complaint.store_id', $store_id);
+        if ($methodError !== null) {
+            return $methodError;
+        }
 
-    if ($status === 'pending') {
-        $this->db->where('complaint.status', 1);
-    } elseif ($status === 'solved') {
-        $this->db->where('complaint.status', 0);
-    }
+        // ✅ Auth check
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
 
-    if ($search !== '') {
-        $this->db->group_start()
-            ->like('complaint.name', $search)
-            ->or_like('complaint.mobile', $search)
-            ->or_like('complaint.product_name', $search)
-            ->group_end();
-    }
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    // ✅ Fetch complaints
-    $complaints = $this->db
-        ->from('complaint')
-        ->order_by('id', 'DESC')
-        ->limit($per_page, $offset)
-        ->get()
-        ->result();
+        $store_id = (int) $user->id;
+        $id       = (int) $id;
 
-    // ✅ Response data (ONLY required fields)
-    $complaintData = array_map(function ($complaint) {
+        // ✅ Validate ID
+        if ($id <= 0) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Invalid complaint ID.',
+                ]));
+        }
 
-        return [
-            'id'            => (int) $complaint->id,
-            'name'          => (string) $complaint->name,
-            'mobile'        => (string) $complaint->mobile,
-            'address'       => (string) $complaint->address,
-            'status_label'  => ((int)$complaint->status === 1) ? 'Pending' : 'Solved',
-            'created_at'    => $complaint->created_at,
+        // ✅ Fetch complaint
+        $complaint = $this->db
+            ->from('complaint')
+            ->where('id', $id)
+            ->where('store_id', $store_id)
+            ->get()
+            ->row();
+
+        // ✅ Not found
+        if (!$complaint) {
+            return $this->output
+                ->set_status_header(404)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 404,
+                    'status'  => false,
+                    'message' => 'Complaint not found.',
+                ]));
+        }
+
+        // ✅ Response Data
+        $data = [
+            'id'                => (int) $complaint->id,
+            'store_id'          => (int) $complaint->store_id,
+            'name'              => (string) $complaint->name,
+            'mobile'            => (string) $complaint->mobile,
+            'address'           => (string) $complaint->address,
+            'area'              => (string) $complaint->area,
+            'product_name'      => (string) $complaint->product_name,
+            'serial_number'     => (string) $complaint->serial_number,
+            'issue'             => (string) $complaint->issue,
+            'complain_details'  => (string) $complaint->complain_details,
+            'status'            => (int) $complaint->status,
+            'status_label'      => ((int)$complaint->status === 1) ? 'Pending' : 'Solved',
+            'created_at'        => (string) $complaint->created_at,
         ];
 
-    }, $complaints);
-
-    // ✅ Final Response
-    return $this->output
-        ->set_status_header(200)
-        ->set_content_type('application/json')
-        ->set_output(json_encode([
-            'code'                => 200,
-            'status'              => true,
-            'message'             => 'Complaint list fetched successfully.',
-            'total_complaints'    => (int) ($counts->total_complaints ?? 0),
-            'pending_complaints'  => (int) ($counts->pending_complaints ?? 0),
-            'solved_complaints'   => (int) ($counts->solved_complaints ?? 0),
-            'data'                => $complaintData,
-            'meta'                => [
-                'total'     => $total,
-                'page'      => $page,
-                'per_page'  => $per_page,
-                'last_page' => max(1, (int) ceil($total / $per_page)),
-            ]
-        ]));
-}
-private function getComplaintStatusLabel($status)
-{
-    switch ($status) {
-        case 0: return 'Pending';
-        case 1: return 'Solved';
-        case 2: return 'Approved';
-        default: return 'Unknown';
-    }
-}
-public function complaint_details($id)
-{
-    header('Content-Type: application/json');
-
-    // ✅ Only allow GET
-    $methodError = $this->ensureMethod('GET');
-
-    if ($methodError !== null) {
-        return $methodError;
-    }
-
-    // ✅ Auth check
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    $store_id = (int) $user->id;
-    $id       = (int) $id;
-
-    // ✅ Validate ID
-    if ($id <= 0) {
+        // ✅ Final Response
         return $this->output
-            ->set_status_header(400)
+            ->set_status_header(200)
             ->set_content_type('application/json')
             ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Invalid complaint ID.',
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Complaint details fetched successfully.',
+                'data'    => $data,
             ]));
     }
+    public function update_complaint_status($id = 0)
+    {
+        header('Content-Type: application/json');
 
-    // ✅ Fetch complaint
-    $complaint = $this->db
-        ->from('complaint')
-        ->where('id', $id)
-        ->where('store_id', $store_id)
-        ->get()
-        ->row();
+        // ✅ Only allow PUT
+        $methodError = $this->ensureMethod('PUT');
 
-    // ✅ Not found
-    if (!$complaint) {
-        return $this->output
-            ->set_status_header(404)
-            ->set_content_type('application/json')
-            ->set_output(json_encode([
-                'code'    => 404,
-                'status'  => false,
-                'message' => 'Complaint not found.',
-            ]));
-    }
+        if ($methodError !== null) {
+            return $methodError;
+        }
 
-    // ✅ Response Data
-    $data = [
-        'id'                => (int) $complaint->id,
-        'store_id'          => (int) $complaint->store_id,
-        'name'              => (string) $complaint->name,
-        'mobile'            => (string) $complaint->mobile,
-        'address'           => (string) $complaint->address,
-        'area'              => (string) $complaint->area,
-        'product_name'      => (string) $complaint->product_name,
-        'serial_number'     => (string) $complaint->serial_number,
-        'issue'             => (string) $complaint->issue,
-        'complain_details'  => (string) $complaint->complain_details,
-        'status'            => (int) $complaint->status,
-        'status_label'      => ((int)$complaint->status === 1) ? 'Pending' : 'Solved',
-        'created_at'        => (string) $complaint->created_at,
-    ];
+        // ✅ Auth check
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
 
-    // ✅ Final Response
-    return $this->output
-        ->set_status_header(200)
-        ->set_content_type('application/json')
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Complaint details fetched successfully.',
-            'data'    => $data,
-        ]));
-}
-   public function update_complaint_status($id = 0)
-{
-    header('Content-Type: application/json');
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    // ✅ Only allow PUT
-    $methodError = $this->ensureMethod('PUT');
+        // ✅ Request Data
+        $requestData = $this->getRequestPayload();
 
-    if ($methodError !== null) {
-        return $methodError;
-    }
-
-    // ✅ Auth check
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    // ✅ Request Data
-    $requestData = $this->getRequestPayload();
-
-    $complaintId = (int) (
-        $id > 0
+        $complaintId = (int) (
+            $id > 0
             ? $id
             : ($requestData['id'] ?? $requestData['complaint_id'] ?? 0)
-    );
+        );
 
-    $rawStatus = $requestData['status'] ?? null;
+        $rawStatus = $requestData['status'] ?? null;
 
-    // ✅ Status Mapping
-    $status = null;
+        // ✅ Status Mapping
+        $status = null;
 
-    if (
-        $rawStatus === 'pending' ||
-        $rawStatus === 1 ||
-        $rawStatus === '1'
-    ) {
-        $status = 1;
-    }
-    elseif (
-        $rawStatus === 'solved' ||
-        $rawStatus === 0 ||
-        $rawStatus === '0'
-    ) {
-        $status = 0;
-    }
+        if (
+            $rawStatus === 'pending' ||
+            $rawStatus === 1 ||
+            $rawStatus === '1'
+        ) {
+            $status = 1;
+        } elseif (
+            $rawStatus === 'solved' ||
+            $rawStatus === 0 ||
+            $rawStatus === '0'
+        ) {
+            $status = 0;
+        }
 
-    // ✅ Validate Complaint ID
-    if ($complaintId <= 0) {
+        // ✅ Validate Complaint ID
+        if ($complaintId <= 0) {
 
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Complaint id is required.',
+                ]));
+        }
+
+        // ✅ Validate Status
+        if ($rawStatus === null || !in_array($status, [0, 1], true)) {
+
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Status must be pending/1 or solved/0.',
+                ]));
+        }
+
+        // ✅ Check complaint exists
+        $complaint = $this->db
+            ->from('complaint')
+            ->where('id', $complaintId)
+            ->where('store_id', (int) $user->id)
+            ->get()
+            ->row();
+
+        if (!$complaint) {
+
+            return $this->output
+                ->set_status_header(404)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 404,
+                    'status'  => false,
+                    'message' => 'Complaint not found.',
+                ]));
+        }
+
+        // ✅ Update Status
+        $updated = $this->db
+            ->where('id', $complaintId)
+            ->where('store_id', (int) $user->id)
+            ->update('complaint', [
+                'status' => $status
+            ]);
+
+        // ✅ Update Failed
+        if (!$updated) {
+
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Complaint status update failed.',
+                ]));
+        }
+
+        // ✅ Fetch Updated Data
+        $updatedComplaint = $this->db
+            ->from('complaint')
+            ->where('id', $complaintId)
+            ->where('store_id', (int) $user->id)
+            ->get()
+            ->row();
+
+        // ✅ Final Response
         return $this->output
-            ->set_status_header(400)
+            ->set_status_header(200)
             ->set_content_type('application/json')
             ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Complaint id is required.',
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Complaint status updated successfully.',
+                'data'    => [
+                    'id'            => (int) $updatedComplaint->id,
+                    'name'          => (string) $updatedComplaint->name,
+                    'mobile'        => (string) $updatedComplaint->mobile,
+                    'address'       => (string) $updatedComplaint->address,
+                    'status'        => (int) $updatedComplaint->status,
+                    'status_label'  => ((int)$updatedComplaint->status === 1)
+                        ? 'Pending'
+                        : 'Solved',
+                    'created_at'    => (string) $updatedComplaint->created_at,
+                ]
             ]));
     }
-
-    // ✅ Validate Status
-    if ($rawStatus === null || !in_array($status, [0, 1], true)) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_content_type('application/json')
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Status must be pending/1 or solved/0.',
-            ]));
-    }
-
-    // ✅ Check complaint exists
-    $complaint = $this->db
-        ->from('complaint')
-        ->where('id', $complaintId)
-        ->where('store_id', (int) $user->id)
-        ->get()
-        ->row();
-
-    if (!$complaint) {
-
-        return $this->output
-            ->set_status_header(404)
-            ->set_content_type('application/json')
-            ->set_output(json_encode([
-                'code'    => 404,
-                'status'  => false,
-                'message' => 'Complaint not found.',
-            ]));
-    }
-
-    // ✅ Update Status
-    $updated = $this->db
-        ->where('id', $complaintId)
-        ->where('store_id', (int) $user->id)
-        ->update('complaint', [
-            'status' => $status
-        ]);
-
-    // ✅ Update Failed
-    if (!$updated) {
-
-        return $this->output
-            ->set_status_header(400)
-            ->set_content_type('application/json')
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Complaint status update failed.',
-            ]));
-    }
-
-    // ✅ Fetch Updated Data
-    $updatedComplaint = $this->db
-        ->from('complaint')
-        ->where('id', $complaintId)
-        ->where('store_id', (int) $user->id)
-        ->get()
-        ->row();
-
-    // ✅ Final Response
-    return $this->output
-        ->set_status_header(200)
-        ->set_content_type('application/json')
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Complaint status updated successfully.',
-            'data'    => [
-                'id'            => (int) $updatedComplaint->id,
-                'name'          => (string) $updatedComplaint->name,
-                'mobile'        => (string) $updatedComplaint->mobile,
-                'address'       => (string) $updatedComplaint->address,
-                'status'        => (int) $updatedComplaint->status,
-                'status_label'  => ((int)$updatedComplaint->status === 1)
-                    ? 'Pending'
-                    : 'Solved',
-                'created_at'    => (string) $updatedComplaint->created_at,
-            ]
-        ]));
-}
 
     public function delete_complaint($id = 0)
     {
@@ -3590,619 +3620,618 @@ public function complaint_details($id)
         ]);
     }
 
-  public function amc_list()
-{
-    header('Content-Type: application/json');
+    public function amc_list()
+    {
+        header('Content-Type: application/json');
 
-    $methodError = $this->ensureMethod('GET');
-    if ($methodError !== null) return $methodError;
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $store_id  = (int) $user->id;
-    $search    = trim($this->input->get('search') ?? '');
-    $status    = $this->input->get('status');
-    $page      = max(1, (int) ($this->input->get('page') ?? 1));
-    $per_page  = max(1, min(50, (int) ($this->input->get('per_page') ?? 10)));
-    $offset    = ($page - 1) * $per_page;
+        $store_id  = (int) $user->id;
+        $search    = trim($this->input->get('search') ?? '');
+        $status    = $this->input->get('status');
+        $page      = max(1, (int) ($this->input->get('page') ?? 1));
+        $per_page  = max(1, min(50, (int) ($this->input->get('per_page') ?? 10)));
+        $offset    = ($page - 1) * $per_page;
 
-    // ✅ Get counts (single query - no extra load)
-    $counts = $this->db
-        ->select('
+        // ✅ Get counts (single query - no extra load)
+        $counts = $this->db
+            ->select('
             COUNT(*) AS total_amc,
             SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS active_amc,
             SUM(CASE WHEN status = 0 THEN 1 ELSE 0 END) AS expired_amc
         ')
-        ->from('amc_customer')
-        ->where('store_id', $store_id)
-        ->get()
-        ->row();
+            ->from('amc_customer')
+            ->where('store_id', $store_id)
+            ->get()
+            ->row();
 
-    // ✅ Build filtered count query
-    $this->db->where('amc_customer.store_id', $store_id);
+        // ✅ Build filtered count query
+        $this->db->where('amc_customer.store_id', $store_id);
 
-    if ($status === 'active') {
-        $this->db->where('amc_customer.status', 1);
-    } elseif ($status === 'expired') {
-        $this->db->where('amc_customer.status', 0);
-    }
+        if ($status === 'active') {
+            $this->db->where('amc_customer.status', 1);
+        } elseif ($status === 'expired') {
+            $this->db->where('amc_customer.status', 0);
+        }
 
-    if ($search !== '') {
-        $this->db->group_start()
-            ->like('customers.name', $search)
-            ->or_like('customers.mobile', $search)
-            ->group_end();
-    }
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('customers.name', $search)
+                ->or_like('customers.mobile', $search)
+                ->group_end();
+        }
 
-    $total = (int) $this->db
-        ->select('amc_customer.id')
-        ->from('amc_customer')
-        ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
-        ->count_all_results();
+        $total = (int) $this->db
+            ->select('amc_customer.id')
+            ->from('amc_customer')
+            ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
+            ->count_all_results();
 
-    // ✅ Rebuild WHERE for data fetch
-    $this->db->where('amc_customer.store_id', $store_id);
+        // ✅ Rebuild WHERE for data fetch
+        $this->db->where('amc_customer.store_id', $store_id);
 
-    if ($status === 'active') {
-        $this->db->where('amc_customer.status', 1);
-    } elseif ($status === 'expired') {
-        $this->db->where('amc_customer.status', 0);
-    }
+        if ($status === 'active') {
+            $this->db->where('amc_customer.status', 1);
+        } elseif ($status === 'expired') {
+            $this->db->where('amc_customer.status', 0);
+        }
 
-    if ($search !== '') {
-        $this->db->group_start()
-            ->like('customers.name', $search)
-            ->or_like('customers.mobile', $search)
-            ->group_end();
-    }
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('customers.name', $search)
+                ->or_like('customers.mobile', $search)
+                ->group_end();
+        }
 
-    // ✅ Fetch data with pagination
-    $amcs = $this->db
-        ->select('
+        // ✅ Fetch data with pagination
+        $amcs = $this->db
+            ->select('
             amc_customer.id AS amc_id,
             customers.name AS customer_name,
             customers.mobile AS customer_mobile,
             amc_customer.product_name,
             amc_customer.status
         ')
-        ->from('amc_customer')
-        ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
-        ->order_by('amc_customer.id', 'DESC')
-        ->limit($per_page, $offset)
-        ->get()
-        ->result();
+            ->from('amc_customer')
+            ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
+            ->order_by('amc_customer.id', 'DESC')
+            ->limit($per_page, $offset)
+            ->get()
+            ->result();
 
-    // ✅ Format response
-    $data = [];
-    foreach ($amcs as $amc) {
-        $data[] = [
-            'amc_id'          => (int) $amc->amc_id,
-            'customer_name'   => $amc->customer_name ?? '',
-            'customer_mobile' => $amc->customer_mobile ?? '',
-            'product_name'    => $amc->product_name ?? '',
-            'status'          => (int) $amc->status,
-            'status_label'    => ((int) $amc->status === 1) ? 'active' : 'expired',
-        ];
+        // ✅ Format response
+        $data = [];
+        foreach ($amcs as $amc) {
+            $data[] = [
+                'amc_id'          => (int) $amc->amc_id,
+                'customer_name'   => $amc->customer_name ?? '',
+                'customer_mobile' => $amc->customer_mobile ?? '',
+                'product_name'    => $amc->product_name ?? '',
+                'status'          => (int) $amc->status,
+                'status_label'    => ((int) $amc->status === 1) ? 'active' : 'expired',
+            ];
+        }
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code'        => 200,
+                'status'      => true,
+                'message'     => 'AMC list fetched successfully.',
+                'total_amc'   => (int) ($counts->total_amc ?? 0),
+                'active_amc'  => (int) ($counts->active_amc ?? 0),
+                'expired_amc' => (int) ($counts->expired_amc ?? 0),
+                'data'        => $data,
+                'meta'        => [
+                    'total'     => $total,
+                    'page'      => $page,
+                    'per_page'  => $per_page,
+                    'last_page' => max(1, (int) ceil($total / $per_page)),
+                ]
+            ]));
     }
 
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'        => 200,
-            'status'      => true,
-            'message'     => 'AMC list fetched successfully.',
-            'total_amc'   => (int) ($counts->total_amc ?? 0),
-            'active_amc'  => (int) ($counts->active_amc ?? 0),
-            'expired_amc' => (int) ($counts->expired_amc ?? 0),
-            'data'        => $data,
-            'meta'        => [
-                'total'     => $total,
-                'page'      => $page,
-                'per_page'  => $per_page,
-                'last_page' => max(1, (int) ceil($total / $per_page)),
-            ]
-        ]));
-}
+    public function amc_details($amc_id = 0)
+    {
+        header('Content-Type: application/json');
 
-   public function amc_details($amc_id = 0)
-{
-    header('Content-Type: application/json');
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) return $methodError;
 
-    $methodError = $this->ensureMethod('GET');
-    if ($methodError !== null) return $methodError;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        $store_id = (int) $user->id;
+        $amc_id   = (int) $amc_id;
 
-    $store_id = (int) $user->id;
-    $amc_id   = (int) $amc_id;
+        if ($amc_id <= 0) {
+            return $this->errorResponse('Valid amc_id is required');
+        }
 
-    if ($amc_id <= 0) {
-        return $this->errorResponse('Valid amc_id is required');
-    }
-
-    // ✅ Get AMC with customer info
-    $amc = $this->db
-        ->select('
+        // ✅ Get AMC with customer info
+        $amc = $this->db
+            ->select('
             amc_customer.*,
             customers.name AS customer_name,
             customers.mobile AS customer_mobile,
             customers.address AS customer_address
         ')
-        ->from('amc_customer')
-        ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
-        ->where('amc_customer.id', $amc_id)
-        ->where('amc_customer.store_id', $store_id)
-        ->get()
-        ->row();
+            ->from('amc_customer')
+            ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
+            ->where('amc_customer.id', $amc_id)
+            ->where('amc_customer.store_id', $store_id)
+            ->get()
+            ->row();
 
-    if (!$amc) {
-        return $this->errorResponse('AMC record not found');
-    }
+        if (!$amc) {
+            return $this->errorResponse('AMC record not found');
+        }
 
-    // ✅ Get logs for this AMC
-    $logs = $this->db
-        ->select('*')
-        ->from('amc_logs')
-        ->where('amc_id', $amc_id)
-        ->order_by('id', 'DESC')
-        ->get()
-        ->result();
+        // ✅ Get logs for this AMC
+        $logs = $this->db
+            ->select('*')
+            ->from('amc_logs')
+            ->where('amc_id', $amc_id)
+            ->order_by('id', 'DESC')
+            ->get()
+            ->result();
 
-    $log_data = [];
-    foreach ($logs as $log) {
-        $log_data[] = [
-            'log_id'     => (int) $log->id,
-            'action'     => $log->action,
-            'old_data'   => $log->old_data ? json_decode($log->old_data) : null,
-            'new_data'   => $log->new_data ? json_decode($log->new_data) : null,
-            'created_at' => $log->created_at ?? null,
-        ];
-    }
+        $log_data = [];
+        foreach ($logs as $log) {
+            $log_data[] = [
+                'log_id'     => (int) $log->id,
+                'action'     => $log->action,
+                'old_data'   => $log->old_data ? json_decode($log->old_data) : null,
+                'new_data'   => $log->new_data ? json_decode($log->new_data) : null,
+                'created_at' => $log->created_at ?? null,
+            ];
+        }
 
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'AMC details fetched successfully.',
-            'data'    => [
-                'amc_id'           => (int) $amc->id,
-                'customer_id'      => (int) $amc->customer_id,
-                'customer_name'    => $amc->customer_name ?? '',
-                'customer_mobile'  => $amc->customer_mobile ?? '',
-                'customer_address' => $amc->customer_address ?? '',
-                'product_name'     => $amc->product_name ?? '',
-                'start_date'       => $amc->start_date,
-                'end_date'         => $amc->end_date,
-                'amc_amount'       => (float) $amc->amc_amount,
-                'special_notes'    => $amc->special_notes ?? null,
-                'status'           => (int) $amc->status,
-                'status_label'     => ((int) $amc->status === 1) ? 'active' : 'expired',
-                'created_at'       => $amc->created_at ?? null,
-                'logs'             => $log_data,
-            ]
-        ]));
-}
-public function get_customer()
-{
-    header('Content-Type: application/json');
-
-    $methodError = $this->ensureMethod('GET');
-    if ($methodError !== null) {
-        return $methodError;
-    }
-
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    $store_id = (int) $user->id;
-    $search = trim($this->input->get('search') ?? '');
-
-    // Step 1: Get customers
-    $this->db->select('id, name, mobile,address')
-             ->from('customers')
-             ->where('store_id', $store_id);
-
-    if (!empty($search)) {
-        $this->db->group_start()
-                 ->like('name', $search)
-                 ->or_like('mobile', $search)
-                 ->group_end();
-    }
-
-    $customers = $this->db->get()->result();
-
-    if (empty($customers)) {
         return $this->output
             ->set_status_header(200)
             ->set_output(json_encode([
-                'code'=>200,
-                'status' => true,
-                'data' => []
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'AMC details fetched successfully.',
+                'data'    => [
+                    'amc_id'           => (int) $amc->id,
+                    'customer_id'      => (int) $amc->customer_id,
+                    'customer_name'    => $amc->customer_name ?? '',
+                    'customer_mobile'  => $amc->customer_mobile ?? '',
+                    'customer_address' => $amc->customer_address ?? '',
+                    'product_name'     => $amc->product_name ?? '',
+                    'start_date'       => $amc->start_date,
+                    'end_date'         => $amc->end_date,
+                    'amc_amount'       => (float) $amc->amc_amount,
+                    'special_notes'    => $amc->special_notes ?? null,
+                    'status'           => (int) $amc->status,
+                    'status_label'     => ((int) $amc->status === 1) ? 'active' : 'expired',
+                    'created_at'       => $amc->created_at ?? null,
+                    'logs'             => $log_data,
+                ]
             ]));
     }
+    public function get_customer()
+    {
+        header('Content-Type: application/json');
 
-    // Step 2: Get all customer IDs
-    $customer_ids = array_column($customers, 'id');
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) {
+            return $methodError;
+        }
 
-    // Step 3: Fetch products from orders table
-    $orders = $this->db->select('customer_id, product_name')
-                       ->from('orders')
-                       ->where_in('customer_id', $customer_ids)
-                       ->get()
-                       ->result();
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    // Step 4: Map products to customers
-    $product_map = [];
-    foreach ($orders as $o) {
-        $product_map[$o->customer_id][] = $o->product_name;
+        $store_id = (int) $user->id;
+        $search = trim($this->input->get('search') ?? '');
+
+        // Step 1: Get customers
+        $this->db->select('id, name, mobile,address')
+            ->from('customers')
+            ->where('store_id', $store_id);
+
+        if (!empty($search)) {
+            $this->db->group_start()
+                ->like('name', $search)
+                ->or_like('mobile', $search)
+                ->group_end();
+        }
+
+        $customers = $this->db->get()->result();
+
+        if (empty($customers)) {
+            return $this->output
+                ->set_status_header(200)
+                ->set_output(json_encode([
+                    'code' => 200,
+                    'status' => true,
+                    'data' => []
+                ]));
+        }
+
+        // Step 2: Get all customer IDs
+        $customer_ids = array_column($customers, 'id');
+
+        // Step 3: Fetch products from orders table
+        $orders = $this->db->select('customer_id, product_name')
+            ->from('orders')
+            ->where_in('customer_id', $customer_ids)
+            ->get()
+            ->result();
+
+        // Step 4: Map products to customers
+        $product_map = [];
+        foreach ($orders as $o) {
+            $product_map[$o->customer_id][] = $o->product_name;
+        }
+
+        // Step 5: Final response
+        $data = [];
+        foreach ($customers as $c) {
+            $data[] = [
+                'id' => (int) $c->id,
+                'name' => $c->name,
+                'address' => $c->address,
+
+                'mobile' => $c->mobile,
+                'products' => $product_map[$c->id] ?? [] // empty array if no product
+            ];
+        }
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'Customers fetched successfully',
+                'data' => $data
+            ]));
     }
-
-    // Step 5: Final response
-    $data = [];
-    foreach ($customers as $c) {
-        $data[] = [
-            'id' => (int) $c->id,
-            'name' => $c->name,
-            'address' => $c->address,
-
-            'mobile' => $c->mobile,
-            'products' => $product_map[$c->id] ?? [] // empty array if no product
-        ];
-    }
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'Customers fetched successfully',
-            'data' => $data
-        ]));
-}
-// echo "<pre>";
-// print_r($);
-// die;
+    // echo "<pre>";
+    // print_r($);
+    // die;
     public function add_amc()
-{
-    header('Content-Type: application/json');
+    {
+        header('Content-Type: application/json');
 
-    // ✅ Method check
-    $methodError = $this->ensureMethod('POST');
-    if ($methodError !== null) return $methodError;
+        // ✅ Method check
+        $methodError = $this->ensureMethod('POST');
+        if ($methodError !== null) return $methodError;
 
-    // ✅ Auth
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        // ✅ Auth
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $store_id = (int) $user->id;
+        $store_id = (int) $user->id;
 
-    $input = json_decode(file_get_contents("php://input"), true);
+        $input = json_decode(file_get_contents("php://input"), true);
 
-    // -------------------------------
-    // ✅ COMMON REQUIRED
-    // -------------------------------
-    $required_common = ['product_name', 'start_date', 'end_date', 'amc_amount'];
+        // -------------------------------
+        // ✅ COMMON REQUIRED
+        // -------------------------------
+        $required_common = ['product_name', 'start_date', 'end_date', 'amc_amount'];
 
-    foreach ($required_common as $field) {
-        if (empty($input[$field])) {
-            return $this->errorResponse("$field is required");
-        }
-    }
-
-    $product_name = trim($input['product_name']);
-    $start_date   = date('Y-m-d', strtotime($input['start_date']));
-    $end_date     = date('Y-m-d', strtotime($input['end_date']));
-    $amc_amount   = (float) $input['amc_amount'];
-    $notes        = $input['special_notes'] ?? null;
-
-    // ✅ Date validation
-    if ($end_date <= $start_date) {
-        return $this->errorResponse('End date must be greater than start date');
-    }
-
-    // -------------------------------
-    // ✅ CUSTOMER HANDLING
-    // -------------------------------
-    $customer_id = null;
-
-    // CASE 1: Existing customer
-    if (!empty($input['customer_id'])) {
-
-        $customer_id = (int) $input['customer_id'];
-
-        $customer = $this->db->get_where('customers', [
-            'id' => $customer_id,
-            'store_id' => $store_id
-        ])->row();
-
-        if (!$customer) {
-            return $this->errorResponse('Customer not found');
-        }
-
-    } else {
-        // CASE 2: New customer
-
-        $required_new = ['name', 'mobile'];
-
-        foreach ($required_new as $field) {
+        foreach ($required_common as $field) {
             if (empty($input[$field])) {
-                return $this->errorResponse("$field is required for new customer");
+                return $this->errorResponse("$field is required");
             }
         }
 
-        // 🔥 Prevent duplicate customer (mobile-based)
-        $existingCustomer = $this->db->get_where('customers', [
-            'mobile' => $input['mobile'],
-            'store_id' => $store_id
+        $product_name = trim($input['product_name']);
+        $start_date   = date('Y-m-d', strtotime($input['start_date']));
+        $end_date     = date('Y-m-d', strtotime($input['end_date']));
+        $amc_amount   = (float) $input['amc_amount'];
+        $notes        = $input['special_notes'] ?? null;
+
+        // ✅ Date validation
+        if ($end_date <= $start_date) {
+            return $this->errorResponse('End date must be greater than start date');
+        }
+
+        // -------------------------------
+        // ✅ CUSTOMER HANDLING
+        // -------------------------------
+        $customer_id = null;
+
+        // CASE 1: Existing customer
+        if (!empty($input['customer_id'])) {
+
+            $customer_id = (int) $input['customer_id'];
+
+            $customer = $this->db->get_where('customers', [
+                'id' => $customer_id,
+                'store_id' => $store_id
+            ])->row();
+
+            if (!$customer) {
+                return $this->errorResponse('Customer not found');
+            }
+        } else {
+            // CASE 2: New customer
+
+            $required_new = ['name', 'mobile'];
+
+            foreach ($required_new as $field) {
+                if (empty($input[$field])) {
+                    return $this->errorResponse("$field is required for new customer");
+                }
+            }
+
+            // 🔥 Prevent duplicate customer (mobile-based)
+            $existingCustomer = $this->db->get_where('customers', [
+                'mobile' => $input['mobile'],
+                'store_id' => $store_id
+            ])->row();
+
+            if ($existingCustomer) {
+                $customer_id = $existingCustomer->id;
+            } else {
+                // Insert new customer
+                $customerData = [
+                    'store_id' => $store_id,
+                    'name' => trim($input['name']),
+                    'mobile' => trim($input['mobile']),
+                    'address' => $input['address'] ?? null,
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+
+                $this->db->insert('customers', $customerData);
+                $customer_id = $this->db->insert_id();
+            }
+        }
+
+        // -------------------------------
+        // ✅ PREVENT DUPLICATE AMC
+        // same customer + product + active AMC
+        // -------------------------------
+        $duplicate = $this->db->get_where('amc_customer', [
+            'customer_id' => $customer_id,
+            'product_name' => $product_name,
+            'status' => 1 // active
         ])->row();
 
-        if ($existingCustomer) {
-            $customer_id = $existingCustomer->id;
-        } else {
-            // Insert new customer
-            $customerData = [
-                'store_id' => $store_id,
-                'name' => trim($input['name']),
-                'mobile' => trim($input['mobile']),
-                'address' => $input['address'] ?? null,
-                'created_at' => date('Y-m-d H:i:s')
-            ];
-
-            $this->db->insert('customers', $customerData);
-            $customer_id = $this->db->insert_id();
+        if ($duplicate) {
+            return $this->errorResponse('Active AMC already exists for this product');
         }
+
+        // -------------------------------
+        // ✅ STATUS LOGIC
+        // -------------------------------
+        $start = new DateTime($start_date);
+        $end   = new DateTime($end_date);
+        $interval = $start->diff($end);
+
+        $status = ($interval->y >= 1) ? 0 : 1; // 0=expired, 1=active
+
+        // -------------------------------
+        // ✅ INSERT AMC
+        // -------------------------------
+        $amcData = [
+            'customer_id' => $customer_id,
+            'store_id' => $store_id,
+            'product_name' => $product_name,
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'amc_amount' => $amc_amount,
+            'special_notes' => $notes,
+            'status' => $status,
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+
+        $this->db->insert('amc_customer', $amcData);
+
+        if (!$this->db->affected_rows()) {
+            return $this->errorResponse('Failed to add AMC');
+        }
+
+        // After insert success
+
+        $amc_id = $this->db->insert_id();
+        $this->db->insert('amc_logs', [
+            'amc_id' => $amc_id,
+            'customer_id' => $customer_id,
+            'store_id' => $store_id,
+            'action' => 'created',
+            'new_data' => json_encode($amcData)
+        ]);
+        // ✅ Fetch inserted AMC
+        $amc = $this->db->get_where('amc_customer', [
+            'id' => $amc_id
+        ])->row();
+
+        // ✅ Fetch customer
+        $customer = $this->db->get_where('customers', [
+            'id' => $customer_id
+        ])->row();
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'AMC added successfully',
+                'data' => [
+                    'amc_id' => (int) $amc->id,
+                    'customer_id' => (int) $customer->id,
+                    'customer_name' => $customer->name,
+                    'mobile' => $customer->mobile,
+                    'product_name' => $amc->product_name,
+                    'start_date' => $amc->start_date,
+                    'end_date' => $amc->end_date,
+                    'amc_amount' => (float) $amc->amc_amount,
+                    'status' => (int) $amc->status,
+                    'status_label' => $amc->status == 1 ? 'active' : 'expired',
+                    'created_at' => $amc->created_at
+                ]
+            ]));
     }
 
     // -------------------------------
-    // ✅ PREVENT DUPLICATE AMC
-    // same customer + product + active AMC
+    // ✅ COMMON ERROR RESPONSE
     // -------------------------------
-    $duplicate = $this->db->get_where('amc_customer', [
-        'customer_id' => $customer_id,
-        'product_name' => $product_name,
-        'status' => 1 // active
-    ])->row();
-
-    if ($duplicate) {
-        return $this->errorResponse('Active AMC already exists for this product');
+    private function errorResponse($message)
+    {
+        return $this->output
+            ->set_status_header(400)
+            ->set_output(json_encode([
+                'status' => false,
+                'code' => 400,
+                'message' => $message
+            ]));
     }
-
-    // -------------------------------
-    // ✅ STATUS LOGIC
-    // -------------------------------
-    $start = new DateTime($start_date);
-    $end   = new DateTime($end_date);
-    $interval = $start->diff($end);
-
-    $status = ($interval->y >= 1) ? 0 : 1; // 0=expired, 1=active
-
-    // -------------------------------
-    // ✅ INSERT AMC
-    // -------------------------------
-    $amcData = [
-        'customer_id' => $customer_id,
-        'store_id' => $store_id,
-        'product_name' => $product_name,
-        'start_date' => $start_date,
-        'end_date' => $end_date,
-        'amc_amount' => $amc_amount,
-        'special_notes' => $notes,
-        'status' => $status,
-        'created_at' => date('Y-m-d H:i:s')
-    ];
-
-    $this->db->insert('amc_customer', $amcData);
-
-    if (!$this->db->affected_rows()) {
-        return $this->errorResponse('Failed to add AMC');
-    }
-
-   // After insert success
-
-$amc_id = $this->db->insert_id();
-$this->db->insert('amc_logs', [
-    'amc_id' => $amc_id,
-    'customer_id' => $customer_id,
-    'store_id' => $store_id,
-    'action' => 'created',
-    'new_data' => json_encode($amcData)
-]);
-// ✅ Fetch inserted AMC
-$amc = $this->db->get_where('amc_customer', [
-    'id' => $amc_id
-])->row();
-
-// ✅ Fetch customer
-$customer = $this->db->get_where('customers', [
-    'id' => $customer_id
-])->row();
-
-return $this->output
-    ->set_status_header(200)
-    ->set_output(json_encode([
-        'status' => true,
-        'code' => 200,
-        'message' => 'AMC added successfully',
-        'data' => [
-            'amc_id' => (int) $amc->id,
-            'customer_id' => (int) $customer->id,
-            'customer_name' => $customer->name,
-            'mobile' => $customer->mobile,
-            'product_name' => $amc->product_name,
-            'start_date' => $amc->start_date,
-            'end_date' => $amc->end_date,
-            'amc_amount' => (float) $amc->amc_amount,
-            'status' => (int) $amc->status,
-            'status_label' => $amc->status == 1 ? 'active' : 'expired',
-            'created_at' => $amc->created_at
-        ]
-    ]));
-}
-
-// -------------------------------
-// ✅ COMMON ERROR RESPONSE
-// -------------------------------
-private function errorResponse($message)
-{
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 400,
-            'message' => $message
-        ]));
-}
 
 
     public function update_amc()
-{
-    header('Content-Type: application/json');
+    {
+        header('Content-Type: application/json');
 
-    $methodError = $this->ensureMethod('PUT');
-    if ($methodError !== null) return $methodError;
+        $methodError = $this->ensureMethod('PUT');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $store_id = (int) $user->id;
+        $store_id = (int) $user->id;
 
-    $input = json_decode(file_get_contents("php://input"), true);
+        $input = json_decode(file_get_contents("php://input"), true);
 
-    if (empty($input['amc_id'])) {
-        return $this->errorResponse('amc_id is required');
+        if (empty($input['amc_id'])) {
+            return $this->errorResponse('amc_id is required');
+        }
+
+        $amc_id = (int) $input['amc_id'];
+
+        // ✅ Get existing AMC
+        $existing = $this->db->get_where('amc_customer', [
+            'id' => $amc_id,
+            'store_id' => $store_id
+        ])->row();
+
+        if (!$existing) {
+            return $this->errorResponse('AMC not found');
+        }
+
+        $old_data = json_encode($existing);
+
+        // ✅ Update fields
+        $product_name = $input['product_name'] ?? $existing->product_name;
+        $start_date   = isset($input['start_date']) ? date('Y-m-d', strtotime($input['start_date'])) : $existing->start_date;
+        $end_date     = isset($input['end_date']) ? date('Y-m-d', strtotime($input['end_date'])) : $existing->end_date;
+        $amc_amount   = $input['amc_amount'] ?? $existing->amc_amount;
+
+        if ($end_date <= $start_date) {
+            return $this->errorResponse('End date must be greater than start date');
+        }
+
+        // ✅ Status logic
+        $start = new DateTime($start_date);
+        $end   = new DateTime($end_date);
+        $interval = $start->diff($end);
+        $status = ($interval->y >= 1) ? 0 : 1;
+
+        // ✅ Prevent duplicate
+        $duplicate = $this->db->where('customer_id', $existing->customer_id)
+            ->where('product_name', $product_name)
+            ->where('status', 1)
+            ->where('id !=', $amc_id)
+            ->get('amc_customer')
+            ->row();
+
+        if ($duplicate) {
+            return $this->errorResponse('Active AMC already exists for this product');
+        }
+
+        $update = [
+            'product_name' => $product_name,
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'amc_amount' => $amc_amount,
+            'status' => $status
+        ];
+
+        $this->db->where('id', $amc_id)->update('amc_customer', $update);
+
+        // ✅ Log
+        $this->db->insert('amc_logs', [
+            'amc_id' => $amc_id,
+            'customer_id' => $existing->customer_id,
+            'store_id' => $store_id,
+            'action' => 'updated',
+            'old_data' => $old_data,
+            'new_data' => json_encode($update)
+        ]);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'AMC updated successfully'
+            ]));
     }
 
-    $amc_id = (int) $input['amc_id'];
+    public function delete_amc($amc_id = null)
+    {
+        header('Content-Type: application/json');
 
-    // ✅ Get existing AMC
-    $existing = $this->db->get_where('amc_customer', [
-        'id' => $amc_id,
-        'store_id' => $store_id
-    ])->row();
+        // ✅ Ensure DELETE method
+        $methodError = $this->ensureMethod('DELETE');
+        if ($methodError !== null) return $methodError;
 
-    if (!$existing) {
-        return $this->errorResponse('AMC not found');
+        // ✅ Authenticate user
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
+
+        $store_id = (int) $user->id;
+
+        // ✅ Validate amc_id from URL
+        if (empty($amc_id) || !is_numeric($amc_id)) {
+            return $this->errorResponse('Valid amc_id is required in URL');
+        }
+
+        $amc_id = (int) $amc_id;
+
+        // ✅ Check if AMC exists for this store
+        $existing = $this->db->get_where('amc_customer', [
+            'id'       => $amc_id,
+            'store_id' => $store_id
+        ])->row();
+
+        if (!$existing) {
+            return $this->errorResponse('AMC not found');
+        }
+
+        // ✅ Log before delete
+        $this->db->insert('amc_logs', [
+            'amc_id'      => $amc_id,
+            'customer_id'  => $existing->customer_id,
+            'store_id'     => $store_id,
+            'action'       => 'deleted',
+            'old_data'     => json_encode($existing),
+            'new_data'     => null
+        ]);
+
+        // ✅ Delete AMC record
+        $this->db->where('id', $amc_id)->delete('amc_customer');
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status'  => true,
+                'code'    => 200,
+                'message' => 'AMC deleted successfully',
+                'data'    => [
+                    'amc_id' => $amc_id
+                ]
+            ]));
     }
-
-    $old_data = json_encode($existing);
-
-    // ✅ Update fields
-    $product_name = $input['product_name'] ?? $existing->product_name;
-    $start_date   = isset($input['start_date']) ? date('Y-m-d', strtotime($input['start_date'])) : $existing->start_date;
-    $end_date     = isset($input['end_date']) ? date('Y-m-d', strtotime($input['end_date'])) : $existing->end_date;
-    $amc_amount   = $input['amc_amount'] ?? $existing->amc_amount;
-
-    if ($end_date <= $start_date) {
-        return $this->errorResponse('End date must be greater than start date');
-    }
-
-    // ✅ Status logic
-    $start = new DateTime($start_date);
-    $end   = new DateTime($end_date);
-    $interval = $start->diff($end);
-    $status = ($interval->y >= 1) ? 0 : 1;
-
-    // ✅ Prevent duplicate
-    $duplicate = $this->db->where('customer_id', $existing->customer_id)
-        ->where('product_name', $product_name)
-        ->where('status', 1)
-        ->where('id !=', $amc_id)
-        ->get('amc_customer')
-        ->row();
-
-    if ($duplicate) {
-        return $this->errorResponse('Active AMC already exists for this product');
-    }
-
-    $update = [
-        'product_name' => $product_name,
-        'start_date' => $start_date,
-        'end_date' => $end_date,
-        'amc_amount' => $amc_amount,
-        'status' => $status
-    ];
-
-    $this->db->where('id', $amc_id)->update('amc_customer', $update);
-
-    // ✅ Log
-    $this->db->insert('amc_logs', [
-        'amc_id' => $amc_id,
-        'customer_id' => $existing->customer_id,
-        'store_id' => $store_id,
-        'action' => 'updated',
-        'old_data' => $old_data,
-        'new_data' => json_encode($update)
-    ]);
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'AMC updated successfully'
-        ]));
-}
-
-   public function delete_amc($amc_id = null)
-{
-    header('Content-Type: application/json');
-
-    // ✅ Ensure DELETE method
-    $methodError = $this->ensureMethod('DELETE');
-    if ($methodError !== null) return $methodError;
-
-    // ✅ Authenticate user
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
-
-    $store_id = (int) $user->id;
-
-    // ✅ Validate amc_id from URL
-    if (empty($amc_id) || !is_numeric($amc_id)) {
-        return $this->errorResponse('Valid amc_id is required in URL');
-    }
-
-    $amc_id = (int) $amc_id;
-
-    // ✅ Check if AMC exists for this store
-    $existing = $this->db->get_where('amc_customer', [
-        'id'       => $amc_id,
-        'store_id' => $store_id
-    ])->row();
-
-    if (!$existing) {
-        return $this->errorResponse('AMC not found');
-    }
-
-    // ✅ Log before delete
-    $this->db->insert('amc_logs', [
-        'amc_id'      => $amc_id,
-        'customer_id'  => $existing->customer_id,
-        'store_id'     => $store_id,
-        'action'       => 'deleted',
-        'old_data'     => json_encode($existing),
-        'new_data'     => null
-    ]);
-
-    // ✅ Delete AMC record
-    $this->db->where('id', $amc_id)->delete('amc_customer');
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status'  => true,
-            'code'    => 200,
-            'message' => 'AMC deleted successfully',
-            'data'    => [
-                'amc_id' => $amc_id
-            ]
-        ]));
-}
     public function customer_list()
     {
         $methodError = $this->ensureMethod('GET');
@@ -4343,74 +4372,74 @@ private function errorResponse($message)
         ]);
     }
 
-   public function service_list()
-{
-    header('Content-Type: application/json');
+    public function service_list()
+    {
+        header('Content-Type: application/json');
 
-    $methodError = $this->ensureMethod('GET');
-    if ($methodError !== null) return $methodError;
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $store_id = (int) $user->id;
-    $status   = $this->input->get('status');        // 'pending' or 'completed'
-    $month    = trim($this->input->get('month') ?? '');
-    $year     = $this->input->get('year');
-    $page     = max(1, (int) ($this->input->get('page') ?? 1));
-    $per_page = 10;
-    $offset   = ($page - 1) * $per_page;
+        $store_id = (int) $user->id;
+        $status   = $this->input->get('status');        // 'pending' or 'completed'
+        $month    = trim($this->input->get('month') ?? '');
+        $year     = $this->input->get('year');
+        $page     = max(1, (int) ($this->input->get('page') ?? 1));
+        $per_page = 10;
+        $offset   = ($page - 1) * $per_page;
 
-    // ✅ Default to current year/month
-    $year        = !empty($year) ? (int) $year : (int) date('Y');
-    $monthNumber = !empty($month) ? (int) date('m', strtotime("1 $month")) : (int) date('m');
+        // ✅ Default to current year/month
+        $year        = !empty($year) ? (int) $year : (int) date('Y');
+        $monthNumber = !empty($month) ? (int) date('m', strtotime("1 $month")) : (int) date('m');
 
-    // Handle numeric month input (1-12)
-    if (!empty($month) && is_numeric($month)) {
-        $monthNumber = max(1, min(12, (int) $month));
-    }
+        // Handle numeric month input (1-12)
+        if (!empty($month) && is_numeric($month)) {
+            $monthNumber = max(1, min(12, (int) $month));
+        }
 
-    // ✅ Convert status string to DB value
-    $statusValue = null;
-    if ($status === 'completed') {
-        $statusValue = 1;
-    } elseif ($status === 'pending') {
-        $statusValue = 0;
-    }
+        // ✅ Convert status string to DB value
+        $statusValue = null;
+        if ($status === 'completed') {
+            $statusValue = 1;
+        } elseif ($status === 'pending') {
+            $statusValue = 0;
+        }
 
-    // ✅ Get counts for this month (single query)
-    $counts = $this->db
-        ->select('
+        // ✅ Get counts for this month (single query)
+        $counts = $this->db
+            ->select('
             COUNT(*) AS total_services,
             SUM(CASE WHEN service_log.status = 0 THEN 1 ELSE 0 END) AS pending_services,
             SUM(CASE WHEN service_log.status = 1 THEN 1 ELSE 0 END) AS completed_services
         ')
-        ->from('service_log')
-        ->join('orders', 'orders.id = service_log.order_id', 'left')
-        ->where('orders.store_id', $store_id)
-        ->where('YEAR(service_log.service_date)', $year)
-        ->where('MONTH(service_log.service_date)', $monthNumber)
-        ->get()
-        ->row();
+            ->from('service_log')
+            ->join('orders', 'orders.id = service_log.order_id', 'left')
+            ->where('orders.store_id', $store_id)
+            ->where('YEAR(service_log.service_date)', $year)
+            ->where('MONTH(service_log.service_date)', $monthNumber)
+            ->get()
+            ->row();
 
-    // ✅ Filtered count
-    $this->db
-        ->from('service_log')
-        ->join('orders', 'orders.id = service_log.order_id', 'left')
-        ->join('customers', 'customers.id = service_log.customer_id', 'left')
-        ->where('orders.store_id', $store_id)
-        ->where('YEAR(service_log.service_date)', $year)
-        ->where('MONTH(service_log.service_date)', $monthNumber);
+        // ✅ Filtered count
+        $this->db
+            ->from('service_log')
+            ->join('orders', 'orders.id = service_log.order_id', 'left')
+            ->join('customers', 'customers.id = service_log.customer_id', 'left')
+            ->where('orders.store_id', $store_id)
+            ->where('YEAR(service_log.service_date)', $year)
+            ->where('MONTH(service_log.service_date)', $monthNumber);
 
-    if ($statusValue !== null) {
-        $this->db->where('service_log.status', $statusValue);
-    }
+        if ($statusValue !== null) {
+            $this->db->where('service_log.status', $statusValue);
+        }
 
-    $total = (int) $this->db->count_all_results();
+        $total = (int) $this->db->count_all_results();
 
-    // ✅ Fetch data
-    $this->db
-        ->select('
+        // ✅ Fetch data
+        $this->db
+            ->select('
             service_log.*,
             customers.name AS customer_name,
             customers.mobile AS customer_mobile,
@@ -4422,153 +4451,153 @@ private function errorResponse($message)
             orders.service_interval,
             orders.total_services
         ')
-        ->from('service_log')
-        ->join('orders', 'orders.id = service_log.order_id', 'left')
-        ->join('customers', 'customers.id = service_log.customer_id', 'left')
-        ->where('orders.store_id', $store_id)
-        ->where('YEAR(service_log.service_date)', $year)
-        ->where('MONTH(service_log.service_date)', $monthNumber);
+            ->from('service_log')
+            ->join('orders', 'orders.id = service_log.order_id', 'left')
+            ->join('customers', 'customers.id = service_log.customer_id', 'left')
+            ->where('orders.store_id', $store_id)
+            ->where('YEAR(service_log.service_date)', $year)
+            ->where('MONTH(service_log.service_date)', $monthNumber);
 
-    if ($statusValue !== null) {
-        $this->db->where('service_log.status', $statusValue);
+        if ($statusValue !== null) {
+            $this->db->where('service_log.status', $statusValue);
+        }
+
+        $services = $this->db
+            ->order_by('service_log.service_date', 'DESC')
+            ->order_by('service_log.service_number', 'DESC')
+            ->limit($per_page, $offset)
+            ->get()
+            ->result();
+
+        // ✅ Format response
+        $data = array_map(function ($service) {
+            return $this->buildServicePayload($service);
+        }, $services);
+
+        $totalPages = max(1, (int) ceil($total / $per_page));
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code'                => 200,
+                'status'              => true,
+                'message'             => 'Services fetched successfully.',
+                'total_services'      => (int) ($counts->total_services ?? 0),
+                'pending_services'    => (int) ($counts->pending_services ?? 0),
+                'completed_services'  => (int) ($counts->completed_services ?? 0),
+                'month'               => date('F', strtotime("$year-$monthNumber-01")),
+                'year'                => $year,
+                'data'                => $data,
+                'meta'                => [
+                    'total'        => $total,
+                    'per_page'     => $per_page,
+                    'current_page' => $page,
+                    'total_pages'  => $totalPages,
+                    'has_next'     => $page < $totalPages,
+                    'has_prev'     => $page > 1,
+                ],
+            ]));
     }
-
-    $services = $this->db
-        ->order_by('service_log.service_date', 'DESC')
-        ->order_by('service_log.service_number', 'DESC')
-        ->limit($per_page, $offset)
-        ->get()
-        ->result();
-
-    // ✅ Format response
-    $data = array_map(function ($service) {
-        return $this->buildServicePayload($service);
-    }, $services);
-
-    $totalPages = max(1, (int) ceil($total / $per_page));
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'                => 200,
-            'status'              => true,
-            'message'             => 'Services fetched successfully.',
-            'total_services'      => (int) ($counts->total_services ?? 0),
-            'pending_services'    => (int) ($counts->pending_services ?? 0),
-            'completed_services'  => (int) ($counts->completed_services ?? 0),
-            'month'               => date('F', strtotime("$year-$monthNumber-01")),
-            'year'                => $year,
-            'data'                => $data,
-            'meta'                => [
-                'total'        => $total,
-                'per_page'     => $per_page,
-                'current_page' => $page,
-                'total_pages'  => $totalPages,
-                'has_next'     => $page < $totalPages,
-                'has_prev'     => $page > 1,
-            ],
-        ]));
-}
     public function service_notification_cron()
-{
-    $today = date('Y-m-d');
-    $tomorrow = date('Y-m-d', strtotime('+1 day'));
+    {
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
-    // =========================
-    // ✅ TODAY SERVICE
-    // =========================
-    $todayServices = $this->db
-        ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
-        ->from('service_log')
-        ->join('orders', 'orders.id = service_log.order_id')
-        ->join('customers', 'customers.id = service_log.customer_id')
-        ->where('service_log.service_date', $today)
-        ->where('service_log.notify_today', 0)
-        ->get()
-        ->result();
+        // =========================
+        // ✅ TODAY SERVICE
+        // =========================
+        $todayServices = $this->db
+            ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
+            ->from('service_log')
+            ->join('orders', 'orders.id = service_log.order_id')
+            ->join('customers', 'customers.id = service_log.customer_id')
+            ->where('service_log.service_date', $today)
+            ->where('service_log.notify_today', 0)
+            ->get()
+            ->result();
 
-    foreach ($todayServices as $service) {
+        foreach ($todayServices as $service) {
 
-        $title = 'Service Due Today';
-        $message = "Today is {$service->service_number} service of {$service->customer_name} ({$service->product_name})";
+            $title = 'Service Due Today';
+            $message = "Today is {$service->service_number} service of {$service->customer_name} ({$service->product_name})";
 
-        // ✅ insert notification
-        $this->db->insert('notifications', [
-            'store_id' => $service->store_id,
-            'type' => 'service',
-            'title' => $title,
-            'message' => $message,
-            'reference_id' => $service->id,
-            'is_read' => 0,
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
-
-        $notification_id = $this->db->insert_id();
-
-        // ✅ push
-        // $this->send_expo_push(
-        //     $service->store_id,
-        //     $title,
-        //     $message,
-        //     [
-        //         'type' => 'service',
-        //         'service_id' => $service->id,
-        //         'notification_id' => $notification_id
-        //     ]
-        // );
-
-        // ✅ mark sent
-        $this->db->where('id', $service->id)
-                 ->update('service_log', ['notify_today' => 1]);
-    }
-
-    // =========================
-    // ✅ TOMORROW SERVICE
-    // =========================
-    $tomorrowServices = $this->db
-        ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
-        ->from('service_log')
-        ->join('orders', 'orders.id = service_log.order_id')
-        ->join('customers', 'customers.id = service_log.customer_id')
-        ->where('service_log.service_date', $tomorrow)
-        ->where('service_log.notify_tomorrow', 0)
-        ->get()
-        ->result();
-
-    foreach ($tomorrowServices as $service) {
-
-        $title = 'Upcoming Service Tomorrow';
-        $message = "Tomorrow is {$service->service_number} service of {$service->customer_name} ({$service->product_name})";
-
-        $this->db->insert('notifications', [
-            'store_id' => $service->store_id,
-            'type' => 'service',
-            'title' => $title,
-            'message' => $message,
-            'reference_id' => $service->id,
-            'is_read' => 0,
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
-
-        $notification_id = $this->db->insert_id();
-
-        $this->send_expo_push(
-            $service->store_id,
-            $title,
-            $message,
-            [
+            // ✅ insert notification
+            $this->db->insert('notifications', [
+                'store_id' => $service->store_id,
                 'type' => 'service',
-                'service_id' => $service->id,
-                'notification_id' => $notification_id
-            ]
-        );
+                'title' => $title,
+                'message' => $message,
+                'reference_id' => $service->id,
+                'is_read' => 0,
+                'created_at' => date('Y-m-d H:i:s')
+            ]);
 
-        $this->db->where('id', $service->id)
-                 ->update('service_log', ['notify_tomorrow' => 1]);
+            $notification_id = $this->db->insert_id();
+
+            // ✅ push
+            // $this->send_expo_push(
+            //     $service->store_id,
+            //     $title,
+            //     $message,
+            //     [
+            //         'type' => 'service',
+            //         'service_id' => $service->id,
+            //         'notification_id' => $notification_id
+            //     ]
+            // );
+
+            // ✅ mark sent
+            $this->db->where('id', $service->id)
+                ->update('service_log', ['notify_today' => 1]);
+        }
+
+        // =========================
+        // ✅ TOMORROW SERVICE
+        // =========================
+        $tomorrowServices = $this->db
+            ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
+            ->from('service_log')
+            ->join('orders', 'orders.id = service_log.order_id')
+            ->join('customers', 'customers.id = service_log.customer_id')
+            ->where('service_log.service_date', $tomorrow)
+            ->where('service_log.notify_tomorrow', 0)
+            ->get()
+            ->result();
+
+        foreach ($tomorrowServices as $service) {
+
+            $title = 'Upcoming Service Tomorrow';
+            $message = "Tomorrow is {$service->service_number} service of {$service->customer_name} ({$service->product_name})";
+
+            $this->db->insert('notifications', [
+                'store_id' => $service->store_id,
+                'type' => 'service',
+                'title' => $title,
+                'message' => $message,
+                'reference_id' => $service->id,
+                'is_read' => 0,
+                'created_at' => date('Y-m-d H:i:s')
+            ]);
+
+            $notification_id = $this->db->insert_id();
+
+            $this->send_expo_push(
+                $service->store_id,
+                $title,
+                $message,
+                [
+                    'type' => 'service',
+                    'service_id' => $service->id,
+                    'notification_id' => $notification_id
+                ]
+            );
+
+            $this->db->where('id', $service->id)
+                ->update('service_log', ['notify_tomorrow' => 1]);
+        }
+
+        echo "Cron executed successfully";
     }
-
-    echo "Cron executed successfully";
-}
 
     public function service_details($id = 0)
     {
@@ -5008,16 +5037,39 @@ private function errorResponse($message)
         ]);
     }
 
- public function emi_list()
-{
-    header('Content-Type: application/json');
+    public function emi_list()
+    {
+        header('Content-Type: application/json');
 
-    $methodError = $this->ensureMethod('GET');
-    if ($methodError !== null) return $methodError;
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'code'         => 200,
+                'status'       => true,
+                'message'      => 'EMI records fetched successfully.',
+                'total_emi'    => 0,
+                'pending_emi'  => 0,
+                'paid_emi'     => 0,
+                'month'        => date('F'),
+                'year'         => (int) date('Y'),
+                'data'         => [],
+                'meta'         => [
+                    'total'        => 0,
+                    'per_page'     => 10,
+                    'current_page' => 1,
+                    'total_pages'  => 1,
+                    'has_next'     => false,
+                    'has_prev'     => false,
+                ],
+            ]));
+
+        /*
     $store_id = (int) $user->id;
     $status   = $this->input->get('status');        // 'paid' or 'pending'
     $month    = trim($this->input->get('month') ?? '');
@@ -5145,141 +5197,151 @@ private function errorResponse($message)
                 'has_prev'     => $page > 1,
             ],
         ]));
-}
-public function emi_notification_cron()
-{
-    $today = date('Y-m-d');
-    $tomorrow = date('Y-m-d', strtotime('+1 day'));
-
-    log_message('error', "===== EMI CRON START =====");
-    log_message('error', "Today: $today | Tomorrow: $tomorrow");
-
-    // =========================
-    // ✅ TODAY EMI
-    // =========================
-    log_message('error', "Checking TODAY EMI...");
-
-    $todayEmi = $this->db
-        ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
-        ->from('emi_logs')
-        ->join('orders', 'orders.id = emi_logs.order_id')
-        ->join('customers', 'customers.id = emi_logs.customer_id')
-        ->where('emi_logs.emi_date', $today)
-        ->where('emi_logs.status', 0)
-        ->where('emi_logs.notify_today', 0)
-        ->get()
-        ->result();
-
-    log_message('error', "Total TODAY EMI found: " . count($todayEmi));
-
-    foreach ($todayEmi as $emi) {
-
-        log_message('error', "Processing TODAY EMI ID: {$emi->id} | Customer: {$emi->customer_name}");
-
-        $title = 'EMI Due Today';
-        $message = "Today EMI #{$emi->emi_number} of {$emi->customer_name} ({$emi->product_name}) is due";
-
-        // Insert notification
-        $this->db->insert('notifications', [
-            'store_id' => $emi->store_id,
-            'type' => 'emi',
-            'title' => $title,
-            'message' => $message,
-            'reference_id' => $emi->id,
-            'is_read' => 0,
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
-
-        $notification_id = $this->db->insert_id();
-
-        log_message('error', "Notification inserted ID: $notification_id");
-
-        // Send push
-        // $pushResult = $this->send_expo_push(
-        //     $emi->store_id,
-        //     $title,
-        //     $message,
-        //     [
-        //         'type' => 'emi',
-        //         'emi_id' => $emi->id,
-        //         'notification_id' => $notification_id
-        //     ]
-        // );
-
-        log_message('error', "Push sent for EMI ID {$emi->id} | Response: " . json_encode($pushResult));
-
-        // Update flag
-        $this->db->where('id', $emi->id)
-                 ->update('emi_logs', ['notify_today' => 1]);
-
-        log_message('error', "Marked notify_today = 1 for EMI ID: {$emi->id}");
+    */
     }
+    public function emi_notification_cron()
+    {
+        $today = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
-    // =========================
-    // ✅ TOMORROW EMI
-    // =========================
-    log_message('error', "Checking TOMORROW EMI...");
+        log_message('error', "===== EMI CRON START =====");
+        log_message('error', "Today: $today | Tomorrow: $tomorrow");
 
-    $tomorrowEmi = $this->db
-        ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
-        ->from('emi_logs')
-        ->join('orders', 'orders.id = emi_logs.order_id')
-        ->join('customers', 'customers.id = emi_logs.customer_id')
-        ->where('emi_logs.emi_date', $tomorrow)
-        ->where('emi_logs.status', 0)
-        ->where('emi_logs.notify_tomorrow', 0)
-        ->get()
-        ->result();
+        // =========================
+        // ✅ TODAY EMI
+        // =========================
+        log_message('error', "Checking TODAY EMI...");
 
-    log_message('error', "Total TOMORROW EMI found: " . count($tomorrowEmi));
+        $todayEmi = $this->db
+            ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
+            ->from('emi_logs')
+            ->join('orders', 'orders.id = emi_logs.order_id')
+            ->join('customers', 'customers.id = emi_logs.customer_id')
+            ->where('emi_logs.emi_date', $today)
+            ->where('emi_logs.status', 0)
+            ->where('emi_logs.notify_today', 0)
+            ->get()
+            ->result();
 
-    foreach ($tomorrowEmi as $emi) {
+        log_message('error', "Total TODAY EMI found: " . count($todayEmi));
 
-        log_message('error', "Processing TOMORROW EMI ID: {$emi->id} | Customer: {$emi->customer_name}");
+        foreach ($todayEmi as $emi) {
 
-        $title = 'Upcoming EMI Tomorrow';
-        $message = "Tomorrow EMI #{$emi->emi_number} of {$emi->customer_name} ({$emi->product_name})";
+            log_message('error', "Processing TODAY EMI ID: {$emi->id} | Customer: {$emi->customer_name}");
 
-        $this->db->insert('notifications', [
-            'store_id' => $emi->store_id,
-            'type' => 'emi',
-            'title' => $title,
-            'message' => $message,
-            'reference_id' => $emi->id,
-            'is_read' => 0,
-            'created_at' => date('Y-m-d H:i:s')
-        ]);
+            $title = 'EMI Due Today';
+            $message = "Today EMI #{$emi->emi_number} of {$emi->customer_name} ({$emi->product_name}) is due";
 
-        $notification_id = $this->db->insert_id();
-
-        log_message('error', "Notification inserted ID: $notification_id");
-
-        $pushResult = $this->send_expo_push(
-            $emi->store_id,
-            $title,
-            $message,
-            [
+            // Insert notification
+            $this->db->insert('notifications', [
+                'store_id' => $emi->store_id,
                 'type' => 'emi',
-                'emi_id' => $emi->id,
-                'notification_id' => $notification_id
-            ]
-        );
+                'title' => $title,
+                'message' => $message,
+                'reference_id' => $emi->id,
+                'is_read' => 0,
+                'created_at' => date('Y-m-d H:i:s')
+            ]);
 
-        log_message('error', "Push sent for EMI ID {$emi->id} | Response: " . json_encode($pushResult));
+            $notification_id = $this->db->insert_id();
 
-        $this->db->where('id', $emi->id)
-                 ->update('emi_logs', ['notify_tomorrow' => 1]);
+            log_message('error', "Notification inserted ID: $notification_id");
 
-        log_message('error', "Marked notify_tomorrow = 1 for EMI ID: {$emi->id}");
+            // Send push
+            // $pushResult = $this->send_expo_push(
+            //     $emi->store_id,
+            //     $title,
+            //     $message,
+            //     [
+            //         'type' => 'emi',
+            //         'emi_id' => $emi->id,
+            //         'notification_id' => $notification_id
+            //     ]
+            // );
+
+            log_message('error', "Push sent for EMI ID {$emi->id} | Response: " . json_encode($pushResult));
+
+            // Update flag
+            $this->db->where('id', $emi->id)
+                ->update('emi_logs', ['notify_today' => 1]);
+
+            log_message('error', "Marked notify_today = 1 for EMI ID: {$emi->id}");
+        }
+
+        // =========================
+        // ✅ TOMORROW EMI
+        // =========================
+        log_message('error', "Checking TOMORROW EMI...");
+
+        $tomorrowEmi = $this->db
+            ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
+            ->from('emi_logs')
+            ->join('orders', 'orders.id = emi_logs.order_id')
+            ->join('customers', 'customers.id = emi_logs.customer_id')
+            ->where('emi_logs.emi_date', $tomorrow)
+            ->where('emi_logs.status', 0)
+            ->where('emi_logs.notify_tomorrow', 0)
+            ->get()
+            ->result();
+
+        log_message('error', "Total TOMORROW EMI found: " . count($tomorrowEmi));
+
+        foreach ($tomorrowEmi as $emi) {
+
+            log_message('error', "Processing TOMORROW EMI ID: {$emi->id} | Customer: {$emi->customer_name}");
+
+            $title = 'Upcoming EMI Tomorrow';
+            $message = "Tomorrow EMI #{$emi->emi_number} of {$emi->customer_name} ({$emi->product_name})";
+
+            $this->db->insert('notifications', [
+                'store_id' => $emi->store_id,
+                'type' => 'emi',
+                'title' => $title,
+                'message' => $message,
+                'reference_id' => $emi->id,
+                'is_read' => 0,
+                'created_at' => date('Y-m-d H:i:s')
+            ]);
+
+            $notification_id = $this->db->insert_id();
+
+            log_message('error', "Notification inserted ID: $notification_id");
+
+            $pushResult = $this->send_expo_push(
+                $emi->store_id,
+                $title,
+                $message,
+                [
+                    'type' => 'emi',
+                    'emi_id' => $emi->id,
+                    'notification_id' => $notification_id
+                ]
+            );
+
+            log_message('error', "Push sent for EMI ID {$emi->id} | Response: " . json_encode($pushResult));
+
+            $this->db->where('id', $emi->id)
+                ->update('emi_logs', ['notify_tomorrow' => 1]);
+
+            log_message('error', "Marked notify_tomorrow = 1 for EMI ID: {$emi->id}");
+        }
+
+        log_message('error', "===== EMI CRON END =====");
+
+        echo "EMI Cron Done";
     }
-
-    log_message('error', "===== EMI CRON END =====");
-
-    echo "EMI Cron Done";
-}
 
     public function emi_details($id = 0)
     {
+        http_response_code(400);
+        echo json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'EMI feature is disabled.',
+        ]);
+        return;
+
+        /*
         $methodError = $this->ensureMethod('GET');
 
         if ($methodError !== null) {
@@ -5343,10 +5405,20 @@ public function emi_notification_cron()
             'message' => 'EMI details fetched successfully.',
             'data' => $this->buildEmiPayload($emi),
         ]);
+        */
     }
 
     public function update_emi($id = 0)
     {
+        http_response_code(400);
+        echo json_encode([
+            'code' => 400,
+            'status' => false,
+            'message' => 'EMI feature is disabled.',
+        ]);
+        return;
+
+        /*
         $methodError = $this->ensureMethod('PUT');
 
         if ($methodError !== null) {
@@ -5437,6 +5509,7 @@ public function emi_notification_cron()
             'message' => 'EMI status updated successfully.',
             'data' => $this->buildEmiPayload($updatedEmi),
         ]);
+        */
     }
 
     public function edit_customer($id = 0)
@@ -5720,6 +5793,7 @@ public function emi_notification_cron()
             return;
         }
 
+        /*
         if ($paymentType === 1) {
             if ($emiMonths <= 0) {
                 http_response_code(400);
@@ -5734,6 +5808,9 @@ public function emi_notification_cron()
         }
 
         $emiAmount = $paymentType === 1 && $emiMonths > 0 ? (($price - $downPayment) / $emiMonths) : 0;
+        */
+        $paymentType = 0;
+        $emiAmount = 0;
 
         $this->db
             ->where('id', $orderId)
@@ -5744,9 +5821,9 @@ public function emi_notification_cron()
                 'date_of_purchase' => $purchaseDate,
                 'price' => $price,
                 'down_payment' => $downPayment,
-                'emi_amount' => $emiAmount,
-                'emi_duration' => $paymentType === 1 ? $emiMonths : 0,
-                'payment_type' => $paymentType,
+                'emi_amount' => 0, // $emiAmount,
+                'emi_duration' => 0, // $paymentType === 1 ? $emiMonths : 0,
+                'payment_type' => 0, // $paymentType,
                 'service_interval' => $serviceInterval,
                 'total_services' => $totalServices,
             ]);
@@ -5764,84 +5841,88 @@ public function emi_notification_cron()
     }
 
     public function add_order()
-{
-    $methodError = $this->ensureMethod('POST');
-    if ($methodError !== null) return $methodError;
+    {
+        $methodError = $this->ensureMethod('POST');
+        if ($methodError !== null) return $methodError;
 
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) return $errorResponse;
 
-    $request = $this->getOrderRequestData();
-    $paymentType = $this->normalizePaymentType($request['payment_type']);
-    $price = (float) $request['price'];
-    $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
-    $emiMonths = max(0, (int) $request['emi_month']);
-    $serviceInterval = max(0, (int) $request['service_interval']);
-    $totalServices = max(0, (int) $request['total_services']);
-    $emi_date = max(0, (int) $request['emi_date']);
+        $request = $this->getOrderRequestData();
+        // $paymentType = $this->normalizePaymentType($request['payment_type']);
+        $paymentType = 0; // Force Cash, EMI disabled
+        $price = (float) $request['price'];
+        $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
+        $emiMonths = max(0, (int) $request['emi_month']);
+        $serviceInterval = max(0, (int) $request['service_interval']);
+        $totalServices = max(0, (int) $request['total_services']);
+        $emi_date = max(0, (int) $request['emi_date']);
 
-    // ── Required fields ──────────────────────────────────────────
-    if ($request['product_name'] === '' || $request['customer_mobile'] === '' ||
-        $request['date_of_purchase'] === '' || $request['price'] === '') {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Customer mobile, product name, purchase date and price are required.',
-        ]);
-        return;
-    }
+        // ── Required fields ──────────────────────────────────────────
+        if (
+            $request['product_name'] === '' || $request['customer_mobile'] === '' ||
+            $request['date_of_purchase'] === '' || $request['price'] === ''
+        ) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Customer mobile, product name, purchase date and price are required.',
+            ]);
+            return;
+        }
 
-    if (!$this->isValidDate($request['date_of_purchase'])) {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Purchase date must be in Y-m-d format.',
-        ]);
-        return;
-    }
+        if (!$this->isValidDate($request['date_of_purchase'])) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Purchase date must be in Y-m-d format.',
+            ]);
+            return;
+        }
 
-    if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Start service date must be in Y-m-d format.',
-        ]);
-        return;
-    }
+        if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Start service date must be in Y-m-d format.',
+            ]);
+            return;
+        }
 
-    if (strlen($request['customer_mobile']) < 10) {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Please enter a valid customer mobile number.',
-        ]);
-        return;
-    }
+        if (strlen($request['customer_mobile']) < 10) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Please enter a valid customer mobile number.',
+            ]);
+            return;
+        }
 
-    if ($price <= 0) {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Price must be greater than 0.',
-        ]);
-        return;
-    }
+        if ($price <= 0) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Price must be greater than 0.',
+            ]);
+            return;
+        }
 
-    if ($downPayment < 0 || $downPayment > $price) {
-        http_response_code(400);
-        echo json_encode([
-            'code'    => 400,
-            'status'  => false,
-            'message' => 'Down payment must be between 0 and order price.',
-        ]);
-        return;
-    }
+        if ($downPayment < 0 || $downPayment > $price) {
+            http_response_code(400);
+            echo json_encode([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'Down payment must be between 0 and order price.',
+            ]);
+            return;
+        }
 
+        /*
     // ── EMI validation ────────────────────────────────────────────
     if ($paymentType === 1) {
         if ($emiMonths <= 0 || $request['emi_date'] === '') {
@@ -5864,112 +5945,113 @@ public function emi_notification_cron()
             return;
         }
     }
+    */
 
-    // ── Customer handling ─────────────────────────────────────────
-    $customerId = (int) $request['customer_id'];
-    $customer   = null;
+        // ── Customer handling ─────────────────────────────────────────
+        $customerId = (int) $request['customer_id'];
+        $customer   = null;
 
-    if ($customerId > 0) {
-        $customer = $this->getOwnedCustomer($customerId, (int) $user->id);
+        if ($customerId > 0) {
+            $customer = $this->getOwnedCustomer($customerId, (int) $user->id);
 
-        if (!$customer) {
-            http_response_code(400);
-            echo json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Customer not found.',
-            ]);
-            return;
-        }
-    } else {
-        $customer = $this->db
-            ->where('mobile', $request['customer_mobile'])
-            ->where('store_id', (int) $user->id)
-            ->get('customers')
-            ->row();
-
-        if (!$customer) {
-            if ($request['customer_name'] === '') {
+            if (!$customer) {
                 http_response_code(400);
                 echo json_encode([
                     'code'    => 400,
                     'status'  => false,
-                    'message' => 'Customer name is required when customer_id is not provided.',
+                    'message' => 'Customer not found.',
                 ]);
                 return;
             }
-
-            $this->db->insert('customers', [
-                'store_id' => (int) $user->id,
-                'name'     => $request['customer_name'],
-                'mobile'   => $request['customer_mobile'],
-                'address'  => $request['address'],
-            ]);
-
-            $customerId = (int) $this->db->insert_id();
-            $customer   = $this->getOwnedCustomer($customerId, (int) $user->id);
         } else {
-            $customerId = (int) $customer->id;
+            $customer = $this->db
+                ->where('mobile', $request['customer_mobile'])
+                ->where('store_id', (int) $user->id)
+                ->get('customers')
+                ->row();
+
+            if (!$customer) {
+                if ($request['customer_name'] === '') {
+                    http_response_code(400);
+                    echo json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Customer name is required when customer_id is not provided.',
+                    ]);
+                    return;
+                }
+
+                $this->db->insert('customers', [
+                    'store_id' => (int) $user->id,
+                    'name'     => $request['customer_name'],
+                    'mobile'   => $request['customer_mobile'],
+                    'address'  => $request['address'],
+                ]);
+
+                $customerId = (int) $this->db->insert_id();
+                $customer   = $this->getOwnedCustomer($customerId, (int) $user->id);
+            } else {
+                $customerId = (int) $customer->id;
+            }
         }
-    }
 
-    // ── EMI amount ────────────────────────────────────────────────
-    $emiAmount = ($paymentType === 1 && $emiMonths > 0)
-        ? round(($price - $downPayment) / $emiMonths, 2)
-        : 0;
+        // ── EMI amount ────────────────────────────────────────────────
+        // $emiAmount = ($paymentType === 1 && $emiMonths > 0)
+        //     ? round(($price - $downPayment) / $emiMonths, 2)
+        //     : 0;
+        $emiAmount = 0;
 
-    // ── Service start date ────────────────────────────────────────
-    // If provided → use it as service 1
-    // If empty    → purchase_date + service_interval months
-    $startServiceDate = (!empty($request['start_service_date']))
-        ? $request['start_service_date']
-        : date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($request['date_of_purchase'])));
+        // ── Service start date ────────────────────────────────────────
+        // If provided → use it as service 1
+        // If empty    → purchase_date + service_interval months
+        $startServiceDate = (!empty($request['start_service_date']))
+            ? $request['start_service_date']
+            : date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($request['date_of_purchase'])));
 
-    $this->db->trans_start();
+        $this->db->trans_start();
 
-    // ── Insert order ──────────────────────────────────────────────
-    $this->db->insert('orders', [
-        'store_id'           => (int) $user->id,
-        'customer_id'        => $customerId,
-        'product_name'       => $request['product_name'],
-        'product_modal'      => $request['product_modal'],
-        'date_of_purchase'   => $request['date_of_purchase'],
-        'price'              => $price,
-        'down_payment'       => $downPayment,
-        'emi_amount'         => $emiAmount,
-        'emi_duration'       => $emiMonths,
-        'payment_type'       => $paymentType,
-        'service_interval'   => $serviceInterval,
-        'total_services'     => $totalServices,
-'emi_date'           => !empty($request['emi_date']) 
-                                ? $request['emi_date'] 
-                                : null,
-        
-    ]);
+        // ── Insert order ──────────────────────────────────────────────
+        $this->db->insert('orders', [
+            'store_id'           => (int) $user->id,
+            'customer_id'        => $customerId,
+            'product_name'       => $request['product_name'],
+            'product_modal'      => $request['product_modal'],
+            'date_of_purchase'   => $request['date_of_purchase'],
+            'price'              => $price,
+            'down_payment'       => $downPayment,
+            'emi_amount'         => 0, // $emiAmount,
+            'emi_duration'       => 0, // $emiMonths,
+            'payment_type'       => 0, // $paymentType,
+            'service_interval'   => $serviceInterval,
+            'total_services'     => $totalServices,
+            'emi_date'           => null, // !empty($request['emi_date']) ? $request['emi_date'] : null,
 
-    $orderId = (int) $this->db->insert_id();
-
-    // ── Service log ───────────────────────────────────────────────
-    // Service 1 = start_service_date
-    // Service N = start_service_date + (service_interval * (N-1)) months
-    for ($i = 1; $i <= $totalServices; $i++) {
-        $serviceDate = date(
-            'Y-m-d',
-            strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
-        );
-
-        $this->db->insert('service_log', [
-            'order_id'        => $orderId,
-            'customer_id'     => $customerId,
-            'service_number'  => $i,
-            'assign_to'       => 0,
-            'status'          => 0,
-            'customer_status' => 0,
-            'service_date'    => $serviceDate,
-            'created_at'      => date('Y-m-d H:i:s'),
         ]);
-    }
 
+        $orderId = (int) $this->db->insert_id();
+
+        // ── Service log ───────────────────────────────────────────────
+        // Service 1 = start_service_date
+        // Service N = start_service_date + (service_interval * (N-1)) months
+        for ($i = 1; $i <= $totalServices; $i++) {
+            $serviceDate = date(
+                'Y-m-d',
+                strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
+            );
+
+            $this->db->insert('service_log', [
+                'order_id'        => $orderId,
+                'customer_id'     => $customerId,
+                'service_number'  => $i,
+                'assign_to'       => 0,
+                'status'          => 0,
+                'customer_status' => 0,
+                'service_date'    => $serviceDate,
+                'created_at'      => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        /*
     // ── EMI log ───────────────────────────────────────────────────
     if ($paymentType === 1) {
         for ($i = 1; $i <= $emiMonths; $i++) {
@@ -5987,330 +6069,330 @@ public function emi_notification_cron()
             ]);
         }
     }
+    */
 
-    $this->db->trans_complete();
+        $this->db->trans_complete();
 
 
-   $order    = $this->getOrderById($orderId, (int) $user->id);
-$store    = $user;
-$customer = $this->getOwnedCustomer($customerId, (int) $user->id);
+        $order    = $this->getOrderById($orderId, (int) $user->id);
+        $store    = $user;
+        $customer = $this->getOwnedCustomer($customerId, (int) $user->id);
 
-// ── Send WhatsApp bill ────────────────────────────────────────
-$whatsappSent  = false;
-$whatsappError = null;
+        // ── Send WhatsApp bill ────────────────────────────────────────
+        $whatsappSent  = false;
+        $whatsappError = null;
 
-try {
-    log_message('info', '[WA] Starting WhatsApp bill for order #' . $orderId);
+        try {
+            log_message('info', '[WA] Starting WhatsApp bill for order #' . $orderId);
 
-    // Step 1 — Generate PDF
-    log_message('info', '[WA] Generating PDF...');
-    $pdfPath = $this->generateBillPDF($order, $store, $customer);
-    log_message('info', '[WA] PDF generated at: ' . $pdfPath);
+            // Step 1 — Generate PDF
+            log_message('info', '[WA] Generating PDF...');
+            $pdfPath = $this->generateBillPDF($order, $store, $customer);
+            log_message('info', '[WA] PDF generated at: ' . $pdfPath);
 
-    // Step 2 — Check file exists and has size
-    if (!file_exists($pdfPath)) {
-        throw new Exception('PDF file not found at path: ' . $pdfPath);
+            // Step 2 — Check file exists and has size
+            if (!file_exists($pdfPath)) {
+                throw new Exception('PDF file not found at path: ' . $pdfPath);
+            }
+            log_message('info', '[WA] PDF size: ' . filesize($pdfPath) . ' bytes');
+
+            // Step 3 — Upload to Meta
+            log_message('info', '[WA] Uploading PDF to Meta...');
+            $uploadResult = $this->uploadPDFToWhatsApp($pdfPath);
+            log_message('info', '[WA] Upload result: ' . json_encode($uploadResult));
+
+            $mediaId = $uploadResult['media_id'] ?? null;
+            $uploadError = $uploadResult['error'] ?? null;
+
+            if ($uploadError) {
+                throw new Exception('Meta upload error: ' . json_encode($uploadError));
+            }
+
+            if (!$mediaId) {
+                throw new Exception('No media_id returned from Meta. Full response: ' . json_encode($uploadResult));
+            }
+
+            log_message('info', '[WA] Media ID: ' . $mediaId);
+
+            // Step 4 — Send WhatsApp message
+            log_message('info', '[WA] Sending WhatsApp message to: ' . $customer->mobile);
+            $sendResult = $this->sendWhatsAppBill($customer->mobile, $mediaId, $order, $customer, $store);
+            log_message('info', '[WA] Send result: ' . json_encode($sendResult));
+
+            if (isset($sendResult['error'])) {
+                throw new Exception('Meta send error: ' . json_encode($sendResult['error']));
+            }
+
+            $whatsappSent = true;
+            log_message('info', '[WA] WhatsApp bill sent successfully for order #' . $orderId);
+
+            // Step 5 — Cleanup
+            if (file_exists($pdfPath)) {
+                unlink($pdfPath);
+                log_message('info', '[WA] Temp PDF deleted.');
+            }
+        } catch (Exception $e) {
+            $whatsappError = $e->getMessage();
+            log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
+        }
+
+        http_response_code(200);
+        echo json_encode([
+            'code'            => 200,
+            'status'          => true,
+            'message'         => 'Order added successfully.',
+            'whatsapp_bill'   => $whatsappSent,
+            'whatsapp_error'  => $whatsappError,
+            'data'            => $this->buildOrderPayload($order),
+        ]);
     }
-    log_message('info', '[WA] PDF size: ' . filesize($pdfPath) . ' bytes');
+    private function generateBillPDF($order, $store, $customer)
+    {
+        require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
 
-    // Step 3 — Upload to Meta
-    log_message('info', '[WA] Uploading PDF to Meta...');
-    $uploadResult = $this->uploadPDFToWhatsApp($pdfPath);
-    log_message('info', '[WA] Upload result: ' . json_encode($uploadResult));
+        $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 
-    $mediaId = $uploadResult['media_id'] ?? null;
-    $uploadError = $uploadResult['error'] ?? null;
+        // ── Page setup ────────────────────────────────────────────────
+        $pdf->SetCreator('FilterBook');
+        $pdf->SetAuthor($store->name);
+        $pdf->SetTitle('Invoice #' . str_pad($order->id, 6, '0', STR_PAD_LEFT));
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->SetMargins(15, 15, 15);
+        $pdf->SetAutoPageBreak(true, 15);
+        $pdf->AddPage();
 
-    if ($uploadError) {
-        throw new Exception('Meta upload error: ' . json_encode($uploadError));
-    }
-
-    if (!$mediaId) {
-        throw new Exception('No media_id returned from Meta. Full response: ' . json_encode($uploadResult));
-    }
-
-    log_message('info', '[WA] Media ID: ' . $mediaId);
-
-    // Step 4 — Send WhatsApp message
-    log_message('info', '[WA] Sending WhatsApp message to: ' . $customer->mobile);
-    $sendResult = $this->sendWhatsAppBill($customer->mobile, $mediaId, $order, $customer, $store);
-    log_message('info', '[WA] Send result: ' . json_encode($sendResult));
-
-    if (isset($sendResult['error'])) {
-        throw new Exception('Meta send error: ' . json_encode($sendResult['error']));
-    }
-
-    $whatsappSent = true;
-    log_message('info', '[WA] WhatsApp bill sent successfully for order #' . $orderId);
-
-    // Step 5 — Cleanup
-    if (file_exists($pdfPath)) {
-        unlink($pdfPath);
-        log_message('info', '[WA] Temp PDF deleted.');
-    }
-
-} catch (Exception $e) {
-    $whatsappError = $e->getMessage();
-    log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
-}
-
-http_response_code(200);
-echo json_encode([
-    'code'            => 200,
-    'status'          => true,
-    'message'         => 'Order added successfully.',
-    'whatsapp_bill'   => $whatsappSent,
-    'whatsapp_error'  => $whatsappError,  
-    'data'            => $this->buildOrderPayload($order),
-]);
-}
-private function generateBillPDF($order, $store, $customer)
-{
-    require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
-
-    $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-
-    // ── Page setup ────────────────────────────────────────────────
-    $pdf->SetCreator('FilterBook');
-    $pdf->SetAuthor($store->name);
-    $pdf->SetTitle('Invoice #' . str_pad($order->id, 6, '0', STR_PAD_LEFT));
-    $pdf->setPrintHeader(false);
-    $pdf->setPrintFooter(false);
-    $pdf->SetMargins(15, 15, 15);
-    $pdf->SetAutoPageBreak(true, 15);
-    $pdf->AddPage();
-
-    // ── Store header ──────────────────────────────────────────────
-    $pdf->SetFont('helvetica', 'B', 18);
-    $pdf->Cell(0, 10, $store->name, 0, 1, 'C');
-
-    $pdf->SetFont('helvetica', '', 10);
-    if (!empty($store->address)) {
-        $pdf->Cell(0, 6, $store->address, 0, 1, 'C');
-    }
-    $pdf->Cell(0, 6, 'Mobile: ' . $store->mobile, 0, 1, 'C');
-    if (!empty($store->email)) {
-        $pdf->Cell(0, 6, 'Email: ' . $store->email, 0, 1, 'C');
-    }
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // ── Invoice title + meta ──────────────────────────────────────
-    $pdf->SetFont('helvetica', 'B', 14);
-    $pdf->Cell(0, 8, 'INVOICE', 0, 1, 'C');
-
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->Cell(95, 6, 'Invoice No: #' . str_pad($order->id, 6, '0', STR_PAD_LEFT), 0, 0, 'L');
-    $pdf->Cell(95, 6, 'Date: ' . date('d-m-Y', strtotime($order->date_of_purchase)), 0, 1, 'R');
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // ── Customer details ──────────────────────────────────────────
-    $pdf->SetFont('helvetica', 'B', 11);
-    $pdf->Cell(0, 7, 'Bill To:', 0, 1);
-
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->Cell(0, 6, 'Name    : ' . $customer->name, 0, 1);
-    $pdf->Cell(0, 6, 'Mobile  : ' . $customer->mobile, 0, 1);
-    if (!empty($customer->address)) {
-        $pdf->Cell(0, 6, 'Address : ' . $customer->address, 0, 1);
-    }
-
-    $pdf->Ln(3);
-    $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
-    $pdf->Ln(4);
-
-    // ── Product table header ──────────────────────────────────────
-    $pdf->SetFont('helvetica', 'B', 10);
-    $pdf->SetFillColor(230, 230, 230);
-    $pdf->Cell(90, 8, 'Product', 1, 0, 'L', true);
-    $pdf->Cell(40, 8, 'Model', 1, 0, 'C', true);
-    $pdf->Cell(45, 8, 'Price', 1, 1, 'R', true);
-
-    // ── Product table row ─────────────────────────────────────────
-    $pdf->SetFont('helvetica', '', 10);
-    $pdf->SetFillColor(255, 255, 255);
-    $pdf->Cell(90, 8, $order->product_name, 1, 0, 'L');
-    $pdf->Cell(40, 8, !empty($order->product_modal) ? $order->product_modal : '-', 1, 0, 'C');
-    $pdf->Cell(45, 8, 'Rs. ' . number_format($order->price, 2), 1, 1, 'R');
-
-    $pdf->Ln(3);
-
-    // ── Payment summary ───────────────────────────────────────────
-    if ($order->payment_type == 1) {
-        // EMI
-        $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Down Payment:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->down_payment, 2), 0, 1, 'R');
-
-        $pdf->Cell(130, 7, 'EMI Amount (x' . $order->emi_duration . ' months):', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->emi_amount, 2) . '/mo', 0, 1, 'R');
-
-        $pdf->SetFont('helvetica', 'B', 10);
-        $pdf->Cell(130, 7, 'Total Payable:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+        // ── Store header ──────────────────────────────────────────────
+        $pdf->SetFont('helvetica', 'B', 18);
+        $pdf->Cell(0, 10, $store->name, 0, 1, 'C');
 
         $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'EMI', 0, 1, 'R');
-    } else {
-        // Cash
-        $pdf->SetFont('helvetica', 'B', 10);
-        $pdf->Cell(130, 7, 'Total Amount:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+        if (!empty($store->address)) {
+            $pdf->Cell(0, 6, $store->address, 0, 1, 'C');
+        }
+        $pdf->Cell(0, 6, 'Mobile: ' . $store->mobile, 0, 1, 'C');
+        if (!empty($store->email)) {
+            $pdf->Cell(0, 6, 'Email: ' . $store->email, 0, 1, 'C');
+        }
 
-        $pdf->SetFont('helvetica', '', 10);
-        $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
-        $pdf->Cell(55, 7, 'Cash', 0, 1, 'R');
-    }
-
-    // ── Service schedule ──────────────────────────────────────────
-    if ($order->total_services > 0) {
-        $pdf->Ln(4);
+        $pdf->Ln(3);
         $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
         $pdf->Ln(4);
 
-        $pdf->SetFont('helvetica', 'B', 11);
-        $pdf->Cell(0, 7, 'Service Schedule:', 0, 1);
-
-        $pdf->SetFont('helvetica', 'B', 10);
-        $pdf->SetFillColor(230, 230, 230);
-        $pdf->Cell(40, 7, 'Service #', 1, 0, 'C', true);
-        $pdf->Cell(85, 7, 'Scheduled Date', 1, 0, 'C', true);
-        $pdf->Cell(60, 7, 'Status', 1, 1, 'C', true);
-
-        $serviceLogs = $this->db
-            ->where('order_id', $order->id)
-            ->order_by('service_number', 'ASC')
-            ->get('service_log')
-            ->result();
+        // ── Invoice title + meta ──────────────────────────────────────
+        $pdf->SetFont('helvetica', 'B', 14);
+        $pdf->Cell(0, 8, 'INVOICE', 0, 1, 'C');
 
         $pdf->SetFont('helvetica', '', 10);
-        $pdf->SetFillColor(255, 255, 255);
-        foreach ($serviceLogs as $log) {
-            $pdf->Cell(40, 7, 'Service ' . $log->service_number, 1, 0, 'C');
-            $pdf->Cell(85, 7, date('d-m-Y', strtotime($log->service_date)), 1, 0, 'C');
-            $pdf->Cell(60, 7, 'Scheduled', 1, 1, 'C');
+        $pdf->Cell(95, 6, 'Invoice No: #' . str_pad($order->id, 6, '0', STR_PAD_LEFT), 0, 0, 'L');
+        $pdf->Cell(95, 6, 'Date: ' . date('d-m-Y', strtotime($order->date_of_purchase)), 0, 1, 'R');
+
+        $pdf->Ln(3);
+        $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+        $pdf->Ln(4);
+
+        // ── Customer details ──────────────────────────────────────────
+        $pdf->SetFont('helvetica', 'B', 11);
+        $pdf->Cell(0, 7, 'Bill To:', 0, 1);
+
+        $pdf->SetFont('helvetica', '', 10);
+        $pdf->Cell(0, 6, 'Name    : ' . $customer->name, 0, 1);
+        $pdf->Cell(0, 6, 'Mobile  : ' . $customer->mobile, 0, 1);
+        if (!empty($customer->address)) {
+            $pdf->Cell(0, 6, 'Address : ' . $customer->address, 0, 1);
         }
+
+        $pdf->Ln(3);
+        $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+        $pdf->Ln(4);
+
+        // ── Product table header ──────────────────────────────────────
+        $pdf->SetFont('helvetica', 'B', 10);
+        $pdf->SetFillColor(230, 230, 230);
+        $pdf->Cell(90, 8, 'Product', 1, 0, 'L', true);
+        $pdf->Cell(40, 8, 'Model', 1, 0, 'C', true);
+        $pdf->Cell(45, 8, 'Price', 1, 1, 'R', true);
+
+        // ── Product table row ─────────────────────────────────────────
+        $pdf->SetFont('helvetica', '', 10);
+        $pdf->SetFillColor(255, 255, 255);
+        $pdf->Cell(90, 8, $order->product_name, 1, 0, 'L');
+        $pdf->Cell(40, 8, !empty($order->product_modal) ? $order->product_modal : '-', 1, 0, 'C');
+        $pdf->Cell(45, 8, 'Rs. ' . number_format($order->price, 2), 1, 1, 'R');
+
+        $pdf->Ln(3);
+
+        // ── Payment summary ───────────────────────────────────────────
+        if ($order->payment_type == 1) {
+            // EMI
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Down Payment:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->down_payment, 2), 0, 1, 'R');
+
+            $pdf->Cell(130, 7, 'EMI Amount (x' . $order->emi_duration . ' months):', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->emi_amount, 2) . '/mo', 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->Cell(130, 7, 'Total Payable:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'EMI', 0, 1, 'R');
+        } else {
+            // Cash
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->Cell(130, 7, 'Total Amount:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->price, 2), 0, 1, 'R');
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->Cell(130, 7, 'Payment Type:', 0, 0, 'R');
+            $pdf->Cell(55, 7, 'Cash', 0, 1, 'R');
+        }
+
+        // ── Service schedule ──────────────────────────────────────────
+        if ($order->total_services > 0) {
+            $pdf->Ln(4);
+            $pdf->Line(15, $pdf->GetY(), 195, $pdf->GetY());
+            $pdf->Ln(4);
+
+            $pdf->SetFont('helvetica', 'B', 11);
+            $pdf->Cell(0, 7, 'Service Schedule:', 0, 1);
+
+            $pdf->SetFont('helvetica', 'B', 10);
+            $pdf->SetFillColor(230, 230, 230);
+            $pdf->Cell(40, 7, 'Service #', 1, 0, 'C', true);
+            $pdf->Cell(85, 7, 'Scheduled Date', 1, 0, 'C', true);
+            $pdf->Cell(60, 7, 'Status', 1, 1, 'C', true);
+
+            $serviceLogs = $this->db
+                ->where('order_id', $order->id)
+                ->order_by('service_number', 'ASC')
+                ->get('service_log')
+                ->result();
+
+            $pdf->SetFont('helvetica', '', 10);
+            $pdf->SetFillColor(255, 255, 255);
+            foreach ($serviceLogs as $log) {
+                $pdf->Cell(40, 7, 'Service ' . $log->service_number, 1, 0, 'C');
+                $pdf->Cell(85, 7, date('d-m-Y', strtotime($log->service_date)), 1, 0, 'C');
+                $pdf->Cell(60, 7, 'Scheduled', 1, 1, 'C');
+            }
+        }
+
+        // ── Footer ────────────────────────────────────────────────────
+        $pdf->Ln(8);
+        $pdf->SetFont('helvetica', 'I', 9);
+        $pdf->Cell(0, 6, 'Thank you for your purchase!', 0, 1, 'C');
+        $pdf->Cell(0, 6, $store->name . ' | ' . $store->mobile, 0, 1, 'C');
+
+        // ── Save to tmp ───────────────────────────────────────────────
+        $fileName = 'bill_order_' . $order->id . '_' . time() . '.pdf';
+        $filePath = sys_get_temp_dir() . '/' . $fileName;
+        $pdf->Output($filePath, 'F');
+
+        return $filePath;
     }
+    private function uploadPDFToWhatsApp($filePath)
+    {
+        $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
+        $accessToken   = $this->config->item('whatsapp_access_token');
 
-    // ── Footer ────────────────────────────────────────────────────
-    $pdf->Ln(8);
-    $pdf->SetFont('helvetica', 'I', 9);
-    $pdf->Cell(0, 6, 'Thank you for your purchase!', 0, 1, 'C');
-    $pdf->Cell(0, 6, $store->name . ' | ' . $store->mobile, 0, 1, 'C');
+        $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/media';
 
-    // ── Save to tmp ───────────────────────────────────────────────
-    $fileName = 'bill_order_' . $order->id . '_' . time() . '.pdf';
-    $filePath = sys_get_temp_dir() . '/' . $fileName;
-    $pdf->Output($filePath, 'F');
+        log_message('info', '[WA] Upload URL: ' . $url);
+        log_message('info', '[WA] Phone Number ID: ' . $phoneNumberId);
+        log_message('info', '[WA] Access Token (first 20 chars): ' . substr($accessToken, 0, 20) . '...');
 
-    return $filePath;
-}
-private function uploadPDFToWhatsApp($filePath)
-{
-    $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
-    $accessToken   = $this->config->item('whatsapp_access_token');
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $accessToken,
+            ],
+            CURLOPT_POSTFIELDS => [
+                'messaging_product' => 'whatsapp',
+                'type'              => 'application/pdf',
+                'file'              => new CURLFile($filePath, 'application/pdf', basename($filePath)),
+            ],
+        ]);
 
-    $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/media';
+        $response = curl_exec($curl);
+        $curlError = curl_error($curl);
+        $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
-    log_message('info', '[WA] Upload URL: ' . $url);
-    log_message('info', '[WA] Phone Number ID: ' . $phoneNumberId);
-    log_message('info', '[WA] Access Token (first 20 chars): ' . substr($accessToken, 0, 20) . '...');
+        log_message('info', '[WA] Upload HTTP code: ' . $httpCode);
+        log_message('info', '[WA] Upload raw response: ' . $response);
 
-    $curl = curl_init();
-    curl_setopt_array($curl, [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $accessToken,
-        ],
-        CURLOPT_POSTFIELDS => [
+        if ($curlError) {
+            log_message('error', '[WA] cURL error on upload: ' . $curlError);
+            return ['media_id' => null, 'error' => $curlError];
+        }
+
+        $result = json_decode($response, true);
+
+        return [
+            'media_id' => $result['id'] ?? null,
+            'error'    => $result['error'] ?? null,
+        ];
+    }
+    private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, $store)
+    {
+        $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
+        $accessToken   = $this->config->item('whatsapp_access_token');
+
+        $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/messages';
+
+        $mobile = '91' . ltrim($customerMobile, '0');
+
+        log_message('info', '[WA] Sending to mobile: ' . $mobile);
+        log_message('info', '[WA] Send URL: ' . $url);
+
+        $body = [
             'messaging_product' => 'whatsapp',
-            'type'              => 'application/pdf',
-            'file'              => new CURLFile($filePath, 'application/pdf', basename($filePath)),
-        ],
-    ]);
-
-    $response = curl_exec($curl);
-    $curlError = curl_error($curl);
-    $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    log_message('info', '[WA] Upload HTTP code: ' . $httpCode);
-    log_message('info', '[WA] Upload raw response: ' . $response);
-
-    if ($curlError) {
-        log_message('error', '[WA] cURL error on upload: ' . $curlError);
-        return ['media_id' => null, 'error' => $curlError];
-    }
-
-    $result = json_decode($response, true);
-
-    return [
-        'media_id' => $result['id'] ?? null,
-        'error'    => $result['error'] ?? null,
-    ];
-}
-private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, $store)
-{
-    $phoneNumberId = $this->config->item('whatsapp_phone_number_id');
-    $accessToken   = $this->config->item('whatsapp_access_token');
-
-    $url = 'https://graph.facebook.com/v19.0/' . $phoneNumberId . '/messages';
-
-    $mobile = '91' . ltrim($customerMobile, '0');
-
-    log_message('info', '[WA] Sending to mobile: ' . $mobile);
-    log_message('info', '[WA] Send URL: ' . $url);
-
-    $body = [
-        'messaging_product' => 'whatsapp',
-        'to'                => $mobile,
-        'type'              => 'document',
-        'document'          => [
-            'id'       => $mediaId,
-            'filename' => 'Invoice_' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . '.pdf',
-            'caption'  =>
+            'to'                => $mobile,
+            'type'              => 'document',
+            'document'          => [
+                'id'       => $mediaId,
+                'filename' => 'Invoice_' . str_pad($order->id, 6, '0', STR_PAD_LEFT) . '.pdf',
+                'caption'  =>
                 'Hello ' . $customer->name . "!\n\n" .
-                'Thank you for your purchase at *' . $store->name . '*.' . "\n" .
-                'Please find your invoice attached.' . "\n\n" .
-                '*Order Summary*' . "\n" .
-                'Product  : ' . $order->product_name . "\n" .
-                'Amount   : Rs. ' . number_format($order->price, 2) . "\n" .
-                'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . number_format($order->emi_amount, 2) . '/mo' : 'Cash') . "\n\n" .
-                $store->name . ' | ' . $store->mobile,
-        ],
-    ];
+                    'Thank you for your purchase at *' . $store->name . '*.' . "\n" .
+                    'Please find your invoice attached.' . "\n\n" .
+                    '*Order Summary*' . "\n" .
+                    'Product  : ' . $order->product_name . "\n" .
+                    'Amount   : Rs. ' . number_format($order->price, 2) . "\n" .
+                    'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . number_format($order->emi_amount, 2) . '/mo' : 'Cash') . "\n\n" .
+                    $store->name . ' | ' . $store->mobile,
+            ],
+        ];
 
-    log_message('info', '[WA] Send body: ' . json_encode($body));
+        log_message('info', '[WA] Send body: ' . json_encode($body));
 
-    $curl = curl_init();
-    curl_setopt_array($curl, [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => [
-            'Authorization: Bearer ' . $accessToken,
-            'Content-Type: application/json',
-        ],
-        CURLOPT_POSTFIELDS => json_encode($body),
-    ]);
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL            => $url,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $accessToken,
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS => json_encode($body),
+        ]);
 
-    $response  = curl_exec($curl);
-    $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
+        $response  = curl_exec($curl);
+        $httpCode  = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
-    log_message('info', '[WA] Send HTTP code: ' . $httpCode);
-    log_message('info', '[WA] Send raw response: ' . $response);
+        log_message('info', '[WA] Send HTTP code: ' . $httpCode);
+        log_message('info', '[WA] Send raw response: ' . $response);
 
-    return json_decode($response, true);
-}
+        return json_decode($response, true);
+    }
 
     public function order_details($id = 0)
     {
@@ -6410,6 +6492,13 @@ private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, 
     }
     public function save_plan()
     {
+        return $this->respond([
+            'code' => 400,
+            'status' => false,
+            'message' => 'Plan feature is disabled.',
+        ], 400);
+
+        /*
         $methodError = $this->ensureMethod('POST');
 
         if ($methodError !== null) {
@@ -6461,30 +6550,49 @@ private function sendWhatsAppBill($customerMobile, $mediaId, $order, $customer, 
             'message' => 'Plan saved successfully.',
             'data' => $this->buildPlanSummaryPayload($summary),
         ]);
+        */
     }
 
- public function get_plans()
-{
-    // ✅ Only allow GET
-    $methodError = $this->ensureMethod('GET');
+    public function get_plans()
+    {
+        // ✅ Only allow GET
+        $methodError = $this->ensureMethod('GET');
 
-    if ($methodError !== null) {
+        if ($methodError !== null) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode($methodError));
+        }
+
+        // ✅ Auth check
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+
+        if ($errorResponse !== null) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode($errorResponse));
+        }
+
         return $this->output
-            ->set_status_header(400)
+            ->set_status_header(200)
             ->set_content_type('application/json')
-            ->set_output(json_encode($methodError));
-    }
+            ->set_output(json_encode([
+                'code' => 200,
+                'status' => true,
+                'message' => 'Plans fetched successfully',
+                'data' => [
+                    'current_plan' => [
+                        'plan_name' => 'Unlimited',
+                        'end_date'  => date('Y-12-31'),
+                        'status'    => 'active'
+                    ],
+                    'plans' => []
+                ]
+            ]));
 
-    // ✅ Auth check
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-
-    if ($errorResponse !== null) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_content_type('application/json')
-            ->set_output(json_encode($errorResponse));
-    }
-
+        /*
     // ✅ User ID
     $userId = (int) $user->id;
 
@@ -6633,9 +6741,13 @@ if (!empty($plans)) {
                 'plans' => $plans
             ]
         ]));
-}
-  public function buy_plan()
-{
+    */
+    }
+    public function buy_plan()
+    {
+        return $this->jsonApiResponse(false, 'Plan feature is disabled.');
+
+        /*
     $this->config->load('razorpay', true);
 
     // ✅ Only POST allowed
@@ -6779,9 +6891,13 @@ if (!empty($plans)) {
                 ]
             ]
         ]));
-}
-   public function verify_payment()
-{
+    */
+    }
+    public function verify_payment()
+    {
+        return $this->jsonApiResponse(false, 'Plan feature is disabled.');
+
+        /*
     // ✅ Only POST
     $methodError = $this->ensureMethod('POST');
 
@@ -6924,7 +7040,8 @@ if (!empty($plans)) {
                 'plan_summary' => $planSummary
             ]
         ]));
-}
+    */
+    }
     public function check_plan()
     {
         $methodError = $this->ensureMethod('GET');
@@ -6964,154 +7081,153 @@ if (!empty($plans)) {
             'plan_status'  => $planSummary,
         ]);
     }
-   public function save_device_token()
-{
-    header('Content-Type: application/json');
+    public function save_device_token()
+    {
+        header('Content-Type: application/json');
 
-    // =========================
-    // ✅ AUTH
-    // =========================
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        // =========================
+        // ✅ AUTH
+        // =========================
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
 
         if ($errorResponse !== null) {
             return $errorResponse;
         }
-    $store_id = (int) $user->id;
-
-    // =========================
-    // ✅ INPUT
-    // =========================
-    $input_data = json_decode($this->input->raw_input_stream, true);
-    $input_data = json_decode($this->input->raw_input_stream, true);
-
-if (empty($input_data)) {
-    return $this->output
-        ->set_status_header(400)
-        ->set_output(json_encode([
-            'status' => false,
-            'code' => 400,
-            'message' => 'Invalid or empty JSON body',
-            'data' => null
-        ]));
-}
-
-    $device_id   = $input_data['device_id'] ?? null;
-    $fcm_token   = $input_data['fcm_token'] ?? null;
-    $device_type = $input_data['device_type'] ?? 'android';
-    $device_name = $input_data['device_name'] ?? null;
-    $app_version = $input_data['app_version'] ?? null;
-
-    if ( !$fcm_token) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'status' => false,
-                'code' => 400,
-                'message' => 'FCM token required',
-                'data' => null
-            ]));
-    }
-
-    // =========================
-    // ✅ CHECK EXISTING DEVICE
-    // =========================
-    $device = $this->db
-        ->where('device_id', $device_id)
-        ->where('store_id', $store_id)
-        ->get('user_devices')
-        ->row();
-
-    if ($device) {
+        $store_id = (int) $user->id;
 
         // =========================
-        // 🔄 UPDATE DEVICE
+        // ✅ INPUT
         // =========================
-        $this->db->where('id', $device->id)
-            ->update('user_devices', [
+        $input_data = json_decode($this->input->raw_input_stream, true);
+        $input_data = json_decode($this->input->raw_input_stream, true);
+
+        if (empty($input_data)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Invalid or empty JSON body',
+                    'data' => null
+                ]));
+        }
+
+        $device_id   = $input_data['device_id'] ?? null;
+        $fcm_token   = $input_data['fcm_token'] ?? null;
+        $device_type = $input_data['device_type'] ?? 'android';
+        $device_name = $input_data['device_name'] ?? null;
+        $app_version = $input_data['app_version'] ?? null;
+
+        if (!$fcm_token) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'FCM token required',
+                    'data' => null
+                ]));
+        }
+
+        // =========================
+        // ✅ CHECK EXISTING DEVICE
+        // =========================
+        $device = $this->db
+            ->where('device_id', $device_id)
+            ->where('store_id', $store_id)
+            ->get('user_devices')
+            ->row();
+
+        if ($device) {
+
+            // =========================
+            // 🔄 UPDATE DEVICE
+            // =========================
+            $this->db->where('id', $device->id)
+                ->update('user_devices', [
+                    'fcm_token'   => $fcm_token,
+                    'device_type' => $device_type,
+                    'device_name' => $device_name,
+                    'app_version' => $app_version,
+                    'updated_at'  => date('Y-m-d H:i:s')
+                ]);
+        } else {
+
+            // =========================
+            // ➕ INSERT NEW DEVICE
+            // =========================
+            $this->db->insert('user_devices', [
+                'store_id'    => $store_id,
+                'device_id'   => $device_id,
                 'fcm_token'   => $fcm_token,
                 'device_type' => $device_type,
                 'device_name' => $device_name,
                 'app_version' => $app_version,
-                'updated_at'  => date('Y-m-d H:i:s')
+                'created_at'  => date('Y-m-d H:i:s')
             ]);
-
-    } else {
+        }
 
         // =========================
-        // ➕ INSERT NEW DEVICE
+        // ✅ RESPONSE
         // =========================
-        $this->db->insert('user_devices', [
-            'store_id'    => $store_id,
-            'device_id'   => $device_id,
-            'fcm_token'   => $fcm_token,
-            'device_type' => $device_type,
-            'device_name' => $device_name,
-            'app_version' => $app_version,
-            'created_at'  => date('Y-m-d H:i:s')
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'Device token saved successfully',
+                'data' => null
+            ]));
+    }
+
+    public function test_notification()
+    {
+        header('Content-Type: application/json');
+
+        // =========================
+        // ✅ AUTH USER FROM TOKEN
+        // =========================
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        // =========================
+        // ✅ USER ID FROM TOKEN
+        // =========================
+        $user_id = (int) $user->id;
+
+        // =========================
+        // ✅ DUMMY NOTIFICATION
+        // =========================
+        $title   = 'Test Notification';
+        $message = 'This is dummy push notification from Postman test';
+
+        $data = [
+            'type' => 'test',
+            'time' => date('Y-m-d H:i:s')
+        ];
+
+        // =========================
+        // ✅ SEND PUSH
+        // =========================
+        $result = $this->send_expo_push(
+            $user_id,
+            $title,
+            $message,
+            $data
+        );
+
+        // =========================
+        // ✅ RESPONSE
+        // =========================
+        echo json_encode([
+            'status' => true,
+            'message' => 'Notification sent successfully',
+            'response' => json_decode($result, true)
         ]);
     }
-
-    // =========================
-    // ✅ RESPONSE
-    // =========================
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'Device token saved successfully',
-            'data' => null
-        ]));
-}
-
-public function test_notification()
-{
-    header('Content-Type: application/json');
-
-    // =========================
-    // ✅ AUTH USER FROM TOKEN
-    // =========================
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    // =========================
-    // ✅ USER ID FROM TOKEN
-    // =========================
-    $user_id = (int) $user->id;
-
-    // =========================
-    // ✅ DUMMY NOTIFICATION
-    // =========================
-    $title   = 'Test Notification';
-    $message = 'This is dummy push notification from Postman test';
-
-    $data = [
-        'type' => 'test',
-        'time' => date('Y-m-d H:i:s')
-    ];
-
-    // =========================
-    // ✅ SEND PUSH
-    // =========================
-    $result = $this->send_expo_push(
-        $user_id,
-        $title,
-        $message,
-        $data
-    );
-
-    // =========================
-    // ✅ RESPONSE
-    // =========================
-    echo json_encode([
-        'status' => true,
-        'message' => 'Notification sent successfully',
-        'response' => json_decode($result, true)
-    ]);
-}
     private function jsonApiResponse($status, $message, $data = [])
     {
         return $this->output
@@ -7124,818 +7240,818 @@ public function test_notification()
                 'data' => $data
             ]));
     }
-public function get_notification()
-{
-    header('Content-Type: application/json');
- $methodError = $this->ensureMethod('GET');
+    public function get_notification()
+    {
+        header('Content-Type: application/json');
+        $methodError = $this->ensureMethod('GET');
 
         if ($methodError !== null) {
             return $methodError;
         }
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) {
-        return $errorResponse;
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $store_id = (int) $user->id;
+
+        $page = max(1, (int) ($this->input->get('page') ?? 1));
+        $perPage = 10;
+        $offset = ($page - 1) * $perPage;
+
+        // total count
+        $total = $this->db
+            ->where('store_id', $store_id)
+            ->count_all_results('notifications');
+
+        // fetch data
+        $notifications = $this->db
+            ->where('store_id', $store_id)
+            ->order_by('id', 'DESC')
+            ->limit($perPage, $offset)
+            ->get('notifications')
+            ->result();
+
+        $data = array_map(function ($n) {
+            return [
+                'id' => (int) $n->id,
+                'type' => $n->type,
+                'title' => $n->title,
+                'message' => $n->message,
+                'reference_id' => (int) $n->reference_id,
+                'is_read' => (int) $n->is_read,
+                'created_at' => $n->created_at
+            ];
+        }, $notifications);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'Notifications fetched successfully',
+                'data' => $data,
+                'meta' => [
+                    'total' => $total,
+                    'per_page' => $perPage,
+                    'current_page' => $page,
+                    'total_pages' => ceil($total / $perPage)
+                ]
+            ]));
     }
+    public function read_notification($notification_id = 0)
+    {
+        header('Content-Type: application/json');
+        $methodError = $this->ensureMethod('GET');
 
-    $store_id = (int) $user->id;
+        if ($methodError !== null) {
+            return $methodError;
+        }
+        // ✅ AUTH
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    $page = max(1, (int) ($this->input->get('page') ?? 1));
-    $perPage = 10;
-    $offset = ($page - 1) * $perPage;
+        $store_id = (int) $user->id;
+        $notification_id = (int) $notification_id;
 
-    // total count
-    $total = $this->db
-        ->where('store_id', $store_id)
-        ->count_all_results('notifications');
+        if ($notification_id <= 0) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Invalid notification ID',
+                    'data' => null
+                ]));
+        }
 
-    // fetch data
-    $notifications = $this->db
-        ->where('store_id', $store_id)
-        ->order_by('id', 'DESC')
-        ->limit($perPage, $offset)
-        ->get('notifications')
-        ->result();
+        // ✅ Check exists
+        $exists = $this->db
+            ->where('id', $notification_id)
+            ->where('store_id', $store_id)
+            ->get('notifications')
+            ->row();
 
-    $data = array_map(function ($n) {
-        return [
-            'id' => (int) $n->id,
-            'type' => $n->type,
-            'title' => $n->title,
-            'message' => $n->message,
-            'reference_id' => (int) $n->reference_id,
-            'is_read' => (int) $n->is_read,
-            'created_at' => $n->created_at
+        if (!$exists) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Notification not found',
+                    'data' => null
+                ]));
+        }
+
+        // ✅ Update
+        $this->db->where('id', $notification_id)
+            ->update('notifications', ['is_read' => 1]);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'Notification marked as read',
+                'data' => null
+            ]));
+    }
+    public function delete_notification($notification_id = 0)
+    {
+        header('Content-Type: application/json');
+        $methodError = $this->ensureMethod('DELETE');
+
+        if ($methodError !== null) {
+            return $methodError;
+        }
+        // ✅ AUTH
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $store_id = (int) $user->id;
+        $notification_id = (int) $notification_id;
+
+        if ($notification_id <= 0) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Invalid notification ID',
+                    'data' => null
+                ]));
+        }
+
+        // ✅ Check exists
+        $exists = $this->db
+            ->where('id', $notification_id)
+            ->where('store_id', $store_id)
+            ->get('notifications')
+            ->row();
+
+        if (!$exists) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'status' => false,
+                    'code' => 400,
+                    'message' => 'Notification not found',
+                    'data' => null
+                ]));
+        }
+
+        // ✅ Delete
+        $this->db->where('id', $notification_id)
+            ->delete('notifications');
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_output(json_encode([
+                'status' => true,
+                'code' => 200,
+                'message' => 'Notification deleted successfully',
+                'data' => null
+            ]));
+    }
+    private function send_expo_push($user_id, $title, $message, $data = [])
+    {
+
+        $tokenRow = $this->db
+            ->where('store_id', $user_id)
+            ->get('user_devices')
+            ->row();
+
+        if (!$tokenRow) {
+            return false;
+        }
+
+        $expo_token = $tokenRow->fcm_token;
+
+        $payload = [
+            'to' => $expo_token,
+            'title' => $title,
+            'body' => $message,
+            'sound' => 'default',
+            'priority' => 'high',
+            'data' => $data
         ];
-    }, $notifications);
 
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'Notifications fetched successfully',
-            'data' => $data,
-            'meta' => [
-                'total' => $total,
-                'per_page' => $perPage,
-                'current_page' => $page,
-                'total_pages' => ceil($total / $perPage)
-            ]
-        ]));
-}
-public function read_notification($notification_id = 0)
-{
-    header('Content-Type: application/json');
- $methodError = $this->ensureMethod('GET');
+        $ch = curl_init('https://exp.host/--/api/v2/push/send');
 
-        if ($methodError !== null) {
-            return $methodError;
-        }
-    // ✅ AUTH
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) {
-        return $errorResponse;
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json',
+                'Content-Type: application/json'
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload)
+        ]);
+
+        $result = curl_exec($ch);
+
+        curl_close($ch);
+
+        return $result;
     }
 
-    $store_id = (int) $user->id;
-    $notification_id = (int) $notification_id;
+    public function get_profile()
+    {
+        header('Content-Type: application/json');
 
-    if ($notification_id <= 0) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'status' => false,
-                'code' => 400,
-                'message' => 'Invalid notification ID',
-                'data' => null
-            ]));
-    }
-
-    // ✅ Check exists
-    $exists = $this->db
-        ->where('id', $notification_id)
-        ->where('store_id', $store_id)
-        ->get('notifications')
-        ->row();
-
-    if (!$exists) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'status' => false,
-                'code' => 400,
-                'message' => 'Notification not found',
-                'data' => null
-            ]));
-    }
-
-    // ✅ Update
-    $this->db->where('id', $notification_id)
-             ->update('notifications', ['is_read' => 1]);
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'Notification marked as read',
-            'data' => null
-        ]));
-}
-public function delete_notification($notification_id = 0)
-{
-    header('Content-Type: application/json');
- $methodError = $this->ensureMethod('DELETE');
-
-        if ($methodError !== null) {
-            return $methodError;
-        }
-    // ✅ AUTH
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    $store_id = (int) $user->id;
-    $notification_id = (int) $notification_id;
-
-    if ($notification_id <= 0) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'status' => false,
-                'code' => 400,
-                'message' => 'Invalid notification ID',
-                'data' => null
-            ]));
-    }
-
-    // ✅ Check exists
-    $exists = $this->db
-        ->where('id', $notification_id)
-        ->where('store_id', $store_id)
-        ->get('notifications')
-        ->row();
-
-    if (!$exists) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'status' => false,
-                'code' => 400,
-                'message' => 'Notification not found',
-                'data' => null
-            ]));
-    }
-
-    // ✅ Delete
-    $this->db->where('id', $notification_id)
-             ->delete('notifications');
-
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'status' => true,
-            'code' => 200,
-            'message' => 'Notification deleted successfully',
-            'data' => null
-        ]));
-}
-      private function send_expo_push($user_id,$title,$message,$data=[])
-{
-
-    $tokenRow = $this->db
-        ->where('store_id',$user_id)
-        ->get('user_devices')
-        ->row();
-
-    if(!$tokenRow){
-        return false;
-    }
-
-    $expo_token = $tokenRow->fcm_token;
-
-    $payload = [
-        'to'=>$expo_token,
-        'title'=>$title,
-        'body'=>$message,
-        'sound'=>'default',
-        'priority'=>'high',
-        'data'=>$data
-    ];
-
-    $ch = curl_init('https://exp.host/--/api/v2/push/send');
-
-    curl_setopt_array($ch,[
-        CURLOPT_POST=>true,
-        CURLOPT_RETURNTRANSFER=>true,
-        CURLOPT_HTTPHEADER=>[
-            'Accept: application/json',
-            'Content-Type: application/json'
-        ],
-        CURLOPT_POSTFIELDS=>json_encode($payload)
-    ]);
-
-    $result = curl_exec($ch);
-
-    curl_close($ch);
-
-    return $result;
-}
-
-public function get_profile()
-{
-    header('Content-Type: application/json');
-
-    /* -------------------------
+        /* -------------------------
        ONLY ALLOW GET
     ------------------------- */
-    $methodError = $this->ensureMethod('GET');
+        $methodError = $this->ensureMethod('GET');
 
-    if ($methodError !== null) {
-        return $methodError;
-    }
+        if ($methodError !== null) {
+            return $methodError;
+        }
 
-    /* -------------------------
+        /* -------------------------
        JWT AUTHENTICATION
     ------------------------- */
-    list($authUser, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        list($authUser, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
 
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    $user_id = (int) $authUser->id;
+        $user_id = (int) $authUser->id;
 
-    /* -------------------------
+        /* -------------------------
        GET USER
     ------------------------- */
-    $user = $this->db
-        ->where('id', $user_id)
-        ->get('users')
-        ->row();
+        $user = $this->db
+            ->where('id', $user_id)
+            ->get('users')
+            ->row();
 
-    if (!$user) {
+        if (!$user) {
 
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'User not found',
-                'data'    => null
-            ]));
-    }
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'User not found',
+                    'data'    => null
+                ]));
+        }
 
-    /* -------------------------
+        /* -------------------------
        BUILD USER PAYLOAD
     ------------------------- */
 
-    $userPayload = $this->buildUserPayload($user);
+        $userPayload = $this->buildUserPayload($user);
 
-    /* -------------------------
+        /* -------------------------
        REMOVE OLD SUBSCRIPTION
     ------------------------- */
 
-    if (isset($userPayload['subscription'])) {
-        unset($userPayload['subscription']);
-    }
+        if (isset($userPayload['subscription'])) {
+            unset($userPayload['subscription']);
+        }
 
-    /* -------------------------
+        /* -------------------------
        DEFAULT PLAN STATUS
     ------------------------- */
 
-    $userPayload['has_plan'] = false;
-    $userPayload['plan_details'] = null;
+        $userPayload['has_plan'] = false;
+        $userPayload['plan_details'] = null;
 
-    /* -------------------------
+        /* -------------------------
        GET ACTIVE/TRIAL PLAN
     ------------------------- */
 
-    $plan = $this->db
-        ->from('user_subscriptions')
-        ->where('user_id', (int)$user->id)
-        ->group_start()
+        $plan = $this->db
+            ->from('user_subscriptions')
+            ->where('user_id', (int)$user->id)
+            ->group_start()
             ->where('status', 'active')
             ->or_where('status', 'trial')
-        ->group_end()
-        ->where('end_date >=', date('Y-m-d'))
-        ->order_by('id', 'DESC')
-        ->get()
-        ->row();
+            ->group_end()
+            ->where('end_date >=', date('Y-m-d'))
+            ->order_by('id', 'DESC')
+            ->get()
+            ->row();
 
-    /* -------------------------
+        /* -------------------------
        PLAN DETAILS
     ------------------------- */
 
-    if ($plan) {
+        if ($plan) {
 
-        $userPayload['has_plan'] = true;
+            $userPayload['has_plan'] = true;
 
-        $userPayload['plan_details'] = [
-            'plan_name' => (string)$plan->plan_name,
-            'start_date'=> (string)$plan->start_date,
-            'end_date'  => (string)$plan->end_date,
-        ];
-    }
+            $userPayload['plan_details'] = [
+                'plan_name' => (string)$plan->plan_name,
+                'start_date' => (string)$plan->start_date,
+                'end_date'  => (string)$plan->end_date,
+            ];
+        }
 
-    /* -------------------------
+        /* -------------------------
        SUCCESS RESPONSE
     ------------------------- */
 
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Profile fetched successfully',
-            'data'    => $userPayload
-        ]));
-}
-public function update_profile()
-{
-    header('Content-Type: application/json');
-
-    /* -------------------------
-       ONLY ALLOW POST
-    ------------------------- */
-    $methodError = $this->ensureMethod('POST');
-
-    if ($methodError !== null) {
-        return $methodError;
-    }
-
-    /* -------------------------
-       JWT AUTHENTICATION
-    ------------------------- */
-    list($authUser, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
-
-    $user_id = (int)$authUser->id;
-
-    /* -------------------------
-       GET USER
-    ------------------------- */
-    $user = $this->db
-        ->get_where('users', ['id' => $user_id])
-        ->row_array();
-
-    if (!$user) {
-
         return $this->output
+            ->set_status_header(200)
             ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'User not found',
-                'data'    => null
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Profile fetched successfully',
+                'data'    => $userPayload
             ]));
     }
+    public function update_profile()
+    {
+        header('Content-Type: application/json');
 
-    /* -------------------------
+        /* -------------------------
+       ONLY ALLOW POST
+    ------------------------- */
+        $methodError = $this->ensureMethod('POST');
+
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        /* -------------------------
+       JWT AUTHENTICATION
+    ------------------------- */
+        list($authUser, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $user_id = (int)$authUser->id;
+
+        /* -------------------------
+       GET USER
+    ------------------------- */
+        $user = $this->db
+            ->get_where('users', ['id' => $user_id])
+            ->row_array();
+
+        if (!$user) {
+
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'User not found',
+                    'data'    => null
+                ]));
+        }
+
+        /* -------------------------
        GET FORM DATA
     ------------------------- */
 
-    $name       = trim((string)($this->input->post('name') ?? ''));
-    $store_name = trim((string)($this->input->post('store_name') ?? ''));
-    $email      = trim((string)($this->input->post('email') ?? ''));
-    $mobile     = trim((string)($this->input->post('mobile') ?? ''));
-    $address     = trim((string)($this->input->post('address') ?? ''));
+        $name       = trim((string)($this->input->post('name') ?? ''));
+        $store_name = trim((string)($this->input->post('store_name') ?? ''));
+        $email      = trim((string)($this->input->post('email') ?? ''));
+        $mobile     = trim((string)($this->input->post('mobile') ?? ''));
+        $address     = trim((string)($this->input->post('address') ?? ''));
 
 
-    /* -------------------------
+        /* -------------------------
        KEEP OLD VALUES
        IF FIELD NOT PASSED
     ------------------------- */
 
-    if ($name === '') {
-        $name = $user['name'];
-    }
+        if ($name === '') {
+            $name = $user['name'];
+        }
 
-    if ($store_name === '') {
-        $store_name = $user['store_name'];
-    }
+        if ($store_name === '') {
+            $store_name = $user['store_name'];
+        }
 
-    if ($email === '') {
-        $email = $user['email'];
-    }
+        if ($email === '') {
+            $email = $user['email'];
+        }
 
-    if ($mobile === '') {
-        $mobile = $user['mobile'];
-    }
+        if ($mobile === '') {
+            $mobile = $user['mobile'];
+        }
 
-    /* -------------------------
+        /* -------------------------
        VALIDATION
     ------------------------- */
 
-    if (empty($name)) {
+        if (empty($name)) {
 
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Name is required',
-                'data'    => null
-            ]));
-    }
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Name is required',
+                    'data'    => null
+                ]));
+        }
 
-    if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Invalid email address',
-                'data'    => null
-            ]));
-    }
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Invalid email address',
+                    'data'    => null
+                ]));
+        }
 
-    /* -------------------------
+        /* -------------------------
        CHECK MOBILE DUPLICATE
     ------------------------- */
 
-    if (!empty($mobile)) {
+        if (!empty($mobile)) {
 
-        $existing_mobile = $this->db
-            ->where('mobile', $mobile)
-            ->where('id !=', $user_id)
-            ->get('users')
-            ->row_array();
+            $existing_mobile = $this->db
+                ->where('mobile', $mobile)
+                ->where('id !=', $user_id)
+                ->get('users')
+                ->row_array();
 
-        if ($existing_mobile) {
+            if ($existing_mobile) {
 
-            return $this->output
-                ->set_output(json_encode([
-                    'code'    => 400,
-                    'status'  => false,
-                    'message' => 'Mobile number already registered with another user',
-                    'data'    => null
-                ]));
+                return $this->output
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Mobile number already registered with another user',
+                        'data'    => null
+                    ]));
+            }
         }
-    }
 
-    /* -------------------------
+        /* -------------------------
        CHECK EMAIL DUPLICATE
     ------------------------- */
 
-    if (!empty($email)) {
+        if (!empty($email)) {
 
-        $existing_email = $this->db
-            ->where('email', $email)
-            ->where('id !=', $user_id)
-            ->get('users')
-            ->row_array();
+            $existing_email = $this->db
+                ->where('email', $email)
+                ->where('id !=', $user_id)
+                ->get('users')
+                ->row_array();
 
-        if ($existing_email) {
+            if ($existing_email) {
 
-            return $this->output
-                ->set_output(json_encode([
-                    'code'    => 400,
-                    'status'  => false,
-                    'message' => 'Email already registered with another user',
-                    'data'    => null
-                ]));
+                return $this->output
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Email already registered with another user',
+                        'data'    => null
+                    ]));
+            }
         }
-    }
 
-    /* -------------------------
+        /* -------------------------
        PROFILE IMAGE UPLOAD
     ------------------------- */
 
-    $profile_image = $user['profile_image'];
+        $profile_image = $user['profile_image'];
 
-    if (!empty($_FILES['profile_image']['name'])) {
+        if (!empty($_FILES['profile_image']['name'])) {
 
-        $allowed_extensions = ['jpg', 'jpeg', 'png'];
+            $allowed_extensions = ['jpg', 'jpeg', 'png'];
 
-        $file_name_original = $_FILES['profile_image']['name'];
-        $file_size          = $_FILES['profile_image']['size'];
-        $file_tmp           = $_FILES['profile_image']['tmp_name'];
+            $file_name_original = $_FILES['profile_image']['name'];
+            $file_size          = $_FILES['profile_image']['size'];
+            $file_tmp           = $_FILES['profile_image']['tmp_name'];
 
-        $extension = strtolower(pathinfo($file_name_original, PATHINFO_EXTENSION));
+            $extension = strtolower(pathinfo($file_name_original, PATHINFO_EXTENSION));
 
-        /* -------------------------
+            /* -------------------------
            CHECK EXTENSION
         ------------------------- */
 
-        if (!in_array($extension, $allowed_extensions)) {
+            if (!in_array($extension, $allowed_extensions)) {
 
-            return $this->output
-                ->set_output(json_encode([
-                    'code'    => 400,
-                    'status'  => false,
-                    'message' => 'Only JPG and PNG images are allowed',
-                    'data'    => null
-                ]));
-        }
+                return $this->output
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Only JPG and PNG images are allowed',
+                        'data'    => null
+                    ]));
+            }
 
-        /* -------------------------
+            /* -------------------------
            CHECK FILE SIZE
         ------------------------- */
 
-        if ($file_size > 1048576) {
+            if ($file_size > 1048576) {
 
-            return $this->output
-                ->set_output(json_encode([
-                    'code'    => 400,
-                    'status'  => false,
-                    'message' => 'Image size must be less than 1 MB',
-                    'data'    => null
-                ]));
-        }
+                return $this->output
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Image size must be less than 1 MB',
+                        'data'    => null
+                    ]));
+            }
 
-        /* -------------------------
+            /* -------------------------
            CREATE DIRECTORY
         ------------------------- */
 
-        $upload_path = FCPATH . 'uploads/profile_img/';
+            $upload_path = FCPATH . 'uploads/profile_img/';
 
-        if (!is_dir($upload_path)) {
-            mkdir($upload_path, 0777, true);
-        }
+            if (!is_dir($upload_path)) {
+                mkdir($upload_path, 0777, true);
+            }
 
-        /* -------------------------
+            /* -------------------------
            GENERATE FILE NAME
         ------------------------- */
 
-        $new_file_name = 'profile_' . time() . '_' . rand(1000,9999) . '.' . $extension;
+            $new_file_name = 'profile_' . time() . '_' . rand(1000, 9999) . '.' . $extension;
 
-        $full_path = $upload_path . $new_file_name;
+            $full_path = $upload_path . $new_file_name;
 
-        /* -------------------------
+            /* -------------------------
            UPLOAD IMAGE
         ------------------------- */
 
-        if (!move_uploaded_file($file_tmp, $full_path)) {
+            if (!move_uploaded_file($file_tmp, $full_path)) {
 
+                return $this->output
+                    ->set_output(json_encode([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Failed to upload image',
+                        'data'    => null
+                    ]));
+            }
+
+            /* -------------------------
+           DELETE OLD IMAGE
+        ------------------------- */
+
+            if (
+                !empty($user['profile_image']) &&
+                file_exists(FCPATH . $user['profile_image'])
+            ) {
+                @unlink(FCPATH . $user['profile_image']);
+            }
+
+            $profile_image = 'uploads/profile_img/' . $new_file_name;
+        }
+
+        /* -------------------------
+       UPDATE DATA
+    ------------------------- */
+
+        $update_data = [
+            'name'          => $name,
+            'store_name'    => $store_name,
+            'email'         => $email,
+            'mobile'        => $mobile,
+            'profile_image' => $profile_image,
+            'address' => $address
+
+        ];
+
+        $this->db->where('id', $user_id);
+        $this->db->update('users', $update_data);
+
+        /* -------------------------
+       GET UPDATED USER
+    ------------------------- */
+
+        $updated_user = $this->db
+            ->get_where('users', ['id' => $user_id])
+            ->row_array();
+
+        /* -------------------------
+       RESPONSE DATA
+    ------------------------- */
+
+        $response = [
+            'id'            => (int)$updated_user['id'],
+            'name'          => $updated_user['name'],
+            'store_name'    => $updated_user['store_name'],
+            'mobile'        => $updated_user['mobile'],
+            'email'         => $updated_user['email'],
+            'role'          => (int)$updated_user['role'],
+            'isActive'      => (int)$updated_user['isActive'],
+            'profile_image' => !empty($updated_user['profile_image'])
+                ? base_url($updated_user['profile_image'])
+                : ''
+        ];
+
+        /* -------------------------
+       SUCCESS RESPONSE
+    ------------------------- */
+
+        return $this->output
+            ->set_output(json_encode([
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Profile updated successfully',
+                'data'    => $response
+            ]));
+    }
+
+    public function expire_plan_tokens()
+    {
+        header('Content-Type: application/json');
+
+        /* -------------------------
+       SECURITY KEY
+    ------------------------- */
+
+        $cron_key = $this->input->get('key');
+
+        if ($cron_key !== 'filterbook_cron_2026_secure_key_987654') {
+
+            return $this->output
+                ->set_output(json_encode([
+                    'code'   => 400,
+                    'status' => false,
+                    'message' => 'Unauthorized'
+                ]));
+        }
+
+        /* -------------------------
+       LOG FILE PATH
+    ------------------------- */
+
+        $log_path = APPPATH . 'logs/plan_expire_log.txt';
+
+        /* -------------------------
+       START LOG
+    ------------------------- */
+
+        $log_message = "\n\n==============================";
+        $log_message .= "\nCRON RUN: " . date('Y-m-d H:i:s');
+
+        /* -------------------------
+       GET EXPIRED USERS
+    ------------------------- */
+
+        $expiredUsers = $this->db
+            ->select('user_id')
+            ->from('user_subscriptions')
+            ->where('end_date <', date('Y-m-d'))
+            ->group_start()
+            ->where('status', 'active')
+            ->or_where('status', 'trial')
+            ->group_end()
+            ->get()
+            ->result();
+
+        $updated = 0;
+
+        $log_message .= "\nExpired Users Found: " . count($expiredUsers);
+
+        foreach ($expiredUsers as $item) {
+
+            $user_id = (int)$item->user_id;
+
+            /* -------------------------
+           UPDATE TOKEN VERSION
+        ------------------------- */
+
+            $this->db
+                ->set('token_version', 'token_version + 1', false)
+                ->where('id', $user_id)
+                ->update('users');
+
+            /* -------------------------
+           UPDATE PLAN STATUS
+        ------------------------- */
+
+            $this->db
+                ->where('user_id', $user_id)
+                ->where('end_date <', date('Y-m-d'))
+                ->update('user_subscriptions', [
+                    'status' => 'expired'
+                ]);
+
+            $updated++;
+
+            $log_message .= "\nUser Logged Out ID: " . $user_id;
+        }
+
+        $log_message .= "\nTotal Logged Out: " . $updated;
+        $log_message .= "\nCRON END";
+        $log_message .= "\n==============================";
+
+        /* -------------------------
+       SAVE LOG
+    ------------------------- */
+
+        file_put_contents($log_path, $log_message, FILE_APPEND);
+
+        /* -------------------------
+       RESPONSE
+    ------------------------- */
+
+        return $this->output
+            ->set_output(json_encode([
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Expired plan tokens processed successfully',
+                'data'    => [
+                    'total_users_logged_out' => $updated,
+                    'time' => date('Y-m-d H:i:s')
+                ]
+            ]));
+    }
+    public function forgot_password()
+    {
+        header('Content-Type: application/json');
+
+        /* -------------------------
+       ONLY ALLOW POST
+    ------------------------- */
+        $methodError = $this->ensureMethod('POST');
+
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        /* -------------------------
+       GET EMAIL
+    ------------------------- */
+        $input = json_decode(file_get_contents('php://input'), true);
+        $email = trim((string)($input['email'] ?? ''));
+
+        /* -------------------------
+       VALIDATION
+    ------------------------- */
+        if (empty($email)) {
             return $this->output
                 ->set_output(json_encode([
                     'code'    => 400,
                     'status'  => false,
-                    'message' => 'Failed to upload image',
+                    'message' => 'Email is required',
+                    'data'    => null
+                ]));
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Invalid email address',
                     'data'    => null
                 ]));
         }
 
         /* -------------------------
-           DELETE OLD IMAGE
-        ------------------------- */
-
-        if (
-            !empty($user['profile_image']) &&
-            file_exists(FCPATH . $user['profile_image'])
-        ) {
-            @unlink(FCPATH . $user['profile_image']);
-        }
-
-        $profile_image = 'uploads/profile_img/' . $new_file_name;
-    }
-
-    /* -------------------------
-       UPDATE DATA
-    ------------------------- */
-
-    $update_data = [
-        'name'          => $name,
-        'store_name'    => $store_name,
-        'email'         => $email,
-        'mobile'        => $mobile,
-        'profile_image' => $profile_image,
-        'address' => $address
-
-    ];
-
-    $this->db->where('id', $user_id);
-    $this->db->update('users', $update_data);
-
-    /* -------------------------
-       GET UPDATED USER
-    ------------------------- */
-
-    $updated_user = $this->db
-        ->get_where('users', ['id' => $user_id])
-        ->row_array();
-
-    /* -------------------------
-       RESPONSE DATA
-    ------------------------- */
-
-    $response = [
-        'id'            => (int)$updated_user['id'],
-        'name'          => $updated_user['name'],
-        'store_name'    => $updated_user['store_name'],
-        'mobile'        => $updated_user['mobile'],
-        'email'         => $updated_user['email'],
-        'role'          => (int)$updated_user['role'],
-        'isActive'      => (int)$updated_user['isActive'],
-        'profile_image' => !empty($updated_user['profile_image'])
-            ? base_url($updated_user['profile_image'])
-            : ''
-    ];
-
-    /* -------------------------
-       SUCCESS RESPONSE
-    ------------------------- */
-
-    return $this->output
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Profile updated successfully',
-            'data'    => $response
-        ]));
-}
-
-public function expire_plan_tokens()
-{
-    header('Content-Type: application/json');
-
-    /* -------------------------
-       SECURITY KEY
-    ------------------------- */
-
-    $cron_key = $this->input->get('key');
-
-    if ($cron_key !== 'filterbook_cron_2026_secure_key_987654') {
-
-        return $this->output
-            ->set_output(json_encode([
-                'code'   => 400,
-                'status' => false,
-                'message'=> 'Unauthorized'
-            ]));
-    }
-
-    /* -------------------------
-       LOG FILE PATH
-    ------------------------- */
-
-    $log_path = APPPATH . 'logs/plan_expire_log.txt';
-
-    /* -------------------------
-       START LOG
-    ------------------------- */
-
-    $log_message = "\n\n==============================";
-    $log_message .= "\nCRON RUN: " . date('Y-m-d H:i:s');
-
-    /* -------------------------
-       GET EXPIRED USERS
-    ------------------------- */
-
-    $expiredUsers = $this->db
-        ->select('user_id')
-        ->from('user_subscriptions')
-        ->where('end_date <', date('Y-m-d'))
-        ->group_start()
-            ->where('status', 'active')
-            ->or_where('status', 'trial')
-        ->group_end()
-        ->get()
-        ->result();
-
-    $updated = 0;
-
-    $log_message .= "\nExpired Users Found: " . count($expiredUsers);
-
-    foreach ($expiredUsers as $item) {
-
-        $user_id = (int)$item->user_id;
-
-        /* -------------------------
-           UPDATE TOKEN VERSION
-        ------------------------- */
-
-        $this->db
-            ->set('token_version', 'token_version + 1', false)
-            ->where('id', $user_id)
-            ->update('users');
-
-        /* -------------------------
-           UPDATE PLAN STATUS
-        ------------------------- */
-
-        $this->db
-            ->where('user_id', $user_id)
-            ->where('end_date <', date('Y-m-d'))
-            ->update('user_subscriptions', [
-                'status' => 'expired'
-            ]);
-
-        $updated++;
-
-        $log_message .= "\nUser Logged Out ID: " . $user_id;
-    }
-
-    $log_message .= "\nTotal Logged Out: " . $updated;
-    $log_message .= "\nCRON END";
-    $log_message .= "\n==============================";
-
-    /* -------------------------
-       SAVE LOG
-    ------------------------- */
-
-    file_put_contents($log_path, $log_message, FILE_APPEND);
-
-    /* -------------------------
-       RESPONSE
-    ------------------------- */
-
-    return $this->output
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Expired plan tokens processed successfully',
-            'data'    => [
-                'total_users_logged_out' => $updated,
-                'time' => date('Y-m-d H:i:s')
-            ]
-        ]));
-}
-public function forgot_password()
-{
-    header('Content-Type: application/json');
-
-    /* -------------------------
-       ONLY ALLOW POST
-    ------------------------- */
-    $methodError = $this->ensureMethod('POST');
-
-    if ($methodError !== null) {
-        return $methodError;
-    }
-
-    /* -------------------------
-       GET EMAIL
-    ------------------------- */
-    $input = json_decode(file_get_contents('php://input'), true);
-    $email = trim((string)($input['email'] ?? ''));
-
-    /* -------------------------
-       VALIDATION
-    ------------------------- */
-    if (empty($email)) {
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Email is required',
-                'data'    => null
-            ]));
-    }
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Invalid email address',
-                'data'    => null
-            ]));
-    }
-
-    /* -------------------------
        CHECK USER
     ------------------------- */
-    $user = $this->db
-        ->get_where('users', ['email' => $email])
-        ->row_array();
+        $user = $this->db
+            ->get_where('users', ['email' => $email])
+            ->row_array();
 
-    if (!$user) {
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'User not found',
-                'data'    => null
-            ]));
-    }
+        if (!$user) {
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'User not found',
+                    'data'    => null
+                ]));
+        }
 
-    /* -------------------------
+        /* -------------------------
        GENERATE TOKEN
     ------------------------- */
-    $expire_time = time() + (2 * 60 * 60); // 2 hours
+        $expire_time = time() + (2 * 60 * 60); // 2 hours
 
-    $token_data = [
-        'user_id' => $user['id'],
-        'expire'  => $expire_time
-    ];
+        $token_data = [
+            'user_id' => $user['id'],
+            'expire'  => $expire_time
+        ];
 
-    $token = base64_encode(json_encode($token_data));
+        $token = base64_encode(json_encode($token_data));
 
-    /* -------------------------
+        /* -------------------------
        RESET LINK
     ------------------------- */
-// In forgot_password() change this line:
-$reset_link = base_url('reset_password_page?token=' . urlencode($token));
-    /* -------------------------
+        // In forgot_password() change this line:
+        $reset_link = base_url('reset_password_page?token=' . urlencode($token));
+        /* -------------------------
        EMAIL CONTENT
     ------------------------- */
-    $subject = 'Reset Your Password - FilterBook';
+        $subject = 'Reset Your Password - FilterBook';
 
-    $message = '
+        $message = '
     <div style="font-family:Arial,sans-serif;font-size:14px;color:#333;">
 
         <h2>Password Reset Request</h2>
@@ -7973,139 +8089,139 @@ $reset_link = base_url('reset_password_page?token=' . urlencode($token));
 
     </div>';
 
-    /* -------------------------
+        /* -------------------------
        SMTP CONFIG (ZOHO)
     ------------------------- */
-    $this->load->library('email');
+        $this->load->library('email');
 
-    $config = [
-        'protocol'    => 'smtp',
-        'smtp_host'   => 'smtp.zoho.in',
-        'smtp_port'   => 587,
-        'smtp_crypto' => 'tls',
-        'smtp_user'   => 'contact@visiontechnolabs.com', // your zoho email
-        'smtp_pass'   => 'VV7DRFxqJL9T',       // app password from zoho
-        'mailtype'    => 'html',
-        'charset'     => 'utf-8',
-        'newline'     => "\r\n",
-    ];
+        $config = [
+            'protocol'    => 'smtp',
+            'smtp_host'   => 'smtp.zoho.in',
+            'smtp_port'   => 587,
+            'smtp_crypto' => 'tls',
+            'smtp_user'   => 'contact@visiontechnolabs.com', // your zoho email
+            'smtp_pass'   => 'VV7DRFxqJL9T',       // app password from zoho
+            'mailtype'    => 'html',
+            'charset'     => 'utf-8',
+            'newline'     => "\r\n",
+        ];
 
-    $this->email->initialize($config);
+        $this->email->initialize($config);
 
-    /* -------------------------
+        /* -------------------------
        SEND EMAIL
     ------------------------- */
-    $this->email->from('contact@visiontechnolabs.com', 'FilterBook');
-    $this->email->to($email);
-    $this->email->subject($subject);
-    $this->email->message($message);
+        $this->email->from('contact@visiontechnolabs.com', 'FilterBook');
+        $this->email->to($email);
+        $this->email->subject($subject);
+        $this->email->message($message);
 
-    if (!$this->email->send()) {
-        return $this->output
-            ->set_output(json_encode([
-                'code'    => 500,
-                'status'  => false,
-                'message' => 'Failed to send reset email',
-                'data'    => null
-            ]));
-    }
+        if (!$this->email->send()) {
+            return $this->output
+                ->set_output(json_encode([
+                    'code'    => 500,
+                    'status'  => false,
+                    'message' => 'Failed to send reset email',
+                    'data'    => null
+                ]));
+        }
 
-    /* -------------------------
+        /* -------------------------
        SUCCESS RESPONSE
     ------------------------- */
-    return $this->output
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Forget password link sent to your email please check and update password',
-            'data'    => [
-                'email' => $email
-            ]
-        ]));
-}
-public function delete_account()
-{
-    header('Content-Type: application/json');
+        return $this->output
+            ->set_output(json_encode([
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Forget password link sent to your email please check and update password',
+                'data'    => [
+                    'email' => $email
+                ]
+            ]));
+    }
+    public function delete_account()
+    {
+        header('Content-Type: application/json');
 
-    /* -------------------------
+        /* -------------------------
        JWT AUTHENTICATION
     ------------------------- */
-   header('Content-Type: application/json');
- $methodError = $this->ensureMethod('DELETE');
+        header('Content-Type: application/json');
+        $methodError = $this->ensureMethod('DELETE');
 
         if ($methodError !== null) {
             return $methodError;
         }
-    // ✅ AUTH
-    list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
-    if ($errorResponse !== null) {
-        return $errorResponse;
-    }
+        // ✅ AUTH
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
 
-    $user_id = (int) $user->id;
+        $user_id = (int) $user->id;
 
-    /* -------------------------
+        /* -------------------------
        CHECK USER EXISTS
     ------------------------- */
-    $user = $this->db->get_where('users', ['id' => $user_id])->row();
+        $user = $this->db->get_where('users', ['id' => $user_id])->row();
 
-    if (!$user ) {
-        return $this->output
-            ->set_status_header(400)
-            ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'User not found',
-                'data'    => null
-            ]));
-    }
- 
+        if (!$user) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'User not found',
+                    'data'    => null
+                ]));
+        }
 
-    /* -------------------------
+
+        /* -------------------------
        DELETE USER (HARD DELETE)
     ------------------------- */
-    $this->db->trans_begin();
+        $this->db->trans_begin();
 
-    $this->db->where('id', $user_id)->delete('users');
+        $this->db->where('id', $user_id)->delete('users');
 
-    if ($this->db->trans_status() === FALSE) {
-        $this->db->trans_rollback();
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
 
+            return $this->output
+                ->set_status_header(400)
+                ->set_output(json_encode([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Failed to delete account',
+                    'data'    => null
+                ]));
+        }
+
+        $this->db->trans_commit();
+
+        /* -------------------------
+       RESPONSE
+    ------------------------- */
         return $this->output
-            ->set_status_header(400)
+            ->set_status_header(200)
             ->set_output(json_encode([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Failed to delete account',
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Account deleted successfully',
                 'data'    => null
             ]));
     }
+    public function terms_condition()
+    {
+        // CORS + JSON headers
+        header("Access-Control-Allow-Origin: *");
+        header("Content-Type: application/json");
 
-    $this->db->trans_commit();
+        $data = [
+            "app_name" => "FilterBook",
+            "last_updated" => "07 March 2026",
 
-    /* -------------------------
-       RESPONSE
-    ------------------------- */
-    return $this->output
-        ->set_status_header(200)
-        ->set_output(json_encode([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Account deleted successfully',
-            'data'    => null
-        ]));
-}
- public function terms_condition()
-{
-    // CORS + JSON headers
-    header("Access-Control-Allow-Origin: *");
-    header("Content-Type: application/json");
-
-    $data = [
-        "app_name" => "FilterBook",
-        "last_updated" => "07 March 2026",
-
-        "content" => '
+            "content" => '
         <div class="legal-card">
             <div class="legal-meta">
                 <i class="bi bi-calendar3"></i> Last updated: 07 March 2026
@@ -8148,32 +8264,32 @@ public function delete_account()
         </div>
         ',
 
-        "contact" => [
-            "email" => "visiontechnolabs@gmail.com",
-            "phone" => "+91 8160348894",
-            "website" => "https://visiontechnolabs.com"
-        ]
-    ];
+            "contact" => [
+                "email" => "visiontechnolabs@gmail.com",
+                "phone" => "+91 8160348894",
+                "website" => "https://visiontechnolabs.com"
+            ]
+        ];
 
-    echo json_encode([
-        "code" => 200,
-        "status" => true,
-        "data" => $data
-    ]);
-}
+        echo json_encode([
+            "code" => 200,
+            "status" => true,
+            "data" => $data
+        ]);
+    }
 
 
-public function privacy_policy()
-{
-    // CORS + JSON headers
-    header("Access-Control-Allow-Origin: *");
-    header("Content-Type: application/json");
+    public function privacy_policy()
+    {
+        // CORS + JSON headers
+        header("Access-Control-Allow-Origin: *");
+        header("Content-Type: application/json");
 
-    $data = [
-        "app_name" => "FilterBook",
-        "last_updated" => "07 March 2026",
+        $data = [
+            "app_name" => "FilterBook",
+            "last_updated" => "07 March 2026",
 
-        "content" => '
+            "content" => '
         <div class="legal-card">
             <div class="legal-meta">
                 <i class="bi bi-calendar3"></i> Last updated: 07 March 2026
@@ -8211,31 +8327,31 @@ public function privacy_policy()
         </div>
         ',
 
-        "contact" => [
-            "email" => "visiontechnolabs@gmail.com",
-            "phone" => "+91 9876543210",
-            "website" => "https://visiontechnolabs.com"
-        ]
-    ];
+            "contact" => [
+                "email" => "visiontechnolabs@gmail.com",
+                "phone" => "+91 9876543210",
+                "website" => "https://visiontechnolabs.com"
+            ]
+        ];
 
-    echo json_encode([
-        "code" => 200,
-        "status" => true,
-        "data" => $data
-    ]);
-}
+        echo json_encode([
+            "code" => 200,
+            "status" => true,
+            "data" => $data
+        ]);
+    }
 
-public function refund_policy()
-{
-    // CORS + JSON headers
-    header("Access-Control-Allow-Origin: *");
-    header("Content-Type: application/json");
+    public function refund_policy()
+    {
+        // CORS + JSON headers
+        header("Access-Control-Allow-Origin: *");
+        header("Content-Type: application/json");
 
-    $data = [
-        "app_name" => "FilterBook",
-        "last_updated" => "07 March 2026",
+        $data = [
+            "app_name" => "FilterBook",
+            "last_updated" => "07 March 2026",
 
-        "content" => '
+            "content" => '
         <div class="legal-card">
             <div class="legal-meta">
                 <i class="bi bi-calendar3"></i> Last updated: 07 March 2026
@@ -8273,17 +8389,17 @@ public function refund_policy()
         </div>
         ',
 
-        "contact" => [
-            "email" => "visiontechnolabs@gmail.com",
-            "phone" => "+91 9876543210",
-            "website" => "https://visiontechnolabs.com"
-        ]
-    ];
+            "contact" => [
+                "email" => "visiontechnolabs@gmail.com",
+                "phone" => "+91 9876543210",
+                "website" => "https://visiontechnolabs.com"
+            ]
+        ];
 
-    echo json_encode([
-        "code" => 200,
-        "status" => true,
-        "data" => $data
-    ]);
-}
+        echo json_encode([
+            "code" => 200,
+            "status" => true,
+            "data" => $data
+        ]);
+    }
 }

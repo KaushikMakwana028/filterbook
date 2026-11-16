@@ -12,6 +12,7 @@ class Subscription_guard
 
     public function enforce($userId = 0)
     {
+        /*
         $userId = (int) $userId;
 
         if ($userId <= 0) {
@@ -38,6 +39,7 @@ class Subscription_guard
             redirect(site_url('admin/plan'));
             return false;
         }
+        */
 
         return true;
     }

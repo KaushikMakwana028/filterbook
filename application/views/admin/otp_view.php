@@ -8,17 +8,20 @@
     <title>Verify OTP</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #5b6ee8;
-            --primary-dark: #6c3fa6;
-            --danger: #e0445b;
-            --amber: #d99a2b;
-            --success: #16a34a;
-            --ink: #1f2433;
-            --ink-muted: #757e94;
-            --ring-bg: #e7e9f5;
+            --primary: #0a9bf5;
+            --primary-dark: #1a7fe0;
+            --btn: linear-gradient(135deg, #0690ec, #1766d6);
+            --danger: #e0434a;
+            --amber: #e8920c;
+            --success: #0f9d6b;
+            --ink: #0b2240;
+            --ink-muted: #5d7490;
+            --ring-bg: #e1f2fe;
         }
 
         * {
@@ -26,14 +29,12 @@
         }
 
         body {
-            background: radial-gradient(at 0% 0%, rgba(91, 110, 232, .22) 0, transparent 55%),
-                radial-gradient(at 100% 100%, rgba(108, 63, 166, .22) 0, transparent 55%),
-                #11131c;
+            background: #eaf4fc;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif;
             margin: 0;
             padding: 20px;
         }
@@ -185,20 +186,20 @@
         .btn-verify {
             width: 100%;
             padding: 14px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background: var(--btn);
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             color: white;
-            font-weight: 700;
-            font-size: 15.5px;
+            font-weight: 600;
+            font-size: 15px;
             transition: all 0.25s ease;
-            box-shadow: 0 6px 18px rgba(91, 110, 232, 0.35);
+            box-shadow: 0 8px 18px -8px rgba(10, 110, 220, 0.8);
             margin-bottom: 14px;
         }
 
         .btn-verify:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 10px 24px rgba(91, 110, 232, 0.45);
+            box-shadow: 0 12px 24px -6px rgba(10, 110, 220, 0.9);
         }
 
         .btn-verify:disabled {
@@ -302,15 +303,20 @@
             <p>Enter the 6-digit code sent to your mobile</p>
         </div>
 
-        <?php if (!empty($error)): ?>
-            <div class="otp-alert error"><i class="fas fa-circle-exclamation"></i> <?= html_escape($error) ?></div>
+        <?php 
+        $displayError = !empty($error) ? $error : $this->session->flashdata('error');
+        $displaySuccess = !empty($success) ? $success : $this->session->flashdata('success');
+        ?>
+        <?php if (!empty($displayError)): ?>
+            <div class="otp-alert error"><i class="fas fa-circle-exclamation me-1"></i> <?= html_escape($displayError) ?></div>
         <?php endif; ?>
-        <?php if (!empty($success)): ?>
-            <div class="otp-alert success"><i class="fas fa-circle-check"></i> <?= html_escape($success) ?></div>
+        <?php if (!empty($displaySuccess)): ?>
+            <div class="otp-alert success"><i class="fas fa-circle-check me-1"></i> <?= html_escape($displaySuccess) ?></div>
         <?php endif; ?>
 
         <form method="post" id="otpForm"
             action="<?= $otp_type == 'login' ? site_url('admin/verify-login-otp') : site_url('admin/verify-register-otp') ?>">
+            <input type="hidden" name="mobile" value="<?= html_escape($mobile) ?>">
 
             <div class="mobile-info">
                 <i class="fas fa-phone-alt"></i>
@@ -355,6 +361,14 @@
         function syncHiddenValue() {
             hiddenValue.value = boxes.map(b => b.value).join('');
         }
+
+        form.addEventListener('submit', function(e) {
+            syncHiddenValue();
+            if (hiddenValue.value.length !== 6) {
+                e.preventDefault();
+                return false;
+            }
+        });
 
         function submitIfComplete() {
             syncHiddenValue();

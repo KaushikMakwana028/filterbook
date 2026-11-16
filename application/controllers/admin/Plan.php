@@ -28,6 +28,8 @@ class Plan extends CI_Controller
 
     public function index()
     {
+        // Plan flow commented out - redirect to dashboard
+        /*
         $data['plans'] = $this->Plan_model->get_plan_catalog();
         $data['plan_summary'] = $this->Plan_model->get_plan_summary($this->userId);
         $data['user'] = $this->db->get_where('users', ['id' => $this->userId])->row();
@@ -41,8 +43,11 @@ class Plan extends CI_Controller
         $this->load->view('admin/header');
         $this->load->view('admin/plan', $data);
         $this->load->view('admin/footer');
+        */
+        redirect(site_url('admin/dashboard'));
     }
 
+    /*
     public function activate($planCode = '')
     {
         $planCode = trim((string) $planCode);
@@ -242,6 +247,7 @@ class Plan extends CI_Controller
 
         return $this->jsonResponse(['status' => true]);
     }
+    */
 
     private function createRazorpayOrder(array $payload, $keyId, $keySecret)
     {

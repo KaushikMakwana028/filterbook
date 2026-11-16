@@ -1,1324 +1,1006 @@
 <div class="page-wrapper">
     <div class="page-content">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-            /* ──────────────────────────────────────
-               TOKENS & SCHEME
-               ────────────────────────────────────── */
-            .sv-page {
-                --primary: #6366F1;
-                --primary-hover: #4F46E5;
-                --primary-light: #EEF2FF;
-                --text: #1F2937;
-                --text-secondary: #6B7280;
-                --text-muted: #9CA3AF;
-                --border: #E5E7EB;
-                --border-light: #F3F4F6;
-                --bg: #F9FAFB;
-                --white: #FFFFFF;
-                --success: #059669;
-                --success-bg: #ECFDF5;
-                --warning: #D97706;
-                --warning-bg: #FFFBEB;
-                --danger: #DC2626;
-                --danger-bg: #FEF2F2;
-                --info: #2563EB;
-                --info-bg: #EFF6FF;
-                --radius: 8px;
-                --radius-lg: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-                --transition: all 0.18s ease;
+            /* Service Schedule List - Selvar Reference Design (Unified FilterBook Theme) */
+            .sv-wrap {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: var(--font, 'Poppins', sans-serif);
+                color: var(--ink);
             }
 
-            [data-theme="dark"] .sv-page {
-                --text: var(--text-primary);
-                --text-secondary: #94a3b8;
-                --text-muted: #64748b;
-                --border: var(--border-color);
-                --border-light: rgba(255, 255, 255, 0.06);
-                --bg: var(--bg-tertiary);
-                --white: var(--bg-secondary);
-            }
-
-            .sv-page,
-            .sv-page *,
-            .sv-page *::before,
-            .sv-page *::after {
-                box-sizing: border-box;
-            }
-
-            .sv-page {
-                font-family: 'Inter', -apple-system, sans-serif;
-                color: var(--text);
-                line-height: 1.5;
-            }
-
-            .sv-page-content {
-                background: var(--bg);
-                border-radius: 16px;
-                padding: 1.25rem 1.25rem 1.5rem;
-            }
-
-            /* ──────────────────────────────────────
-               PAGE HEADER
-               ────────────────────────────────────── */
-            .sv-page-header {
+            /* Header */
+            .sv-head {
                 display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 1.25rem;
                 flex-wrap: wrap;
-                gap: 1rem;
+                gap: 16px;
+                align-items: flex-end;
+                justify-content: space-between;
+                margin-bottom: 22px;
             }
-
-            .sv-page-header-left h1 {
-                font-size: 1.625rem;
+            .sv-head-left h1 {
+                font-size: clamp(24px, 4vw, 30px);
                 font-weight: 700;
-                color: var(--text);
-                letter-spacing: -0.02em;
+                letter-spacing: -0.5px;
+                color: var(--ink);
+                margin: 0 0 4px 0;
+            }
+            .sv-head-left p {
+                color: var(--mut);
+                font-size: 13.5px;
                 margin: 0;
             }
-
-            .sv-page-header-left p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0.25rem 0 0;
-            }
-
-            .sv-page-header-right {
+            .sv-head-actions {
                 display: flex;
-                gap: 0.75rem;
+                gap: 10px;
+                align-items: center;
+                flex-wrap: wrap;
             }
 
-            /* ──────────────────────────────────────
-               BUTTONS
-               ────────────────────────────────────── */
-            .sv-btn {
+            /* Sort Pill Group */
+            .sv-sort-group {
+                display: inline-flex;
+                gap: 4px;
+                background: var(--soft);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 4px;
+            }
+            .sv-sort-btn {
+                border: 0;
+                background: transparent;
+                padding: 7px 14px;
+                border-radius: 9px;
+                font-size: 13px;
+                font-weight: 500;
+                font-family: inherit;
+                color: var(--mut);
+                cursor: pointer;
+                transition: all 0.15s ease;
+            }
+            .sv-sort-btn:hover {
+                color: var(--ink);
+            }
+            .sv-sort-btn.active {
+                background: var(--card);
+                color: var(--ink);
+                font-weight: 600;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            }
+
+            /* Add Button */
+            .sv-btn-new {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.5rem;
-                padding: 0.625rem 1.25rem;
-                border-radius: var(--radius);
-                font-size: 0.875rem;
-                font-weight: 500;
-                font-family: inherit;
-                cursor: pointer;
-                transition: var(--transition);
-                border: none;
-                white-space: nowrap;
-                text-decoration: none;
-            }
-
-            .sv-btn-primary {
-                background: var(--primary);
-                color: var(--white);
-                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
-            }
-
-            .sv-btn-primary:hover {
-                background: var(--primary-hover);
-                color: var(--white);
-                text-decoration: none;
-            }
-
-            .sv-btn-secondary {
-                background: var(--white);
-                color: var(--text);
-                border: 1px solid var(--border);
-            }
-
-            .sv-btn-secondary:hover {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                text-decoration: none;
-                color: var(--text);
-            }
-
-            .sv-btn-sm {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.8125rem;
-            }
-
-            .sv-records-pill {
-                border-radius: 999px;
-                cursor: default;
+                gap: 8px;
+                background: var(--btn);
+                color: #fff !important;
+                border: 0;
+                border-radius: 12px;
+                padding: 9px 18px;
+                font-size: 13.5px;
                 font-weight: 600;
-                color: var(--text-secondary);
-                background: var(--white);
-                border: 1px solid var(--border);
-            }
-
-            .sv-records-pill i {
-                color: var(--primary);
-            }
-
-            /* ──────────────────────────────────────
-               TOOLBAR
-               ────────────────────────────────────── */
-            .sv-toolbar {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 1rem;
-                margin-bottom: 1rem;
-                flex-wrap: wrap;
-            }
-
-            .sv-toolbar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                flex: 1;
-                flex-wrap: wrap;
-            }
-
-            .sv-toolbar-right {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .sv-search {
-                position: relative;
-                max-width: 280px;
-                flex: 1;
-                min-width: 180px;
-            }
-
-            .sv-search input {
-                width: 100%;
-                padding: 0.625rem 1rem 0.625rem 2.5rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                font-size: 0.875rem;
                 font-family: inherit;
-                background: var(--white);
-                color: var(--text);
-                transition: var(--transition);
+                text-decoration: none !important;
+                cursor: pointer;
+                box-shadow: 0 6px 16px rgba(10, 155, 245, 0.28);
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            .sv-btn-new:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(10, 155, 245, 0.38);
+                color: #fff !important;
             }
 
-            .sv-search input:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-            }
-
-            .sv-search input::placeholder {
-                color: var(--text-muted);
-            }
-
-            .sv-search .search-icon {
-                position: absolute;
-                left: 0.875rem;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--text-muted);
-                font-size: 0.8125rem;
-            }
-
-            /* ── All shared select styles ── */
-            .sv-select {
-                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
-                border: 1px solid var(--border) !important;
-                border-radius: 999px !important;
-                font-size: 0.8125rem !important;
-                font-weight: 600 !important;
-                font-family: inherit !important;
-                color: var(--text) !important;
-                cursor: pointer !important;
-                outline: none !important;
-                transition: var(--transition) !important;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-                background-size: 12px 12px !important;
-            }
-
-            [data-theme="dark"] .sv-select {
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-            }
-
-            .sv-select:focus {
-                border-color: var(--primary) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
-            }
-
-            .sv-per-page {
+            /* Alerts */
+            .sv-alert {
                 display: flex;
                 align-items: center;
-                gap: 6px;
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
+                gap: 10px;
+                padding: 12px 18px;
+                border-radius: 12px;
+                margin-bottom: 18px;
+                font-size: 13px;
                 font-weight: 500;
             }
+            .sv-alert.success {
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.25);
+                color: #10b981;
+            }
+            .sv-alert.error {
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.25);
+                color: #ef4444;
+            }
+            .sv-alert .close-alert {
+                margin-left: auto;
+                background: none;
+                border: none;
+                color: inherit;
+                cursor: pointer;
+                font-size: 16px;
+            }
 
-            /* ──────────────────────────────────────
-               TABLE CARD
-               ────────────────────────────────────── */
-            .sv-table-card {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                box-shadow: var(--shadow);
+            /* Main Card Panel */
+            .sv-panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                box-shadow: var(--sh);
                 overflow: hidden;
             }
 
-            .sv-table-wrap {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .sv-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            .sv-table thead {
-                background: var(--bg);
-                border-bottom: 1px solid var(--border);
-            }
-
-            .sv-table thead th {
-                padding: 0.75rem 1.25rem;
-                text-align: left;
-                font-size: 0.72rem;
-                font-weight: 600;
-                color: var(--text-secondary);
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                white-space: nowrap;
-                transition: var(--transition);
-                border: none;
-            }
-
-            .sv-table tbody tr {
-                border-bottom: 1px solid var(--border-light);
-                transition: var(--transition);
-                background: var(--white);
-            }
-
-            .sv-table tbody tr:last-child {
-                border-bottom: none;
-            }
-
-            .sv-table tbody tr:hover {
-                background: var(--bg);
-            }
-
-            .sv-table tbody td {
-                padding: 1rem 1.25rem;
-                font-size: 0.875rem;
-                vertical-align: middle;
-                color: var(--text);
-                border: none;
-            }
-
-            /* Row Number */
-            .sv-row-num {
-                width: 28px;
-                height: 28px;
-                border-radius: 6px;
-                background: var(--border-light);
-                color: var(--text-secondary);
-                display: inline-flex;
+            /* Toolbar */
+            .sv-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
                 align-items: center;
-                justify-content: center;
-                font-size: 12px;
-                font-weight: 700;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--line);
+            }
+            .sv-search {
+                flex: 1 1 280px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 0 14px;
+                height: 42px;
+                background: var(--soft);
+                transition: border-color 0.2s, background 0.2s;
+            }
+            .sv-search:focus-within {
+                border-color: var(--brand);
+                background: var(--card);
+                box-shadow: 0 0 0 3px var(--tint);
+            }
+            .sv-search i {
+                color: var(--mut);
+                font-size: 15px;
+            }
+            .sv-search input {
+                border: 0;
+                outline: 0;
+                flex: 1;
+                font-size: 13.5px;
+                font-family: inherit;
+                background: transparent;
+                color: var(--ink);
+                min-width: 0;
+            }
+            .sv-search .search-clear {
+                background: none;
+                border: none;
+                color: var(--mut);
+                cursor: pointer;
+                display: none;
+                font-size: 14px;
+                padding: 0;
+            }
+            .sv-search .search-clear.show {
+                display: block;
             }
 
-            [data-theme="dark"] .sv-row-num {
-                background: rgba(255, 255, 255, 0.08);
-                color: var(--text-secondary);
+            .sv-month-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: var(--mut);
+            }
+
+            /* Select elements */
+            .sv-select {
+                height: 40px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 0 12px;
+                font-size: 13px;
+                font-family: inherit;
+                background: var(--card);
+                color: var(--ink);
+                outline: none;
+                cursor: pointer;
+            }
+            .sv-select:focus {
+                border-color: var(--brand);
+            }
+
+            .sv-show-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: var(--mut);
+                margin-left: auto;
+            }
+
+            /* Column Headers */
+            .sv-cols {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 0 20px;
+                height: 42px;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: var(--mut);
+                text-transform: uppercase;
+                background: var(--soft);
+                border-bottom: 1px solid var(--line);
+            }
+            .sv-grid {
+                grid-template-columns: 2fr 1.4fr 1.6fr 100px 1.4fr 1.1fr 100px;
+            }
+
+            /* Service Rows */
+            .sv-row {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 20px;
+                min-height: 56px;
+                border-bottom: 1px solid var(--line);
+                transition: background 0.15s ease;
+            }
+            .sv-row:hover {
+                background: var(--soft);
+            }
+            .sv-row:last-child {
+                border-bottom: 0;
             }
 
             /* Customer Cell */
-            .sv-customer-cell {
+            .sv-who {
                 display: flex;
                 align-items: center;
-                gap: 0.875rem;
+                gap: 12px;
+                min-width: 0;
             }
-
             .sv-avatar {
-                width: 2.625rem;
-                height: 2.625rem;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                color: #fff;
                 font-weight: 700;
+                font-size: 13px;
                 flex-shrink: 0;
-                color: var(--white);
-                text-transform: uppercase;
-                letter-spacing: 0.03em;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
             }
-
-            .sv-avatar.violet {
-                background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            .sv-who-text {
+                min-width: 0;
             }
-
-            .sv-avatar.teal {
-                background: linear-gradient(135deg, #14b8a6, #0d9488);
-            }
-
-            .sv-avatar.rose {
-                background: linear-gradient(135deg, #f43f5e, #e11d48);
-            }
-
-            .sv-avatar.amber {
-                background: linear-gradient(135deg, #f59e0b, #d97706);
-            }
-
-            .sv-avatar.blue {
-                background: linear-gradient(135deg, #3b82f6, #2563eb);
-            }
-
-            .sv-avatar.emerald {
-                background: linear-gradient(135deg, #10b981, #059669);
-            }
-
-            .sv-avatar.sky {
-                background: linear-gradient(135deg, #0ea5e9, #0284c7);
-            }
-
-            .sv-avatar.pink {
-                background: linear-gradient(135deg, #ec4899, #db2777);
-            }
-
-            .sv-customer-name {
+            .sv-who-name {
+                display: block;
                 font-weight: 600;
-                color: var(--text);
+                font-size: 14px;
+                color: var(--ink);
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                max-width: 200px;
-                display: block;
-                font-size: 0.9375rem;
             }
 
-            .sv-customer-mobile {
-                font-size: 0.75rem;
-                color: var(--text-secondary);
-                margin-top: 0.125rem;
+            /* Mobile */
+            .sv-mob {
                 display: flex;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+            }
+            .sv-mob i {
+                color: var(--brand);
+                font-size: 13px;
+            }
+            .sv-mob a {
+                color: var(--ink);
+                text-decoration: none;
+            }
+            .sv-mob a:hover {
+                color: var(--brand);
+                text-decoration: underline;
             }
 
-            .sv-customer-mobile i {
-                color: var(--text-muted);
-            }
-
-            /* Product Cell */
-            .sv-product-cell {
+            /* Product */
+            .sv-prod {
                 display: flex;
                 align-items: center;
-                gap: 0.5rem;
+                gap: 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+                min-width: 0;
             }
-
-            .sv-product-ico {
-                width: 32px;
-                height: 32px;
-                border-radius: 8px;
-                background: var(--primary-light);
-                color: var(--primary);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 15px;
+            .sv-prod i {
+                color: var(--mut);
+                font-size: 13.5px;
                 flex-shrink: 0;
             }
-
-            [data-theme="dark"] .sv-product-ico {
-                background: rgba(99, 102, 241, 0.15);
+            .sv-prod span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
-            .sv-product-name {
-                font-weight: 500;
-                color: var(--text);
-            }
-
-            /* Service number */
-            .sv-svc-num {
+            /* Service No. Badge */
+            .sv-num-pill {
                 display: inline-flex;
                 align-items: center;
                 gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
+                background: var(--soft);
+                border: 1px solid var(--line);
+                color: var(--ink);
                 font-size: 12px;
-                font-weight: 700;
-                background: var(--border-light);
-                color: var(--text-secondary);
-                border: 1px solid var(--border);
+                font-weight: 600;
+                padding: 3px 8px;
+                border-radius: 8px;
+                width: fit-content;
             }
 
-            /* Date */
+            /* Service Date */
             .sv-date {
                 display: flex;
                 align-items: center;
-                gap: 5px;
+                gap: 6px;
                 font-size: 13px;
-                color: var(--text-secondary);
+                color: var(--ink);
                 white-space: nowrap;
             }
-
             .sv-date i {
-                color: var(--text-muted);
+                color: var(--mut);
+                font-size: 13px;
             }
 
-            /* Badge */
+            /* Status Pill */
             .sv-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.375rem;
-                padding: 0.3rem 0.7rem;
+                gap: 6px;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 4px 10px;
                 border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 600;
                 white-space: nowrap;
+                width: fit-content;
             }
-
             .sv-badge.done {
-                background: var(--success-bg);
-                color: var(--success);
+                background: rgba(16, 185, 129, 0.12);
+                color: #10b981;
             }
-
             .sv-badge.pending {
-                background: var(--warning-bg);
-                color: var(--warning);
+                background: rgba(245, 158, 11, 0.12);
+                color: #f59e0b;
+            }
+            .sv-badge-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
             }
 
-            [data-theme="dark"] .sv-badge.done {
-                background: rgba(5, 150, 105, 0.16);
-                color: #34d399;
-            }
-
-            [data-theme="dark"] .sv-badge.pending {
-                background: rgba(217, 119, 6, 0.16);
-                color: #fbbf24;
-            }
-
-            /* Action Buttons */
-            .sv-actions {
+            /* Actions */
+            .sv-acts {
                 display: flex;
+                gap: 6px;
+                justify-content: flex-end;
                 align-items: center;
-                gap: 0.25rem;
-                justify-content: center;
             }
-
             .sv-act-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.35rem;
-                padding: 0.4rem 0.8rem;
-                border-radius: var(--radius);
-                font-size: 0.8125rem;
-                font-weight: 500;
-                border: 1px solid var(--border);
-                background: var(--white);
-                color: var(--text-secondary);
-                transition: var(--transition);
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                display: grid;
+                place-items: center;
+                color: var(--mut);
+                background: var(--card);
+                border: 1px solid var(--line);
+                font-size: 13.5px;
+                text-decoration: none !important;
+                transition: all 0.15s ease;
                 cursor: pointer;
-                text-decoration: none;
             }
-
             .sv-act-btn:hover {
-                border-color: var(--primary);
-                color: var(--primary);
-                background: var(--primary-light);
-                text-decoration: none;
+                background: var(--tint);
+                color: var(--brand);
+                border-color: var(--brand);
+            }
+            .sv-act-btn.wa:hover {
+                background: rgba(37, 211, 102, 0.12);
+                color: #25d366;
+                border-color: #25d366;
             }
 
-            /* Empty / No Results */
+            /* Empty state */
             .sv-empty {
+                padding: 60px 20px;
                 text-align: center;
-                padding: 4rem 2rem;
+                display: none;
             }
-
-            .sv-empty i {
-                font-size: 2.5rem;
-                color: var(--text-muted);
-                display: block;
-                margin-bottom: 1rem;
+            .sv-empty-icon {
+                width: 72px;
+                height: 72px;
+                border-radius: 50%;
+                background: var(--tint);
+                color: var(--brand);
+                display: grid;
+                place-content: center;
+                font-size: 30px;
+                margin: 0 auto 16px;
             }
-
             .sv-empty h4 {
-                font-size: 1rem;
-                font-weight: 600;
-                color: var(--text);
-                margin: 0 0 0.25rem 0;
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--ink);
+                margin: 0 0 6px 0;
             }
-
             .sv-empty p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0;
+                font-size: 13px;
+                color: var(--mut);
+                margin: 0 0 16px 0;
             }
 
-            .sv-no-results {
-                text-align: center;
-                padding: 3rem 2rem;
-                color: var(--text-muted);
-                font-size: 0.875rem;
-                font-weight: 500;
-            }
-
-            .sv-no-results i {
-                font-size: 1.75rem;
-                display: block;
-                margin-bottom: 0.5rem;
-                color: var(--border);
-            }
-
-            /* ──────────────────────────────────────
-               FOOTER / PAGINATION
-               ────────────────────────────────────── */
-            .sv-pagination-wrap {
+            /* Footer / Pagination */
+            .sv-foot {
                 display: flex;
-                justify-content: space-between;
                 align-items: center;
-                padding: 0.875rem 1.25rem;
-                border-top: 1px solid var(--border);
+                justify-content: space-between;
+                padding: 14px 20px;
+                border-top: 1px solid var(--line);
+                background: var(--card);
+                gap: 12px;
                 flex-wrap: wrap;
-                gap: 0.75rem;
             }
-
-            .sv-pagination-info {
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
+            .sv-foot-info {
+                font-size: 13px;
+                color: var(--mut);
             }
-
-            .sv-pagination-info strong {
-                color: var(--text);
-                font-weight: 600;
+            .sv-foot-info b {
+                color: var(--ink);
             }
-
             .sv-pagination {
                 display: flex;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 5px;
             }
-
             .sv-page-btn {
-                min-width: 2rem;
-                height: 2rem;
-                padding: 0 0.4rem;
-                border: 1px solid var(--border);
-                background: var(--white);
-                border-radius: var(--radius);
-                color: var(--text-secondary);
-                cursor: pointer;
-                display: flex;
+                min-width: 34px;
+                height: 34px;
+                padding: 0 8px;
+                border-radius: 10px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                font-size: 13px;
+                font-weight: 500;
+                display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 0.8125rem;
-                font-weight: 500;
-                transition: var(--transition);
+                cursor: pointer;
+                transition: all 0.15s ease;
                 font-family: inherit;
-                text-decoration: none;
             }
-
-            .sv-page-btn:hover:not(.active):not(.disabled) {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                color: var(--text);
+            .sv-page-btn:hover:not(.disabled) {
+                background: var(--tint);
+                border-color: var(--brand);
+                color: var(--brand);
             }
-
             .sv-page-btn.active {
-                background: var(--primary);
-                border-color: var(--primary);
-                color: var(--white);
+                background: var(--btn) !important;
+                color: #fff !important;
+                border-color: transparent !important;
             }
-
             .sv-page-btn.disabled {
-                opacity: 0.4;
+                opacity: 0.35;
                 cursor: not-allowed;
-                pointer-events: none;
             }
 
-            /* ══════════════════════════════════════════
-               MOBILE — TABLE BECOMES CARDS
-               ══════════════════════════════════════════ */
-            @media (max-width: 768px) {
-                .sv-page-content {
-                    padding: 0.875rem 0.75rem 1.25rem;
-                }
+            .sv-mob-label {
+                display: none;
+            }
 
-                .sv-page-header {
-                    flex-direction: column;
-                    gap: 0.75rem;
-                    margin-bottom: 1rem;
+            /* Mobile (< 960px) */
+            @media (max-width: 960px) {
+                .sv-cols {
+                    display: none;
                 }
-
-                .sv-page-header-left h1 {
-                    font-size: 1.3rem;
-                }
-
-                .sv-page-header-right {
-                    width: 100%;
-                }
-
-                .sv-page-header-right .sv-btn {
-                    width: 100%;
-                    justify-content: center;
-                }
-
                 .sv-toolbar {
-                    flex-direction: column;
-                    align-items: stretch;
-                    gap: 0.625rem;
-                    margin-bottom: 0.875rem;
+                    padding: 12px 14px;
+                    gap: 10px;
                 }
-
-                .sv-toolbar-left {
-                    flex-direction: column;
-                    align-items: stretch;
-                    gap: 0.625rem;
-                }
-
                 .sv-search {
-                    max-width: 100%;
-                }
-
-                /* Mobile: month + status dropdowns side by side */
-                .sv-mobile-row {
-                    display: flex;
-                    gap: 0.625rem;
-                    align-items: center;
-                }
-
-                .sv-mobile-row .sv-per-page {
-                    flex: 1;
-                }
-
-                .sv-mobile-row .sv-per-page select,
-                .sv-mobile-row .sv-select {
                     width: 100%;
+                    flex: 1 1 100%;
                 }
-
-                .sv-toolbar-right {
+                .sv-month-wrap, .sv-show-wrap {
+                    margin-left: 0;
+                    width: 100%;
                     justify-content: space-between;
                 }
-
-                .sv-table-card {
-                    background: transparent;
-                    border: none;
-                    box-shadow: none;
-                    border-radius: 0;
-                }
-
-                .sv-table-wrap {
-                    overflow: visible;
-                }
-
-                .sv-table thead {
-                    display: none;
-                }
-
-                .sv-table,
-                .sv-table tbody {
-                    display: block;
-                    width: 100%;
-                }
-
-                .sv-table tbody tr.sv-data-row {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                    padding: 0.875rem 1rem;
-                    margin-bottom: 0.625rem;
-                }
-
-                .sv-table tbody tr.sv-data-row td {
-                    display: none;
-                    padding: 0;
-                    border: none;
-                    font-size: 0.875rem;
-                }
-
-                /* Hide row # on mobile */
-                .sv-table tbody tr.sv-data-row td:nth-child(1) {
-                    display: none;
-                }
-
-                /* Customer — top of card */
-                .sv-table tbody tr.sv-data-row td:nth-child(2) {
-                    display: block;
-                    padding-bottom: 0.75rem;
-                    border-bottom: 1px solid var(--border-light);
-                    margin-bottom: 0.625rem;
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(2) .sv-customer-name {
-                    max-width: 100%;
-                }
-
-                /* Labelled rows */
-                .sv-table tbody tr.sv-data-row td:nth-child(3),
-                .sv-table tbody tr.sv-data-row td:nth-child(4),
-                .sv-table tbody tr.sv-data-row td:nth-child(5),
-                .sv-table tbody tr.sv-data-row td:nth-child(6) {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                    padding: 0.25rem 0;
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(3)::before,
-                .sv-table tbody tr.sv-data-row td:nth-child(4)::before,
-                .sv-table tbody tr.sv-data-row td:nth-child(5)::before,
-                .sv-table tbody tr.sv-data-row td:nth-child(6)::before {
-                    font-size: 0.7rem;
-                    font-weight: 600;
-                    color: var(--text-muted);
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 84px;
-                    margin-top: 2px;
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(3)::before {
-                    content: "Product:";
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(4)::before {
-                    content: "Service No:";
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(5)::before {
-                    content: "Date:";
-                }
-
-                .sv-table tbody tr.sv-data-row td:nth-child(6)::before {
-                    content: "Status:";
-                }
-
-                /* Actions footer */
-                .sv-table tbody tr.sv-data-row td:nth-child(7) {
-                    display: flex;
-                    justify-content: flex-end;
-                    padding-top: 0.625rem;
-                    margin-top: 0.5rem;
-                    border-top: 1px solid var(--border-light);
-                }
-
-                .sv-table tbody tr:not(.sv-data-row) {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                }
-
-                .sv-table tbody tr:not(.sv-data-row) td {
-                    display: block;
-                    border: none;
-                    padding: 0;
-                }
-
-                .sv-pagination-wrap {
+                .sv-head {
                     flex-direction: column;
-                    align-items: center;
-                    gap: 0.625rem;
-                    padding: 0.75rem 0;
-                    border-top: none;
-                    background: transparent;
+                    align-items: flex-start;
+                    gap: 12px;
                 }
-
-                .sv-pagination-info {
-                    font-size: 0.75rem;
+                .sv-head-actions {
+                    width: 100%;
+                    justify-content: space-between;
+                }
+                .sv-sort-group {
+                    flex: 1;
+                }
+                .sv-sort-btn {
+                    flex: 1;
                     text-align: center;
+                    padding: 7px 6px;
                 }
-            }
-
-            @media (max-width: 480px) {
-                .sv-page-content {
-                    padding: 0.75rem 0.5rem 1rem;
+                .sv-list-container {
+                    padding: 12px;
+                    display: grid;
+                    gap: 12px;
+                    background: var(--soft);
                 }
-
-                .sv-page-btn {
-                    min-width: 1.75rem;
-                    height: 1.75rem;
-                    font-size: 0.75rem;
+                .sv-row {
+                    border: 1px solid var(--line);
+                    border-radius: 16px;
+                    background: var(--card);
+                    padding: 16px;
+                    min-height: 0;
+                    gap: 12px;
+                    grid-template-columns: 1fr auto;
+                    grid-template-areas:
+                        "who acts"
+                        "mob mob"
+                        "prod svc"
+                        "date status";
+                }
+                .sv-row:hover {
+                    background: var(--card);
+                }
+                .sv-who {
+                    grid-area: who;
+                }
+                .sv-acts {
+                    grid-area: acts;
+                }
+                .sv-mob {
+                    grid-area: mob;
+                    padding-top: 10px;
+                    border-top: 1px dashed var(--line);
+                }
+                .sv-prod {
+                    grid-area: prod;
+                }
+                .sv-grid-svc {
+                    grid-area: svc;
+                    justify-self: end;
+                }
+                .sv-date {
+                    grid-area: date;
+                }
+                .sv-grid-status {
+                    grid-area: status;
+                    justify-self: end;
+                }
+                .sv-mob-label {
+                    display: block;
+                    font-size: 10px;
+                    font-weight: 600;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: var(--mut);
+                    margin-bottom: 2px;
                 }
             }
         </style>
 
         <?php
-        $totalRows    = !empty($services) ? count($services) : 0;
-        $doneCount    = 0;
-        $pendingCount = 0;
-        $currentMonth = (int) date('n');
-        $monthOptions = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
+        $totalServices = !empty($services) ? count($services) : 0;
+        $currentMonth  = (int) date('n');
+        $monthOptions  = [
+            0  => 'All Months',
+            1  => 'January',
+            2  => 'February',
+            3  => 'March',
+            4  => 'April',
+            5  => 'May',
+            6  => 'June',
+            7  => 'July',
+            8  => 'August',
+            9  => 'September',
             10 => 'October',
             11 => 'November',
             12 => 'December',
         ];
-        if (!empty($services)) {
-            foreach ($services as $s) {
-                $isDone = ((string)($s->status ?? 0) === '1' || strtolower((string)($s->status ?? '')) === 'done');
-                $isDone ? $doneCount++ : $pendingCount++;
-            }
-        }
-        $avatarColors = ['violet', 'teal', 'rose', 'amber', 'blue', 'emerald', 'sky', 'pink'];
+        $pastelColors = ['#6366f1', '#14b8a6', '#f43f5e', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
         ?>
 
-        <div class="sv-page">
-            <div class="sv-page-content">
+        <div class="sv-wrap">
 
-                <!-- Page Header -->
-                <div class="sv-page-header">
-                    <div class="sv-page-header-left">
-                        <h1>Services</h1>
-                        <p>Track and manage customer service schedules and history</p>
-                    </div>
-                    <div class="sv-page-header-right">
-                        <a href="<?= site_url('admin/service/add') ?>" class="sv-btn sv-btn-primary">
-                            <i class="bx bx-plus"></i> Add Service
-                        </a>
-                    </div>
+            <!-- Flash Messages -->
+            <?php if ($this->session->flashdata('success')): ?>
+                <div class="sv-alert success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Toolbar -->
+            <?php if ($this->session->flashdata('error')): ?>
+                <div class="sv-alert error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
+                </div>
+            <?php endif; ?>
+
+            <!-- Page Header -->
+            <div class="sv-head">
+                <div class="sv-head-left">
+                    <h1><span id="svTotalCount"><?= $totalServices ?></span> services</h1>
+                    <p>Track and manage customer service schedules and history</p>
+                </div>
+                <div class="sv-head-actions">
+                    <!-- Sort Pills -->
+                    <!-- <div class="sv-sort-group" id="svSortGroup">
+                        <button type="button" class="sv-sort-btn active" data-sort="date">Service Date</button>
+                        <button type="button" class="sv-sort-btn" data-sort="customer">Customer</button>
+                    </div> -->
+
+                    <!-- Add Service Button -->
+                    <a href="<?= site_url('admin/service/add') ?>" class="sv-btn-new">
+                        <i class="bi bi-plus-lg"></i> Add Service
+                    </a>
+                </div>
+            </div>
+
+            <!-- Main Panel -->
+            <div class="sv-panel">
+
+                <!-- Toolbar: Search + Month Filter + Limit -->
                 <div class="sv-toolbar">
-                    <div class="sv-toolbar-left">
-
-                        <!-- Search -->
-                        <div class="sv-search">
-                            <input type="text" id="svSearchInput" placeholder="Search name, mobile, product...">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
-
-                        <!-- Desktop: Month · Status · Show inline -->
-                        <div class="sv-desktop-row" style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-                            <div class="sv-per-page">
-                                <span>Month</span>
-                                <select id="svMonthFilter" class="sv-select">
-                                    <?php foreach ($monthOptions as $num => $label): ?>
-                                        <option value="<?= $num ?>" <?= $num === $currentMonth ? 'selected' : '' ?>>
-                                            <?= $label ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-
-                            <!-- STATUS DROPDOWN (replaces the old All/Pending/Done tabs) -->
-                            <div class="sv-per-page">
-                                <span>Status</span>
-                                <select id="svStatusFilter" class="sv-select">
-                                    <option value="all">All (<?= $totalRows ?>)</option>
-                                    <option value="pending">Pending (<?= $pendingCount ?>)</option>
-                                    <option value="done">Done (<?= $doneCount ?>)</option>
-                                </select>
-                            </div>
-
-                            <div class="sv-per-page">
-                                <span>Show</span>
-                                <select id="svPerPage" class="sv-select">
-                                    <option value="15" selected>15</option>
-                                    <option value="25">25</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="all">All</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Mobile: Month + Status on one row, Show on next -->
-                        <div class="sv-mobile-row" style="display:none;">
-                            <div class="sv-per-page" style="flex:1;">
-                                <span>Month</span>
-                                <select id="svMonthFilterMob" class="sv-select">
-                                    <?php foreach ($monthOptions as $num => $label): ?>
-                                        <option value="<?= $num ?>" <?= $num === $currentMonth ? 'selected' : '' ?>>
-                                            <?= $label ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="sv-per-page" style="flex:1;">
-                                <span>Status</span>
-                                <select id="svStatusFilterMob" class="sv-select">
-                                    <option value="all">All (<?= $totalRows ?>)</option>
-                                    <option value="pending">Pending (<?= $pendingCount ?>)</option>
-                                    <option value="done">Done (<?= $doneCount ?>)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="sv-mobile-show" style="display:none;">
-                            <div class="sv-per-page">
-                                <span>Show</span>
-                                <select id="svPerPageMob" class="sv-select">
-                                    <option value="15" selected>15</option>
-                                    <option value="25">25</option>
-                                    <option value="50">50</option>
-                                    <option value="100">100</option>
-                                    <option value="all">All</option>
-                                </select>
-                            </div>
-                        </div>
-
+                    <div class="sv-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="svSearchInput" placeholder="Search customer, mobile, product..." autocomplete="off">
+                        <button type="button" class="search-clear" id="svSearchClear"><i class="bi bi-x-lg"></i></button>
                     </div>
 
-                    <div class="sv-toolbar-right">
-                        <span class="sv-btn sv-btn-secondary sv-btn-sm sv-records-pill">
-                            <i class="bx bx-list-ul"></i>
-                            <span id="svToolbarCount"><?= $totalRows ?></span> records
-                        </span>
+                    <!-- Month Filter -->
+                    <div class="sv-month-wrap">
+                        <span>Month</span>
+                        <select id="svMonthFilter" class="sv-select">
+                            <?php foreach ($monthOptions as $mNum => $mLabel): ?>
+                                <option value="<?= $mNum ?>" <?= $mNum === $currentMonth ? 'selected' : '' ?>>
+                                    <?= $mLabel ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <!-- Show Limit -->
+                    <div class="sv-show-wrap">
+                        <span>Show</span>
+                        <select id="svLimit" class="sv-select">
+                            <option value="10">10</option>
+                            <option value="15" selected>15</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
                     </div>
                 </div>
 
-                <!-- Table Card -->
-                <div class="sv-table-card">
-                    <div class="sv-table-wrap" id="svTableView">
-                        <table class="sv-table" id="svTable">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Service No.</th>
-                                    <th>Service Date</th>
-                                    <th>Status</th>
-                                    <th style="text-align:center">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="svTableBody">
-                                <?php if (!empty($services)): ?>
-                                    <?php foreach ($services as $index => $s):
-                                        $isDone      = ((string)($s->status ?? 0) === '1' || strtolower((string)($s->status ?? '')) === 'done');
-                                        $statusClass = $isDone ? 'done' : 'pending';
-                                        $statusLabel = $isDone ? 'Done' : 'Pending';
-                                        $monthValue  = !empty($s->service_date) ? (int) date('n', strtotime($s->service_date)) : 0;
-                                        $initials    = strtoupper(substr(trim($s->customer_name ?? 'CU'), 0, 2));
-                                        $colorClass  = $avatarColors[$index % count($avatarColors)];
-                                    ?>
-                                        <tr class="sv-data-row"
-                                            data-status="<?= $statusClass ?>"
-                                            data-month="<?= $monthValue ?>">
+                <!-- Column Headers (Desktop) -->
+                <div class="sv-cols sv-grid">
+                    <div>Customer</div>
+                    <div>Mobile</div>
+                    <div>Product</div>
+                    <div>Service #</div>
+                    <div>Service Date</div>
+                    <div>Status</div>
+                    <div style="text-align: right;">Actions</div>
+                </div>
 
-                                            <td><span class="sv-row-num"></span></td>
+                <!-- List Container -->
+                <div class="sv-list-container" id="svListContainer">
+                    <?php if (!empty($services)): ?>
+                        <?php foreach ($services as $index => $s):
+                            $isDone = ((string)($s->status ?? 0) === '1' || strtolower((string)($s->status ?? '')) === 'done');
+                            $statusKey = $isDone ? 'done' : 'pending';
+                            $statusLabel = $isDone ? 'Done' : 'Pending';
+                            $serviceDateTs = !empty($s->service_date) ? strtotime($s->service_date) : 0;
+                            $monthVal = $serviceDateTs > 0 ? (int) date('n', $serviceDateTs) : 0;
+                            $trimmedName = trim($s->customer_name ?? '');
+                            $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'SV';
+                            $color = $pastelColors[($s->customer_id ?? $s->id) % count($pastelColors)];
+                            $cleanMobile = preg_replace('/[^0-9]/', '', (string)$s->customer_mobile);
+                            $svcNumber = isset($s->service_number) ? (int) $s->service_number : 1;
+                        ?>
+                            <div class="sv-row sv-grid sv-item"
+                                 data-id="<?= $s->id ?>"
+                                 data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
+                                 data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
+                                 data-product="<?= htmlspecialchars(strtolower((string)$s->product_name)) ?>"
+                                 data-date="<?= $serviceDateTs ?>"
+                                 data-month="<?= $monthVal ?>"
+                                 data-status="<?= $statusKey ?>">
 
-                                            <td>
-                                                <div class="sv-customer-cell">
-                                                    <div class="sv-avatar <?= $colorClass ?>"><?= htmlspecialchars($initials) ?></div>
-                                                    <div>
-                                                        <span class="sv-customer-name"><?= htmlspecialchars($s->customer_name ?? ('Customer #' . ($s->customer_id ?? ''))) ?></span>
-                                                        <span class="sv-customer-mobile">
-                                                            <i class="bx bx-phone"></i>
-                                                            <?= htmlspecialchars($s->customer_mobile ?? '-') ?>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
+                                <!-- Customer Cell -->
+                                <div class="sv-who">
+                                    <div class="sv-avatar" style="background: <?= $color ?>;">
+                                        <?= htmlspecialchars($initials) ?>
+                                    </div>
+                                    <div class="sv-who-text">
+                                        <b class="sv-who-name"><?= htmlspecialchars($trimmedName ?: 'Unnamed Customer') ?></b>
+                                    </div>
+                                </div>
 
-                                            <td>
-                                                <div class="sv-product-cell">
-                                                    <div class="sv-product-ico"><i class="bx bx-devices"></i></div>
-                                                    <span class="sv-product-name"><?= htmlspecialchars($s->product_name ?? '-') ?></span>
-                                                </div>
-                                            </td>
+                                <!-- Mobile Cell -->
+                                <div class="sv-mob">
+                                    <span class="sv-mob-label">Mobile</span>
+                                    <i class="bi bi-telephone"></i>
+                                    <?php if (!empty($s->customer_mobile)): ?>
+                                        <a href="tel:<?= htmlspecialchars($s->customer_mobile) ?>" title="Call Customer">
+                                            <?= htmlspecialchars($s->customer_mobile) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <span style="color: var(--mut);">—</span>
+                                    <?php endif; ?>
+                                </div>
 
-                                            <td>
-                                                <span class="sv-svc-num">
-                                                    <i class="bx bx-hash"></i>
-                                                    <?= isset($s->service_number) ? (int) $s->service_number : '-' ?>
-                                                </span>
-                                            </td>
+                                <!-- Product Cell -->
+                                <div class="sv-prod">
+                                    <span class="sv-mob-label">Product</span>
+                                    <i class="bi bi-box-seam"></i>
+                                    <span><?= htmlspecialchars($s->product_name ?? '—') ?></span>
+                                </div>
 
-                                            <td>
-                                                <div class="sv-date">
-                                                    <i class="bx bx-calendar"></i>
-                                                    <?= !empty($s->service_date) ? date('d M Y', strtotime($s->service_date)) : '—' ?>
-                                                </div>
-                                            </td>
+                                <!-- Service Number -->
+                                <div class="sv-grid-svc">
+                                    <span class="sv-mob-label">Service</span>
+                                    <span class="sv-num-pill">
+                                        <i class="bi bi-hash"></i> Service <?= $svcNumber ?>
+                                    </span>
+                                </div>
 
-                                            <td>
-                                                <span class="sv-badge <?= $statusClass ?>">
-                                                    <i class="bx <?= $isDone ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
-                                                    <?= $statusLabel ?>
-                                                </span>
-                                            </td>
+                                <!-- Service Date -->
+                                <div class="sv-date">
+                                    <span class="sv-mob-label">Date</span>
+                                    <i class="bi bi-calendar3"></i>
+                                    <span><?= $serviceDateTs > 0 ? date('d M Y', $serviceDateTs) : '—' ?></span>
+                                </div>
 
-                                            <td>
-                                                <div class="sv-actions">
-                                                    <a href="<?= site_url('admin/service/view/' . $s->id) ?>" class="sv-act-btn" title="View">
-                                                        <i class="bx bx-show"></i> View
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr class="sv-empty-row">
-                                        <td colspan="7">
-                                            <div class="sv-empty">
-                                                <i class="bx bx-wrench"></i>
-                                                <h4>No Services Found</h4>
-                                                <p>Service records will appear here once services are scheduled.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                                <!-- Status Badge -->
+                                <div class="sv-grid-status">
+                                    <span class="sv-mob-label">Status</span>
+                                    <span class="sv-badge <?= $statusKey ?>">
+                                        <span class="sv-badge-dot"></span>
+                                        <?= $statusLabel ?>
+                                    </span>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="sv-acts">
+                                    <a href="<?= site_url('admin/service/view/' . (int) $s->id) ?>" class="sv-act-btn" title="View Service">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <?php if (!empty($cleanMobile)): ?>
+                                        <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-act-btn wa" title="Chat on WhatsApp">
+                                            <i class="bi bi-whatsapp"></i>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Empty State -->
+                <div class="sv-empty" id="svEmptyState">
+                    <div class="sv-empty-icon"><i class="bi bi-wrench-adjustable-circle"></i></div>
+                    <h4>No Services Scheduled</h4>
+                    <p>No services match your search or selected month.</p>
+                    <a href="<?= site_url('admin/service/add') ?>" class="sv-btn-new" style="display: inline-flex;">
+                        <i class="bi bi-plus-lg"></i> Add Service
+                    </a>
+                </div>
+
+                <!-- Foot / Pagination -->
+                <div class="sv-foot" id="svFoot">
+                    <div class="sv-foot-info" id="svFootInfo">
+                        Showing <b>1</b> to <b>10</b> of <b><?= $totalServices ?></b> services
                     </div>
-
-                    <div class="sv-no-results" id="svNoResults" style="display:none;">
-                        <i class="bx bx-search-alt"></i>
-                        No services match your search or filter.
-                    </div>
-
-                    <div class="sv-pagination-wrap" id="svPaginationWrap" style="display:none;">
-                        <div class="sv-pagination-info" id="svPaginationInfo"></div>
-                        <div class="sv-pagination" id="svPagination"></div>
-                    </div>
+                    <div class="sv-pagination" id="svPagination"></div>
                 </div>
 
             </div>
+
         </div>
 
+        <!-- Client-Side Instant Search, Month Filter, Sort & Pagination -->
         <script>
-            (function() {
-                /* ── State ── */
-                let currentPage = 1;
-                let currentFilter = 'all';
-                let currentMonth = '<?= $currentMonth ?>';
-                let searchQuery = '';
-
-                /* ── Element references ── */
-                const allRows = Array.from(document.querySelectorAll('.sv-data-row'));
-
-                // Desktop controls
-                const perPageSel = document.getElementById('svPerPage');
-                const monthSel = document.getElementById('svMonthFilter');
-                const statusSel = document.getElementById('svStatusFilter');
-
-                // Mobile controls
-                const perPageMobSel = document.getElementById('svPerPageMob');
-                const monthMobSel = document.getElementById('svMonthFilterMob');
-                const statusMobSel = document.getElementById('svStatusFilterMob');
-
+            document.addEventListener('DOMContentLoaded', function () {
                 const searchInput = document.getElementById('svSearchInput');
-                const noResults = document.getElementById('svNoResults');
-                const toolbarCount = document.getElementById('svToolbarCount');
-                const paginationWrap = document.getElementById('svPaginationWrap');
-                const paginationInfo = document.getElementById('svPaginationInfo');
+                const searchClear = document.getElementById('svSearchClear');
+                const monthSelect = document.getElementById('svMonthFilter');
+                const limitSelect = document.getElementById('svLimit');
+                const listContainer = document.getElementById('svListContainer');
+                const emptyState = document.getElementById('svEmptyState');
+                const footInfo = document.getElementById('svFootInfo');
                 const paginationDiv = document.getElementById('svPagination');
-                const tableView = document.getElementById('svTableView');
+                const totalCountSpan = document.getElementById('svTotalCount');
+                const sortBtns = document.querySelectorAll('.sv-sort-btn');
 
-                /* ── Responsive show/hide ── */
-                function applyLayout() {
-                    const isMobile = window.innerWidth <= 768;
-                    document.querySelector('.sv-desktop-row').style.display = isMobile ? 'none' : 'flex';
-                    document.querySelector('.sv-mobile-row').style.display = isMobile ? 'flex' : 'none';
-                    document.querySelector('.sv-mobile-show').style.display = isMobile ? 'block' : 'none';
-                }
-                applyLayout();
-                window.addEventListener('resize', applyLayout);
+                let allItems = Array.from(document.querySelectorAll('.sv-item'));
+                let currentSort = 'date';
+                let currentQuery = '';
+                let currentMonth = monthSelect ? parseInt(monthSelect.value, 10) : 0;
+                let currentPage = 1;
 
-                /* ── Helpers ── */
-                function getPerPage() {
-                    const isMobile = window.innerWidth <= 768;
-                    const val = isMobile ? (perPageMobSel ? perPageMobSel.value : '15') : (perPageSel ? perPageSel.value : '15');
-                    return val === 'all' ? 99999 : parseInt(val);
+                function getLimit() {
+                    return limitSelect ? parseInt(limitSelect.value, 10) || 15 : 15;
                 }
 
-                function syncDesktopToMobile() {
-                    if (monthMobSel) monthMobSel.value = monthSel.value;
-                    if (statusMobSel) statusMobSel.value = statusSel.value;
-                }
+                function applyFilterAndSort() {
+                    let filtered = allItems.filter(item => {
+                        // Month filter
+                        if (currentMonth > 0) {
+                            const itemMonth = parseInt(item.dataset.month, 10) || 0;
+                            if (itemMonth !== currentMonth) return false;
+                        }
 
-                function syncMobileToDesktop() {
-                    if (monthSel) monthSel.value = monthMobSel.value;
-                    if (statusSel) statusSel.value = statusMobSel.value;
-                }
+                        // Search filter
+                        if (currentQuery) {
+                            const name = item.dataset.name || '';
+                            const mobile = item.dataset.mobile || '';
+                            const prod = item.dataset.product || '';
+                            if (!name.includes(currentQuery) &&
+                                !mobile.includes(currentQuery) &&
+                                !prod.includes(currentQuery)) {
+                                return false;
+                            }
+                        }
 
-                function getFilteredRows() {
-                    return allRows.filter(row => {
-                        const status = row.getAttribute('data-status');
-                        const rowMonth = row.getAttribute('data-month');
-                        const text = row.textContent.toLowerCase();
-                        const matchFilter = currentFilter === 'all' || status === currentFilter;
-                        const matchMonth = !currentMonth || rowMonth === currentMonth;
-                        const matchSearch = !searchQuery || text.includes(searchQuery);
-                        return matchFilter && matchMonth && matchSearch;
+                        return true;
                     });
-                }
 
-                /* ── Render ── */
-                function render() {
-                    const filtered = getFilteredRows();
-                    const perPage = getPerPage();
+                    // Sorting
+                    if (currentSort === 'customer') {
+                        filtered.sort((a, b) => (a.dataset.name || '').localeCompare(b.dataset.name || ''));
+                    } else { // 'date'
+                        filtered.sort((a, b) => (parseInt(a.dataset.date, 10) || 0) - (parseInt(b.dataset.date, 10) || 0));
+                    }
+
                     const total = filtered.length;
-                    const totalPages = Math.max(1, Math.ceil(total / perPage));
+                    const limit = getLimit();
+                    const totalPages = Math.max(1, Math.ceil(total / limit));
 
                     if (currentPage > totalPages) currentPage = totalPages;
                     if (currentPage < 1) currentPage = 1;
 
-                    const start = (currentPage - 1) * perPage;
-                    const end = Math.min(start + perPage, total);
-                    const pageRows = filtered.slice(start, end);
+                    const start = (currentPage - 1) * limit;
+                    const end = start + limit;
 
-                    // Hide all, show page slice + number them
-                    allRows.forEach(r => r.style.display = 'none');
-                    pageRows.forEach((row, i) => {
-                        row.style.display = '';
-                        const numEl = row.querySelector('.sv-row-num');
-                        if (numEl) numEl.textContent = start + i + 1;
+                    allItems.forEach(item => item.style.display = 'none');
+
+                    filtered.slice(start, end).forEach(item => {
+                        item.style.display = 'grid';
+                        listContainer.appendChild(item);
                     });
 
-                    toolbarCount.textContent = total;
-                    noResults.style.display = total === 0 ? 'block' : 'none';
-                    tableView.style.display = total === 0 ? 'none' : '';
+                    if (emptyState) {
+                        emptyState.style.display = (total === 0) ? 'block' : 'none';
+                    }
 
-                    paginationWrap.style.display = total > 0 ? '' : 'none';
+                    if (totalCountSpan) {
+                        totalCountSpan.textContent = total;
+                    }
 
-                    const showStart = total > 0 ? start + 1 : 0;
-                    paginationInfo.innerHTML =
-                        'Showing <strong>' + showStart + '</strong> to <strong>' + end + '</strong> of <strong>' + total + '</strong> services';
+                    if (footInfo) {
+                        const showStart = total > 0 ? start + 1 : 0;
+                        const showEnd = Math.min(end, total);
+                        footInfo.innerHTML = `Showing <b>${showStart}</b> to <b>${showEnd}</b> of <b>${total}</b> services`;
+                    }
 
-                    buildPagination(totalPages);
+                    renderPagination(totalPages);
                 }
 
-                function buildPagination(totalPages) {
+                function renderPagination(totalPages) {
+                    if (!paginationDiv) return;
                     paginationDiv.innerHTML = '';
                     if (totalPages <= 1) return;
 
-                    addPageBtn('<i class="bx bx-chevron-left"></i>', currentPage > 1 ? currentPage - 1 : null);
-
-                    let pages = [];
-                    if (totalPages <= 7) {
-                        for (let i = 1; i <= totalPages; i++) pages.push(i);
-                    } else {
-                        pages.push(1);
-                        if (currentPage > 3) pages.push('...');
-                        let rs = Math.max(2, currentPage - 1);
-                        let re = Math.min(totalPages - 1, currentPage + 1);
-                        if (currentPage <= 3) re = Math.min(4, totalPages - 1);
-                        if (currentPage >= totalPages - 2) rs = Math.max(totalPages - 3, 2);
-                        for (let i = rs; i <= re; i++) pages.push(i);
-                        if (currentPage < totalPages - 2) pages.push('...');
-                        pages.push(totalPages);
-                    }
-
-                    pages.forEach(p => {
-                        if (p === '...') {
-                            const dots = document.createElement('span');
-                            dots.className = 'sv-page-btn disabled';
-                            dots.textContent = '…';
-                            paginationDiv.appendChild(dots);
-                        } else {
-                            addPageBtn(p, p, p === currentPage);
-                        }
-                    });
-
-                    addPageBtn('<i class="bx bx-chevron-right"></i>', currentPage < totalPages ? currentPage + 1 : null);
-                }
-
-                function addPageBtn(label, page, isActive) {
-                    const btn = document.createElement('button');
-                    btn.className = 'sv-page-btn' + (isActive ? ' active' : '') + (!page ? ' disabled' : '');
-                    btn.innerHTML = label;
-                    if (page && !isActive) {
-                        btn.onclick = function() {
-                            currentPage = page;
-                            render();
-                            document.querySelector('.sv-table-card').scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start'
+                    const makeBtn = (html, page, disabled, active) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'sv-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                        btn.innerHTML = html;
+                        if (!disabled && !active) {
+                            btn.addEventListener('click', () => {
+                                currentPage = page;
+                                applyFilterAndSort();
+                                listContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                             });
-                        };
+                        }
+                        return btn;
+                    };
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-left"></i>', currentPage - 1, currentPage === 1, false));
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                            if (p === 3 || p === totalPages - 2) {
+                                const ell = document.createElement('span');
+                                ell.className = 'sv-page-btn disabled';
+                                ell.textContent = '…';
+                                paginationDiv.appendChild(ell);
+                            }
+                            continue;
+                        }
+                        paginationDiv.appendChild(makeBtn(String(p), p, false, p === currentPage));
                     }
-                    paginationDiv.appendChild(btn);
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-right"></i>', currentPage + 1, currentPage === totalPages, false));
                 }
 
-                /* ── Event Listeners ── */
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        currentQuery = this.value.trim().toLowerCase();
+                        if (searchClear) searchClear.classList.toggle('show', !!currentQuery);
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
 
-                // Search
-                searchInput.addEventListener('input', function() {
-                    searchQuery = this.value.toLowerCase().trim();
-                    currentPage = 1;
-                    render();
+                if (searchClear) {
+                    searchClear.addEventListener('click', function () {
+                        if (searchInput) {
+                            searchInput.value = '';
+                            searchInput.focus();
+                        }
+                        currentQuery = '';
+                        this.classList.remove('show');
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                if (monthSelect) {
+                    monthSelect.addEventListener('change', function () {
+                        currentMonth = parseInt(this.value, 10) || 0;
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                if (limitSelect) {
+                    limitSelect.addEventListener('change', function () {
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                sortBtns.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        sortBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentSort = this.dataset.sort || 'date';
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
                 });
 
-                // Desktop: Per page
-                if (perPageSel) perPageSel.addEventListener('change', function() {
-                    currentPage = 1;
-                    render();
-                });
-
-                // Desktop: Month
-                if (monthSel) monthSel.addEventListener('change', function() {
-                    currentMonth = this.value;
-                    syncDesktopToMobile();
-                    currentPage = 1;
-                    render();
-                });
-
-                // Desktop: Status
-                if (statusSel) statusSel.addEventListener('change', function() {
-                    currentFilter = this.value;
-                    syncDesktopToMobile();
-                    currentPage = 1;
-                    render();
-                });
-
-                // Mobile: Per page
-                if (perPageMobSel) perPageMobSel.addEventListener('change', function() {
-                    currentPage = 1;
-                    render();
-                });
-
-                // Mobile: Month
-                if (monthMobSel) monthMobSel.addEventListener('change', function() {
-                    currentMonth = this.value;
-                    syncMobileToDesktop();
-                    currentPage = 1;
-                    render();
-                });
-
-                // Mobile: Status
-                if (statusMobSel) statusMobSel.addEventListener('change', function() {
-                    currentFilter = this.value;
-                    syncMobileToDesktop();
-                    currentPage = 1;
-                    render();
-                });
-
-                // Keyboard navigation
-                document.addEventListener('keydown', function(e) {
-                    if (document.activeElement === searchInput) return;
-                    const total = getFilteredRows().length;
-                    const totalPages = Math.max(1, Math.ceil(total / getPerPage()));
-                    if (e.key === 'ArrowLeft' && currentPage > 1) {
-                        currentPage--;
-                        render();
-                    }
-                    if (e.key === 'ArrowRight' && currentPage < totalPages) {
-                        currentPage++;
-                        render();
-                    }
-                });
-
-                /* ── Init ── */
-                render();
-            })();
+                applyFilterAndSort();
+            });
         </script>
     </div>
 </div>

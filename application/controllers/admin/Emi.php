@@ -25,13 +25,18 @@ class Emi extends CI_Controller
 
     public function index()
     {
+        // EMI flow commented out - redirect to dashboard
+        /*
         $data['emis'] = $this->Emi_model->get_all($this->store_id);
 
         $this->load->view('admin/header');
         $this->load->view('admin/emi_list', $data);
         $this->load->view('admin/footer');
+        */
+        redirect(site_url('admin/dashboard'));
     }
 
+    /*
     public function view($id = null)
     {
         $data['emi'] = $this->Emi_model->get((int) $id, $this->store_id);
@@ -53,4 +58,5 @@ class Emi extends CI_Controller
 
         redirect(site_url('admin/emi'));
     }
+    */
 }

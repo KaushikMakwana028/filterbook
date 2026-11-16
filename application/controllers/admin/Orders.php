@@ -100,6 +100,7 @@ class Orders extends CI_Controller
             return;
         }
 
+        /*
         // ── EMI validation ────────────────────────────────────────────
         if ($paymentType === 1) {
             if ($emiMonths <= 0 || empty($request['emi_date'])) {
@@ -114,6 +115,7 @@ class Orders extends CI_Controller
                 return;
             }
         }
+        */
 
         // ── Customer handling ─────────────────────────────────────────
         $customerId = (int) $request['customer_id'];
@@ -209,6 +211,7 @@ class Orders extends CI_Controller
             ]);
         }
 
+        /*
         // ── EMI log ───────────────────────────────────────────────────
         if ($paymentType === 1) {
             for ($i = 1; $i <= $emiMonths; $i++) {
@@ -226,6 +229,7 @@ class Orders extends CI_Controller
                 ]);
             }
         }
+        */
 
         $this->db->trans_complete();
 
@@ -959,16 +963,20 @@ class Orders extends CI_Controller
             ->result();
 
         $this->load->view('admin/header');
+        /*
         if ($order->payment_type == 1) {
             $this->load->view('admin/edit_order_emi', $data);
         } else {
             $this->load->view('admin/edit_order_cash', $data);
         }
+        */
+        $this->load->view('admin/edit_order_cash', $data);
         $this->load->view('admin/footer');
     }
 
     public function update_order_emi()
     {
+        /*
         $id = $this->input->post('id');
         $order = $this->db
             ->where('id', $id)
@@ -1030,6 +1038,8 @@ class Orders extends CI_Controller
         }
 
         redirect(site_url('admin/orders/customer/' . $order->customer_id));
+        */
+        redirect(site_url('admin/orders/order_list'));
     }
 
     public function update_order()
@@ -1106,7 +1116,7 @@ class Orders extends CI_Controller
             ->result();
 
         $this->load->view('admin/header');
-        if ((int)$order->payment_type === 1) {
+        if ((int) $order->payment_type === 1) {
             $this->load->view('admin/order_view_emi', $data);
         } else {
             // Cash order
@@ -1264,13 +1274,15 @@ class Orders extends CI_Controller
 
     public function update_emi($id)
     {
+        /*
         $this->db->where('id', $id);
         $this->db->update('emi_logs', [
             'status' => 1,
             'update_at' => date('Y-m-d')
         ]);
+        */
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : site_url('admin/orders'));
     }
 
     public function update_service($id)

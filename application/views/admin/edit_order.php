@@ -32,7 +32,7 @@
                 <label>Payment Type</label>
                 <select name="customRadio" class="form-control">
                     <option value="cash" <?= $order->payment_type == 'cash' ? 'selected' : '' ?>>Cash</option>
-                    <option value="online" <?= $order->payment_type == 'online' ? 'selected' : '' ?>>EMI</option>
+                    <!-- <option value="online" <?= $order->payment_type == 'online' ? 'selected' : '' ?>>EMI</option> -->
                 </select>
             </div>
 

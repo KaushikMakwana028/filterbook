@@ -861,9 +861,9 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
         /* Standard details row items with labels */
         .al-table tbody tr td:nth-child(2),
         .al-table tbody tr td:nth-child(3),
-        .al-table tbody tr td:nth-child(4),
-        .al-table tbody tr td:nth-child(5),
-        .al-table tbody tr td:nth-child(6) {
+        /* .al-table tbody tr td:nth-child(4), */
+        /* .al-table tbody tr td:nth-child(5), */
+        .al-table tbody tr td:nth-child(4) {
             display: flex !important;
             align-items: center !important;
             gap: 0.5rem !important;
@@ -872,9 +872,9 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
 
         .al-table tbody tr td:nth-child(2)::before,
         .al-table tbody tr td:nth-child(3)::before,
-        .al-table tbody tr td:nth-child(4)::before,
-        .al-table tbody tr td:nth-child(5)::before,
-        .al-table tbody tr td:nth-child(6)::before {
+        /* .al-table tbody tr td:nth-child(4)::before, */
+        /* .al-table tbody tr td:nth-child(5)::before, */
+        .al-table tbody tr td:nth-child(4)::before {
             font-size: 0.7rem !important;
             font-weight: 600 !important;
             color: var(--text-muted) !important;
@@ -892,20 +892,20 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
             content: "Contact:";
         }
 
-        .al-table tbody tr td:nth-child(4)::before {
+        /* .al-table tbody tr td:nth-child(4)::before {
             content: "Plan:";
         }
 
         .al-table tbody tr td:nth-child(5)::before {
             content: "Purchase:";
-        }
+        } */
 
-        .al-table tbody tr td:nth-child(6)::before {
+        .al-table tbody tr td:nth-child(4)::before {
             content: "Status:";
         }
 
         /* Actions cell */
-        .al-table tbody tr td:nth-child(7) {
+        .al-table tbody tr td:nth-child(5) {
             display: flex !important;
             justify-content: flex-end !important;
             padding-top: 0.625rem !important;
@@ -1037,8 +1037,8 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
                             <th>Admin</th>
                             <th>Store</th>
                             <th>Contact</th>
-                            <th>Plan</th>
-                            <th>Purchase</th>
+                            <!-- <th>Plan</th>
+                            <th>Purchase</th> -->
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -1084,7 +1084,7 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
                                 <td><span class="al-contact"><?= html_escape($admin->mobile ?? '—'); ?></span></td>
 
                                 <!-- Plan -->
-                                <td>
+                                <!-- <td>
                                     <div class="al-plan-name">
                                         <span class="plan-type"><?= html_escape($planSummary['detail_plan_label'] ?? 'Plan'); ?>:</span>
                                         <?= html_escape($planSummary['detail_plan_name'] ?? 'No paid plan'); ?>
@@ -1100,15 +1100,15 @@ $buildPageUrl = static function ($page, $searchValue, $statusValue) {
                                             —
                                         <?php endif; ?>
                                     </div>
-                                </td>
+                                </td> -->
 
                                 <!-- Purchase -->
-                                <td>
+                                <!-- <td>
                                     <span class="al-badge <?= $purchaseBadgeClass; ?>">
                                         <span class="al-badge-dot"></span>
                                         <?= html_escape($purchaseStatus); ?>
                                     </span>
-                                </td>
+                                </td> -->
 
                                 <!-- Status -->
                                 <td>

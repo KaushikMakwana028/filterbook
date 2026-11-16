@@ -1,933 +1,496 @@
 <div class="page-wrapper">
     <div class="page-content">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-            /* ══════════════════════════════════════
-   DARK THEME — Customer View Page
-══════════════════════════════════════ */
-
-            /* Top bar */
-            [data-theme="dark"] .cv-topbar-title {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .cv-id {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-top-btn {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-top-btn:hover {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .cv-top-btn.primary {
-                background: var(--primary) !important;
-                border-color: var(--primary) !important;
-                color: #fff !important;
-            }
-
-            /* Cards */
-            [data-theme="dark"] .cv-card {
-                background: var(--bg-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cv-card-head {
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cv-card-head h3 {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .cv-count {
-                background: var(--bg-tertiary) !important;
-                color: var(--primary) !important;
-            }
-
-            /* Info rows */
-            [data-theme="dark"] .cv-info-row {
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cv-info-label {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-info-label i {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cv-info-val {
-                color: var(--text-primary) !important;
-            }
-
-            /* Table */
-            [data-theme="dark"] .cv-table th {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cv-table td {
-                color: var(--text-secondary) !important;
-                border-color: var(--border-color) !important;
-            }
-
-            [data-theme="dark"] .cv-table tbody tr {
-                background: var(--bg-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-table tbody tr:hover {
-                background: var(--bg-tertiary) !important;
-            }
-
-            /* Product cell */
-            [data-theme="dark"] .cv-prod-ico {
-                background: rgba(99, 102, 241, 0.15) !important;
-                color: var(--primary) !important;
-            }
-
-            [data-theme="dark"] .cv-prod-name {
-                color: var(--text-primary) !important;
-            }
-
-            [data-theme="dark"] .cv-prod-model {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cv-date {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-date i {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cv-price {
-                color: var(--text-primary) !important;
-            }
-
-            /* Num chip */
-            [data-theme="dark"] .cv-num {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            /* Service chip */
-            [data-theme="dark"] .cv-svc {
-                background: var(--bg-tertiary) !important;
-                color: var(--text-secondary) !important;
-            }
-
-            /* Empty state */
-            [data-theme="dark"] .cv-empty h4 {
-                color: var(--text-secondary) !important;
-            }
-
-            [data-theme="dark"] .cv-empty p {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cv-empty i {
-                color: var(--text-tertiary) !important;
-            }
-
-            /* Footer */
-            [data-theme="dark"] .cv-footer {
-                color: var(--text-tertiary) !important;
-            }
-
-            [data-theme="dark"] .cv-footer strong {
-                color: var(--text-secondary) !important;
-            }
-
-            /* Mobile card rows */
-            @media (max-width: 768px) {
-                [data-theme="dark"] .cv-table tbody tr {
-                    background: var(--bg-secondary) !important;
-                    border-color: var(--border-color) !important;
-                }
-            }
-
+            /* Customer View / Detail - Selvar Reference Design (Unified FilterBook Theme) */
             .cv-wrap {
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 0 16px;
-                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: var(--font, 'Poppins', sans-serif);
+                color: var(--ink);
             }
 
-            /* ── Top Bar ── */
-            .cv-topbar {
+            /* Header */
+            .cv-head {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 16px;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 22px;
+            }
+            .cv-head-left {
                 display: flex;
                 align-items: center;
+                gap: 14px;
+                min-width: 0;
+            }
+            .cv-head-avatar {
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                color: #fff;
+                font-weight: 700;
+                font-size: 16px;
+                flex-shrink: 0;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            }
+            .cv-head-title h1 {
+                font-size: clamp(20px, 3.5vw, 26px);
+                font-weight: 700;
+                letter-spacing: -0.5px;
+                color: var(--ink);
+                margin: 0 0 2px 0;
+            }
+            .cv-head-title p {
+                color: var(--mut);
+                font-size: 13px;
+                margin: 0;
+            }
+            .cv-head-actions {
+                display: flex;
                 gap: 10px;
-                margin-bottom: 20px;
+                align-items: center;
                 flex-wrap: wrap;
             }
 
-            .cv-topbar-title {
+            .cv-btn-action {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: var(--card);
+                color: var(--ink) !important;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 9px 16px;
+                font-size: 13px;
+                font-weight: 600;
+                text-decoration: none !important;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                font-family: inherit;
+            }
+            .cv-btn-action:hover {
+                background: var(--soft);
+                color: var(--brand) !important;
+                border-color: var(--brand);
+            }
+            .cv-btn-action.wa {
+                color: #25d366 !important;
+            }
+            .cv-btn-action.wa:hover {
+                background: rgba(37, 211, 102, 0.1);
+                border-color: #25d366;
+            }
+            .cv-btn-action.primary {
+                background: var(--btn);
+                color: #fff !important;
+                border-color: transparent;
+                box-shadow: 0 4px 14px rgba(10, 155, 245, 0.28);
+            }
+            .cv-btn-action.primary:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 6px 18px rgba(10, 155, 245, 0.38);
+            }
+
+            /* Info Cards Grid */
+            .cv-cards-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+                gap: 20px;
+                margin-bottom: 24px;
+            }
+            .cv-card {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                box-shadow: var(--sh);
+                overflow: hidden;
+            }
+            .cv-card-header {
                 display: flex;
                 align-items: center;
                 gap: 10px;
-                font-size: 20px;
-                font-weight: 700;
-                color: #1e293b;
-                margin-right: auto;
-            }
-
-            .cv-topbar-title i {
-                font-size: 24px;
-                color: #6366f1;
-            }
-
-            .cv-topbar-title .cv-id {
-                font-size: 13px;
-                font-weight: 600;
-                color: #94a3b8;
-                background: #f1f5f9;
-                padding: 3px 10px;
-                border-radius: 6px;
-                margin-left: 4px;
-            }
-
-            .cv-top-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 8px 16px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                border: 1px solid #e2e8f0;
-                background: #fff;
-                color: #475569;
-                cursor: pointer;
-                transition: all 0.15s ease;
-            }
-
-            .cv-top-btn:hover {
-                background: #f8fafc;
-                border-color: #cbd5e1;
-                color: #334155;
-                text-decoration: none;
-            }
-
-            .cv-top-btn i {
-                font-size: 16px;
-            }
-
-            .cv-top-btn.primary {
-                background: #6366f1;
-                color: #fff;
-                border-color: #6366f1;
-            }
-
-            .cv-top-btn.primary:hover {
-                background: #4f46e5;
-                border-color: #4f46e5;
-                color: #fff;
-            }
-
-            /* ── Grid ── */
-            .cv-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 16px;
-                margin-bottom: 20px;
-            }
-
-            /* ── Card ── */
-            .cv-card {
-                background: #fff;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                overflow: hidden;
-            }
-
-            .cv-card-head {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
                 padding: 16px 20px;
-                border-bottom: 1px solid #f1f5f9;
+                border-bottom: 1px solid var(--line);
+                background: var(--soft);
             }
-
-            .cv-card-head h3 {
-                margin: 0;
+            .cv-card-header-icon {
+                width: 32px;
+                height: 32px;
+                border-radius: 10px;
+                background: var(--tint);
+                color: var(--brand);
+                display: grid;
+                place-content: center;
                 font-size: 15px;
+            }
+            .cv-card-header h3 {
+                margin: 0;
+                font-size: 14.5px;
                 font-weight: 700;
-                color: #1e293b;
+                color: var(--ink);
+            }
+            .cv-card-body {
+                padding: 16px 20px;
                 display: flex;
-                align-items: center;
-                gap: 8px;
+                flex-direction: column;
+                gap: 12px;
             }
-
-            .cv-card-head h3 i {
-                font-size: 18px;
-                color: #6366f1;
-            }
-
-            .cv-card-head .cv-count {
-                background: #f1f5f9;
-                color: #6366f1;
-                padding: 3px 10px;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            /* ── Info Rows ── */
             .cv-info-row {
                 display: flex;
-                justify-content: space-between;
                 align-items: center;
-                padding: 14px 20px;
-                border-bottom: 1px solid #f8fafc;
+                justify-content: space-between;
+                padding-bottom: 10px;
+                border-bottom: 1px dashed var(--line);
+                font-size: 13px;
             }
-
             .cv-info-row:last-child {
                 border-bottom: 0;
+                padding-bottom: 0;
             }
-
             .cv-info-label {
                 display: flex;
                 align-items: center;
                 gap: 8px;
-                font-size: 13px;
+                color: var(--mut);
                 font-weight: 500;
-                color: #64748b;
             }
-
             .cv-info-label i {
-                font-size: 16px;
-                color: #94a3b8;
-            }
-
-            .cv-info-val {
+                color: var(--mut);
                 font-size: 14px;
+            }
+            .cv-info-val {
                 font-weight: 600;
-                color: #1e293b;
+                color: var(--ink);
+                text-align: right;
+            }
+            .cv-info-val a {
+                color: var(--brand);
+                text-decoration: none;
+            }
+            .cv-info-val a:hover {
+                text-decoration: underline;
             }
 
-            /* ── Badge ── */
-            .cv-badge {
+            /* Orders Panel */
+            .cv-panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                box-shadow: var(--sh);
+                overflow: hidden;
+            }
+            .cv-panel-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 16px 20px;
+                border-bottom: 1px solid var(--line);
+            }
+            .cv-panel-header h2 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 700;
+                color: var(--ink);
+            }
+            .cv-panel-count {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
+                gap: 6px;
                 font-size: 12px;
-                font-weight: 700;
+                font-weight: 600;
+                padding: 4px 10px;
+                background: var(--tint);
+                color: var(--brand);
+                border-radius: 999px;
             }
 
-            .cv-badge i {
-                font-size: 13px;
-            }
-
-            .cv-badge.cash {
-                background: #ecfdf5;
-                color: #059669;
-            }
-
-            .cv-badge.emi {
-                background: #eef2ff;
-                color: #4f46e5;
-            }
-
-            /* ── Table ── */
-            .cv-table-wrap {
-                overflow-x: auto;
-            }
-
-            .cv-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            .cv-table th {
-                background: #f8fafc;
+            /* Column Headers */
+            .cv-cols {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 0 20px;
+                height: 42px;
                 font-size: 11px;
-                font-weight: 700;
-                color: #64748b;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: var(--mut);
                 text-transform: uppercase;
-                letter-spacing: 0.06em;
-                padding: 12px 16px;
-                text-align: left;
-                border-bottom: 1px solid #e2e8f0;
-                white-space: nowrap;
+                background: var(--soft);
+                border-bottom: 1px solid var(--line);
+            }
+            .cv-grid {
+                grid-template-columns: 1.1fr 2fr 1.4fr 1.3fr 1.1fr 1fr 80px 100px;
             }
 
-            .cv-table td {
-                padding: 14px 16px;
-                font-size: 13px;
-                color: #334155;
-                border-bottom: 1px solid #f1f5f9;
-                font-weight: 500;
-                vertical-align: middle;
+            /* Rows */
+            .cv-row {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 20px;
+                min-height: 56px;
+                border-bottom: 1px solid var(--line);
+                transition: background 0.15s ease;
             }
-
-            .cv-table tbody tr:last-child td {
+            .cv-row:hover {
+                background: var(--soft);
+            }
+            .cv-row:last-child {
                 border-bottom: 0;
             }
 
-            .cv-table tbody tr:hover {
-                background: #fafbfd;
+            /* Order ID */
+            .cv-oid {
+                font-weight: 700;
+                color: var(--brand);
+                font-size: 13px;
             }
 
-            /* ── Product Cell ── */
+            /* Product */
             .cv-prod {
                 display: flex;
                 align-items: center;
-                gap: 10px;
+                gap: 8px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink);
+                min-width: 0;
             }
-
-            .cv-prod-ico {
-                width: 36px;
-                height: 36px;
-                border-radius: 8px;
-                background: #eef2ff;
-                color: #6366f1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 16px;
+            .cv-prod i {
+                color: var(--mut);
+                font-size: 14px;
                 flex-shrink: 0;
             }
-
-            .cv-prod-name {
-                font-weight: 600;
-                color: #1e293b;
-                font-size: 13px;
+            .cv-prod span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
-            .cv-prod-model {
-                font-size: 12px;
-                color: #94a3b8;
-                font-weight: 500;
-            }
-
+            /* Date */
             .cv-date {
                 display: flex;
                 align-items: center;
-                gap: 5px;
-                color: #64748b;
-                font-size: 13px;
+                gap: 6px;
+                font-size: 12.5px;
+                color: var(--mut);
                 white-space: nowrap;
             }
 
-            .cv-date i {
-                font-size: 14px;
-                color: #94a3b8;
-            }
-
+            /* Price */
             .cv-price {
                 font-weight: 700;
-                color: #1e293b;
+                font-size: 14px;
+                color: var(--ink);
                 white-space: nowrap;
             }
 
-            .cv-svc {
+            /* Payment Pill */
+            .cv-pay-pill {
                 display: inline-flex;
                 align-items: center;
-                gap: 4px;
-                padding: 4px 10px;
-                border-radius: 6px;
-                font-size: 12px;
+                gap: 5px;
+                background: rgba(16, 185, 129, 0.12);
+                color: #10b981;
+                font-size: 11.5px;
                 font-weight: 600;
-                background: #f1f5f9;
-                color: #64748b;
+                padding: 4px 10px;
+                border-radius: 999px;
+                width: fit-content;
+            }
+            .cv-pay-pill.emi {
+                background: rgba(99, 102, 241, 0.12);
+                color: #6366f1;
+            }
+            .cv-pay-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
             }
 
-            .cv-svc i {
-                font-size: 13px;
-            }
-
-            .cv-num {
-                width: 28px;
-                height: 28px;
-                border-radius: 6px;
-                background: #f1f5f9;
-                color: #64748b;
+            /* Service badge */
+            .cv-svc-badge {
                 display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 12px;
-                font-weight: 700;
-            }
-
-            /* ── Action Buttons ── */
-            .cv-actions {
-                display: flex;
                 align-items: center;
                 gap: 4px;
-                justify-content: center;
+                background: var(--soft);
+                border: 1px solid var(--line);
+                font-size: 11.5px;
+                font-weight: 600;
+                padding: 3px 8px;
+                border-radius: 8px;
+                color: var(--ink);
+                width: fit-content;
             }
 
-            .cv-act {
-                width: 32px;
-                height: 32px;
+            /* QR Thumbnail */
+            .cv-qr-thumb {
+                width: 38px;
+                height: 38px;
                 border-radius: 8px;
-                display: inline-flex;
+                border: 1px solid var(--line);
+                padding: 2px;
+                background: #fff;
+                display: block;
+                transition: transform 0.2s;
+            }
+            .cv-qr-thumb:hover {
+                transform: scale(1.15);
+            }
+
+            /* Action Buttons */
+            .cv-acts {
+                display: flex;
+                gap: 6px;
+                justify-content: flex-end;
                 align-items: center;
-                justify-content: center;
-                text-decoration: none;
-                font-size: 16px;
+            }
+            .cv-act-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                display: grid;
+                place-items: center;
+                color: var(--mut);
+                background: var(--card);
+                border: 1px solid var(--line);
+                font-size: 13.5px;
+                text-decoration: none !important;
                 transition: all 0.15s ease;
-                border: none;
                 cursor: pointer;
             }
-
-            .cv-act.edit {
-                background: #fef3c7;
-                color: #b45309;
+            .cv-act-btn:hover {
+                background: var(--tint);
+                color: var(--brand);
+                border-color: var(--brand);
+            }
+            .cv-act-btn.del:hover {
+                background: rgba(239, 68, 68, 0.12);
+                color: #ef4444;
+                border-color: #ef4444;
             }
 
-            .cv-act.edit:hover {
-                background: #fde68a;
-            }
-
-            .cv-act.delete {
-                background: #fee2e2;
-                color: #dc2626;
-            }
-
-            .cv-act.delete:hover {
-                background: #fecaca;
-            }
-
-            /* ── Empty ── */
+            /* Empty state */
             .cv-empty {
                 padding: 48px 20px;
                 text-align: center;
             }
-
-            .cv-empty i {
-                font-size: 36px;
-                color: #cbd5e1;
-                margin-bottom: 10px;
-                display: block;
+            .cv-empty-icon {
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+                background: var(--tint);
+                color: var(--brand);
+                display: grid;
+                place-content: center;
+                font-size: 26px;
+                margin: 0 auto 14px;
             }
-
             .cv-empty h4 {
-                margin: 0 0 4px;
-                font-size: 15px;
-                font-weight: 600;
-                color: #475569;
+                font-size: 17px;
+                font-weight: 700;
+                color: var(--ink);
+                margin: 0 0 6px 0;
             }
-
             .cv-empty p {
-                margin: 0;
                 font-size: 13px;
-                color: #94a3b8;
+                color: var(--mut);
+                margin: 0;
             }
 
-            /* ── Footer ── */
-            .cv-footer {
-                text-align: center;
-                padding: 14px;
-                font-size: 12px;
-                color: #94a3b8;
-                font-weight: 500;
+            .cv-mob-label {
+                display: none;
             }
 
-            .cv-footer strong {
-                color: #64748b;
-            }
-
-            /* ══════════════════════════════════════════
-   MOBILE FIXES — Replace existing media queries
-   ══════════════════════════════════════════ */
-
-            @media (max-width: 768px) {
-
-                /* ── Wrapper ── */
-                .cv-wrap {
-                    padding: 0 10px;
+            /* Mobile (< 960px) */
+            @media (max-width: 960px) {
+                .cv-cols {
+                    display: none;
                 }
-
-                /* ── Top Bar ── */
-                .cv-topbar {
+                .cv-head {
                     flex-direction: column;
                     align-items: flex-start;
-                    gap: 12px;
-                    margin-bottom: 16px;
+                    gap: 14px;
                 }
-
-                .cv-topbar-title {
-                    margin-right: 0;
-                    font-size: 17px;
-                    flex-wrap: wrap;
-                    gap: 6px;
-                }
-
-                .cv-topbar-title i {
-                    font-size: 20px;
-                }
-
-                .cv-top-btns {
-                    display: flex;
-                    gap: 8px;
-                    flex-wrap: wrap;
+                .cv-head-actions {
                     width: 100%;
+                    justify-content: space-between;
                 }
-
-                .cv-top-btn {
-                    flex: 1;
-                    justify-content: center;
-                    padding: 9px 12px;
-                    font-size: 13px;
+                .cv-row {
+                    display: grid;
+                    border-bottom: 1px solid var(--line);
+                    padding: 16px;
+                    gap: 10px;
+                    grid-template-columns: 1fr auto;
+                    grid-template-areas:
+                        "oid qr"
+                        "prod prod"
+                        "date price"
+                        "pay svc"
+                        "acts acts";
                 }
-
-                /* ── Info Grid ── */
-                .cv-grid {
-                    grid-template-columns: 1fr;
-                    gap: 12px;
-                    margin-bottom: 14px;
+                .cv-oid {
+                    grid-area: oid;
                 }
-
-                /* ── Cards ── */
-                .cv-card {
-                    border-radius: 10px;
+                .cv-qr-cell {
+                    grid-area: qr;
+                    justify-self: end;
                 }
-
-                .cv-card-head {
-                    padding: 13px 16px;
+                .cv-prod {
+                    grid-area: prod;
+                    padding-top: 6px;
+                    border-top: 1px dashed var(--line);
                 }
-
-                .cv-card-head h3 {
-                    font-size: 14px;
+                .cv-date {
+                    grid-area: date;
                 }
-
-                .cv-card-head h3 i {
+                .cv-price {
+                    grid-area: price;
+                    justify-self: end;
                     font-size: 16px;
                 }
-
-                /* ── Info rows ── */
-                .cv-info-row {
-                    padding: 11px 16px;
-                    flex-wrap: wrap;
-                    gap: 4px;
+                .cv-pay-cell {
+                    grid-area: pay;
                 }
-
-                .cv-info-label {
-                    font-size: 12px;
-                    min-width: 100px;
+                .cv-svc-cell {
+                    grid-area: svc;
+                    justify-self: end;
                 }
-
-                .cv-info-val {
-                    font-size: 13px;
-                }
-
-                /* ══════════════════════════════════════════
-       ORDERS TABLE → CARD LAYOUT ON MOBILE
-    ══════════════════════════════════════════ */
-
-                .cv-table-wrap {
-                    overflow: visible;
-                }
-
-                /* Hide thead */
-                .cv-table thead {
-                    display: none;
-                }
-
-                /* Block layout */
-                .cv-table,
-                .cv-table tbody {
-                    display: block;
-                    width: 100%;
-                }
-
-                /* Each row = a card */
-                .cv-table tbody tr {
-                    display: block;
-                    background: #fff;
-                    border: 1px solid #e2e8f0;
-                    border-radius: 10px;
-                    padding: 13px 14px;
-                    margin: 0 0 10px;
-                    position: relative;
-                }
-
-                .cv-table tbody tr:last-child {
-                    border-bottom: 1px solid #e2e8f0;
-                    margin-bottom: 0;
-                }
-
-                .cv-table tbody tr:hover {
-                    background: #fafbfd;
-                }
-
-                /* Hide all cells by default */
-                .cv-table tbody tr td {
-                    display: none;
-                    padding: 0;
-                    border: none;
-                    font-size: 13px;
-                }
-
-                /* ── Row number — top-right chip ── */
-                .cv-table tbody tr td:nth-child(1) {
-                    display: block;
-                    position: absolute;
-                    top: 13px;
-                    right: 14px;
-                }
-
-                .cv-num {
-                    width: 26px;
-                    height: 26px;
-                    font-size: 11px;
-                }
-
-                /* ── Product — top section ── */
-                .cv-table tbody tr td:nth-child(2) {
-                    display: block;
-                    padding-bottom: 11px;
-                    margin-bottom: 10px;
-                    border-bottom: 1px solid #f1f5f9;
-                    padding-right: 36px;
-                    /* space for row num */
-                }
-
-                .cv-prod {
-                    gap: 10px;
-                }
-
-                .cv-prod-ico {
-                    width: 34px;
-                    height: 34px;
-                    font-size: 15px;
-                    flex-shrink: 0;
-                }
-
-                .cv-prod-name {
-                    font-size: 13.5px;
-                }
-
-                .cv-prod-model {
-                    font-size: 11.5px;
-                }
-
-                /* ── Purchase Date ── */
-                .cv-table tbody tr td:nth-child(3) {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding-bottom: 8px;
-                    margin-bottom: 7px;
-                    border-bottom: 1px solid #f8fafc;
-                }
-
-                .cv-table tbody tr td:nth-child(3)::before {
-                    content: "Date:";
-                    font-size: 0.68rem;
-                    font-weight: 700;
-                    color: #94a3b8;
-                    text-transform: uppercase;
-                    letter-spacing: 0.05em;
-                    white-space: nowrap;
-                    min-width: 44px;
-                }
-
-                .cv-date {
-                    font-size: 13px;
-                }
-
-                /* ── Price ── */
-                .cv-table tbody tr td:nth-child(4) {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding-bottom: 8px;
-                    margin-bottom: 7px;
-                    border-bottom: 1px solid #f8fafc;
-                }
-
-                .cv-table tbody tr td:nth-child(4)::before {
-                    content: "Price:";
-                    font-size: 0.68rem;
-                    font-weight: 700;
-                    color: #94a3b8;
-                    text-transform: uppercase;
-                    letter-spacing: 0.05em;
-                    white-space: nowrap;
-                    min-width: 44px;
-                }
-
-                .cv-price {
-                    font-size: 14px;
-                }
-
-                /* ── Payment + Services — inline row ── */
-                .cv-table tbody tr td:nth-child(5),
-                .cv-table tbody tr td:nth-child(6) {
-                    display: inline-flex;
-                    vertical-align: middle;
-                    padding-top: 4px;
-                    padding-bottom: 8px;
-                    margin-bottom: 8px;
-                    border-bottom: 1px solid #f8fafc;
-                }
-
-                .cv-table tbody tr td:nth-child(5) {
-                    flex: 1;
-                    align-items: center;
-                    gap: 6px;
-                }
-
-                .cv-table tbody tr td:nth-child(5)::before {
-                    content: "Pay:";
-                    font-size: 0.68rem;
-                    font-weight: 700;
-                    color: #94a3b8;
-                    text-transform: uppercase;
-                    letter-spacing: 0.05em;
-                    white-space: nowrap;
-                    align-self: center;
-                }
-
-                .cv-table tbody tr td:nth-child(6) {
-                    align-items: center;
-                    gap: 6px;
+                .cv-acts {
+                    grid-area: acts;
+                    padding-top: 8px;
+                    border-top: 1px dashed var(--line);
                     justify-content: flex-end;
                 }
-
-                .cv-table tbody tr td:nth-child(6)::before {
-                    content: "Svc:";
-                    font-size: 0.68rem;
-                    font-weight: 700;
-                    color: #94a3b8;
-                    text-transform: uppercase;
-                    letter-spacing: 0.05em;
-                    white-space: nowrap;
-                    align-self: center;
-                }
-
-                .cv-badge {
-                    font-size: 11.5px;
-                    padding: 3px 9px;
-                }
-
-                .cv-svc {
-                    font-size: 11.5px;
-                    padding: 3px 9px;
-                }
-
-                /* ── Actions — bottom right ── */
-                .cv-table tbody tr td:nth-child(7) {
-                    display: flex;
-                    justify-content: flex-end;
-                    padding-top: 10px;
-                    margin-top: 2px;
-                    border-top: 1px solid #f1f5f9;
-                }
-
-                .cv-actions {
-                    gap: 6px;
-                }
-
-                .cv-act {
-                    width: 34px;
-                    height: 34px;
-                    font-size: 17px;
-                }
-
-                /* ── Empty state ── */
-                .cv-table tbody tr td[colspan] {
+                .cv-mob-label {
                     display: block;
-                    border: none;
-                    padding: 0;
-                }
-
-                .cv-table tbody tr:has(.cv-empty) {
-                    border: 1px solid #e2e8f0;
-                    border-radius: 10px;
-                    padding: 0;
-                }
-
-                .cv-empty {
-                    padding: 36px 16px;
-                }
-
-                .cv-empty i {
-                    font-size: 30px;
-                }
-
-                /* ── Footer ── */
-                .cv-footer {
-                    padding: 10px;
-                    font-size: 12px;
+                    font-size: 10px;
+                    font-weight: 600;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: var(--mut);
+                    margin-bottom: 2px;
                 }
             }
 
-            @media (max-width: 480px) {
-                .cv-wrap {
-                    padding: 0 6px;
-                }
-
-                .cv-topbar-title {
-                    font-size: 15px;
-                }
-
-                .cv-top-btn {
-                    font-size: 12px;
-                    padding: 8px 10px;
-                }
-
-                .cv-info-row {
-                    padding: 10px 13px;
-                }
-
-                /* Stack payment and services vertically on tiny screens */
-                .cv-table tbody tr td:nth-child(5),
-                .cv-table tbody tr td:nth-child(6) {
-                    display: flex;
-                    width: 100%;
-                    padding-bottom: 6px;
-                    margin-bottom: 6px;
-                }
-
-                .cv-table tbody tr td:nth-child(6) {
-                    justify-content: flex-start;
-                    border-bottom: 1px solid #f8fafc;
-                }
-            }
-
+            /* Printable invoice CSS */
             @media print {
-
-                body,
-                .page-wrapper,
-                .page-content,
-                .adm-wrapper {
+                body, .page-wrapper, .page-content {
                     background: #fff !important;
                     margin: 0 !important;
                     padding: 0 !important;
-                    box-shadow: none !important;
                 }
-
-                .adm-sidebar,
-                .adm-topbar,
-                .adm-overlay,
-                .cv-wrap,
-                .cv-topbar,
-                .cv-top-btns,
-                footer,
-                .cv-actions {
+                .cv-wrap, .app-sidebar, .sidebar, header, nav, .skip, .ov, .app-header {
                     display: none !important;
                     visibility: hidden !important;
                 }
-
                 .printable-invoice {
                     display: block !important;
                     visibility: visible !important;
@@ -937,18 +500,7 @@
                     position: absolute !important;
                     left: 0 !important;
                     top: 0 !important;
-                    padding: 10px !important;
-                }
-
-                .invoice-header {
-                    display: flex !important;
-                    justify-content: space-between !important;
-                    align-items: center !important;
-                    margin-bottom: 20px !important;
-                }
-
-                .invoice-vendor-details {
-                    text-align: right !important;
+                    padding: 20px !important;
                 }
             }
         </style>
@@ -960,15 +512,32 @@
         if ($adminSession) {
             $store = $CI->db->get_where('users', ['id' => (int) $adminSession['id']])->row();
         }
+
+        $totalOrdersCount = (int) ($total_orders ?? count($orders ?? []));
+        $totalCustomerSpend = 0;
+        $cashOrdersCount = 0;
+        if (!empty($orders)) {
+            foreach ($orders as $o) {
+                $totalCustomerSpend += (float) ($o->price ?? 0);
+                if ((int) ($o->payment_type ?? 0) === 0) {
+                    $cashOrdersCount++;
+                }
+            }
+        }
+        $customerInitials = strtoupper(substr(trim($customer->name ?? 'CU'), 0, 2)) ?: 'CU';
+        $pastelColors = ['#6366f1', '#14b8a6', '#f43f5e', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
+        $avatarBg = $pastelColors[((int)$customer->id) % count($pastelColors)];
+        $cleanCustMobile = preg_replace('/[^0-9]/', '', (string)$customer->mobile);
+        $formattedCustId = 'CUS-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
         ?>
 
         <!-- Printable Invoice (Only visible when printing) -->
         <div class="printable-invoice" style="display: none;">
-            <div class="invoice-header">
-                <div class="invoice-logo">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
                     <img src="<?= base_url('assets/images/filtter-logo.png') ?>" alt="Logo" style="height: 45px; object-fit: contain;" />
                 </div>
-                <div class="invoice-vendor-details">
+                <div style="text-align: right;">
                     <h2 style="font-size: 20px; font-weight: 800; color: #1e293b; margin-bottom: 4px;"><?= htmlspecialchars($store->store_name ?? $store->name ?? 'Filter Book') ?></h2>
                     <p style="font-size: 12px; color: #475569; margin: 2px 0;"><?= htmlspecialchars($store->address ?? '') ?></p>
                     <p style="font-size: 12px; color: #475569; margin: 2px 0;">Phone: <?= htmlspecialchars($store->mobile ?? '') ?> &nbsp;|&nbsp; Email: <?= htmlspecialchars($store->email ?? '') ?></p>
@@ -986,7 +555,7 @@
                 </div>
                 <div style="text-align: right;">
                     <h4 style="font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px;">Invoice Info:</h4>
-                    <p style="font-size: 13px; color: #475569; margin: 2px 0;"><strong>Invoice ID:</strong> #IN-<?= str_pad($customer->id, 5, '0', STR_PAD_LEFT) ?></p>
+                    <p style="font-size: 13px; color: #475569; margin: 2px 0;"><strong>Customer ID:</strong> <?= $formattedCustId ?></p>
                     <p style="font-size: 13px; color: #475569; margin: 2px 0;"><strong>Date:</strong> <?= date('d M Y') ?></p>
                 </div>
             </div>
@@ -1003,210 +572,230 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($orders as $order):
-                        $orderQrText = site_url('order/view/' . $order->id);
-                        $orderQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($orderQrText);
-                    ?>
-                        <tr style="border-bottom: 1px dotted #e2e8f0;">
-                            <td style="padding: 12px 10px; font-size: 14px; font-weight: 600; color: #0f172a;"><?= htmlspecialchars($order->product_name) ?></td>
-                            <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= !empty($order->product_modal) ? htmlspecialchars($order->product_modal) : '—' ?></td>
-                            <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= !empty($order->date_of_purchase) ? date('d M Y', strtotime($order->date_of_purchase)) : '—' ?></td>
-                            <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= (int)$order->payment_type === 1 ? 'EMI' : 'Cash' ?></td>
-                            <td style="padding: 12px 10px; text-align: right; font-size: 14px; font-weight: 700; color: #0f172a;">₹<?= number_format((float)$order->price, 2) ?></td>
-                            <td style="padding: 5px; text-align: center;">
-                                <img src="<?= $orderQrCodeUrl ?>" alt="QR" style="width: 70px; height: 70px;" />
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
+                    <?php if (!empty($orders)): ?>
+                        <?php foreach ($orders as $order):
+                            $orderQrText = site_url('order/view/' . $order->id);
+                            $orderQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($orderQrText);
+                        ?>
+                            <tr style="border-bottom: 1px dotted #e2e8f0;">
+                                <td style="padding: 12px 10px; font-size: 14px; font-weight: 600; color: #0f172a;"><?= htmlspecialchars($order->product_name) ?></td>
+                                <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= !empty($order->product_modal) ? htmlspecialchars($order->product_modal) : '—' ?></td>
+                                <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= !empty($order->date_of_purchase) ? date('d M Y', strtotime($order->date_of_purchase)) : '—' ?></td>
+                                <td style="padding: 12px 10px; text-align: center; font-size: 13px; color: #475569;"><?= (int)$order->payment_type === 1 ? 'EMI' : 'Cash' ?></td>
+                                <td style="padding: 12px 10px; text-align: right; font-size: 14px; font-weight: 700; color: #0f172a;">₹<?= number_format((float)$order->price, 2) ?></td>
+                                <td style="padding: 5px; text-align: center;">
+                                    <img src="<?= $orderQrCodeUrl ?>" alt="QR" style="width: 70px; height: 70px;" />
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
 
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                 <div style="max-width: 350px;">
-                    <p style="font-size: 12px; color: #64748b; font-style: italic;">Scan the QR code next to your product to view full details, including Service schedule, EMI log, and raise complaints directly.</p>
+                    <p style="font-size: 12px; color: #64748b; font-style: italic;">Scan the QR code next to your product to view full details, including Service schedule and EMI log.</p>
                 </div>
                 <div style="width: 200px; text-align: right;">
-                    <p style="font-size: 14px; color: #475569; margin: 4px 0;"><strong>Subtotal:</strong> ₹<?= number_format((float)$total_value, 2) ?></p>
-                    <p style="font-size: 16px; color: #0f172a; margin: 4px 0; border-top: 1px solid #e2e8f0; padding-top: 6px;"><strong>Grand Total:</strong> ₹<?= number_format((float)$total_value, 2) ?></p>
+                    <p style="font-size: 14px; color: #475569; margin: 4px 0;"><strong>Subtotal:</strong> ₹<?= number_format((float)$totalCustomerSpend, 2) ?></p>
+                    <p style="font-size: 16px; color: #0f172a; margin: 4px 0; border-top: 1px solid #e2e8f0; padding-top: 6px;"><strong>Grand Total:</strong> ₹<?= number_format((float)$totalCustomerSpend, 2) ?></p>
                 </div>
-            </div>
-
-            <div style="margin-top: 50px; text-align: center; border-top: 1px solid #f1f5f9; padding-top: 15px;">
-                <p style="font-size: 14px; font-weight: 600; color: #475569;">Thank you for your business!</p>
             </div>
         </div>
 
         <div class="cv-wrap">
 
-            <!-- ── Top Bar ── -->
-            <div class="cv-topbar">
-                <div class="cv-topbar-title">
-                    <i class="bx bx-user-circle"></i>
-                    <?= htmlspecialchars($customer->name) ?>
-                    <span class="cv-id">#<?= (int) $customer->id ?></span>
+            <!-- Page Header -->
+            <div class="cv-head">
+                <div class="cv-head-left">
+                    <div class="cv-head-avatar" style="background: <?= $avatarBg ?>;">
+                        <?= htmlspecialchars($customerInitials) ?>
+                    </div>
+                    <div class="cv-head-title">
+                        <h1><?= htmlspecialchars($customer->name) ?></h1>
+                        <p><?= $formattedCustId ?> &nbsp;•&nbsp; Customer directory record</p>
+                    </div>
                 </div>
-                <div class="cv-top-btns">
-                    <a href="<?= site_url('admin/orders') ?>" class="cv-top-btn">
-                        <i class="bx bx-arrow-back"></i> Back
-                    </a>
-                    <button onclick="window.print()" class="cv-top-btn">
-                        <i class="bx bx-printer"></i> Print
+                <div class="cv-head-actions">
+                    <?php if (!empty($cleanCustMobile)): ?>
+                        <a href="https://wa.me/91<?= $cleanCustMobile ?>" target="_blank" class="cv-btn-action wa" title="Chat on WhatsApp">
+                            <i class="bi bi-whatsapp"></i> WhatsApp
+                        </a>
+                    <?php endif; ?>
+                    <button onclick="window.print()" class="cv-btn-action" title="Print Invoice">
+                        <i class="bi bi-printer"></i> Print Invoice
                     </button>
+                    <a href="<?= site_url('admin/orders') ?>" class="cv-btn-action primary">
+                        <i class="bi bi-arrow-left"></i> Back to Customers
+                    </a>
                 </div>
             </div>
 
-            <!-- ── Info Grid ── -->
-            <div class="cv-grid">
+            <!-- Two-Column Cards: Customer Info & Order Summary -->
+            <div class="cv-cards-grid">
+                <!-- Customer Details Card -->
                 <div class="cv-card">
-                    <div class="cv-card-head">
-                        <h3><i class="bx bx-user"></i> Customer Details</h3>
+                    <div class="cv-card-header">
+                        <div class="cv-card-header-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <h3>Customer Details</h3>
                     </div>
-                    <div>
+                    <div class="cv-card-body">
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-user-circle"></i> Full Name</div>
-                            <div class="cv-info-val"><?= htmlspecialchars($customer->name) ?></div>
+                            <span class="cv-info-label"><i class="bi bi-person-badge"></i> Full Name</span>
+                            <span class="cv-info-val"><?= htmlspecialchars($customer->name) ?></span>
                         </div>
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-phone"></i> Mobile</div>
-                            <div class="cv-info-val"><?= htmlspecialchars($customer->mobile) ?></div>
+                            <span class="cv-info-label"><i class="bi bi-telephone"></i> Mobile Number</span>
+                            <span class="cv-info-val">
+                                <?php if (!empty($customer->mobile)): ?>
+                                    <a href="tel:<?= htmlspecialchars($customer->mobile) ?>"><?= htmlspecialchars($customer->mobile) ?></a>
+                                <?php else: ?>
+                                    —
+                                <?php endif; ?>
+                            </span>
                         </div>
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-map"></i> Address</div>
-                            <div class="cv-info-val"><?= htmlspecialchars($customer->address) ?></div>
+                            <span class="cv-info-label"><i class="bi bi-geo-alt"></i> Address</span>
+                            <span class="cv-info-val"><?= !empty($customer->address) ? htmlspecialchars($customer->address) : 'No address provided' ?></span>
                         </div>
                     </div>
                 </div>
 
+                <!-- Order Summary Card -->
                 <div class="cv-card">
-                    <div class="cv-card-head">
-                        <h3><i class="bx bx-bar-chart-alt-2"></i> Order Summary</h3>
+                    <div class="cv-card-header">
+                        <div class="cv-card-header-icon">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
+                        <h3>Order Summary</h3>
                     </div>
-                    <div>
+                    <div class="cv-card-body">
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-package"></i> Total Orders</div>
-                            <div class="cv-info-val"><?= (int) $total_orders ?></div>
+                            <span class="cv-info-label"><i class="bi bi-bag-check"></i> Total Orders</span>
+                            <span class="cv-info-val"><?= $totalOrdersCount ?></span>
                         </div>
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-wallet"></i> Cash Orders</div>
-                            <div class="cv-info-val">
-                                <span class="cv-badge cash"><i class="bx bx-check-circle"></i>
-                                    <?= count(array_filter($orders, function ($o) {
-                                        return (int) $o->payment_type === 0;
-                                    })) ?></span>
-                            </div>
+                            <span class="cv-info-label"><i class="bi bi-currency-rupee"></i> Total Spend</span>
+                            <span class="cv-info-val">₹<?= number_format($totalCustomerSpend, 2) ?></span>
                         </div>
                         <div class="cv-info-row">
-                            <div class="cv-info-label"><i class="bx bx-credit-card"></i> EMI Orders</div>
-                            <div class="cv-info-val">
-                                <span class="cv-badge emi"><i class="bx bx-time-five"></i>
-                                    <?= count(array_filter($orders, function ($o) {
-                                        return (int) $o->payment_type === 1;
-                                    })) ?></span>
-                            </div>
+                            <span class="cv-info-label"><i class="bi bi-wallet2"></i> Cash Orders</span>
+                            <span class="cv-info-val">
+                                <span class="cv-pay-pill">
+                                    <span class="cv-pay-dot"></span> <?= $cashOrdersCount ?> Orders
+                                </span>
+                            </span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ── Orders Table ── -->
-            <div class="cv-card" style="margin-bottom: 20px;">
-                <div class="cv-card-head">
-                    <h3><i class="bx bx-list-ul"></i> All Orders</h3>
-                    <span class="cv-count"><?= (int) $total_orders ?> records</span>
+            <!-- Orders List Panel -->
+            <div class="cv-panel">
+                <div class="cv-panel-header">
+                    <h2>Orders by this Customer</h2>
+                    <span class="cv-panel-count"><?= $totalOrdersCount ?> records</span>
                 </div>
-                <div class="cv-table-wrap">
-                    <table class="cv-table">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Product</th>
-                                <th>Purchase Date</th>
-                                <th>Price</th>
-                                <th>Payment</th>
-                                <th>Services</th>
-                                <th style="text-align:center">QR Code</th>
-                                <th style="text-align:center">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (!empty($orders)) { ?>
-                                <?php foreach ($orders as $index => $order) { ?>
-                                    <tr>
-                                        <td><span class="cv-num"><?= $index + 1 ?></span></td>
-                                        <td>
-                                            <div class="cv-prod">
-                                                <div class="cv-prod-ico"><i class="bx bx-devices"></i></div>
-                                                <div>
-                                                    <div class="cv-prod-name"><?= htmlspecialchars($order->product_name) ?>
-                                                    </div>
-                                                    <div class="cv-prod-model"><?= htmlspecialchars($order->product_modal) ?>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="cv-date">
-                                                <i class="bx bx-calendar"></i>
-                                                <?= !empty($order->date_of_purchase) ? date('d M Y', strtotime($order->date_of_purchase)) : '—' ?>
-                                            </div>
-                                        </td>
-                                        <td><span class="cv-price">₹<?= number_format((float) $order->price, 2) ?></span></td>
-                                        <td>
-                                            <span class="cv-badge <?= (int) $order->payment_type === 1 ? 'emi' : 'cash' ?>">
-                                                <i
-                                                    class="bx <?= (int) $order->payment_type === 1 ? 'bx-time-five' : 'bx-check-circle' ?>"></i>
-                                                <?= (int) $order->payment_type === 1 ? 'EMI' : 'Cash' ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="cv-svc"><i class="bx bx-wrench"></i>
-                                                <?= (int) $order->total_services ?></span>
-                                        </td>
-                                        <?php
-                                        $scrQrText = site_url('order/view/' . $order->id);
-                                        $scrQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($scrQrText);
-                                        ?>
-                                        <td style="text-align:center">
-                                            <a href="<?= $scrQrText ?>" target="_blank" title="Scan QR to View Details & Complain">
-                                                <img src="<?= $scrQrCodeUrl ?>" alt="Order QR" style="width: 48px; height: 48px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 2px; background: #fff;" />
-                                            </a>
-                                        </td>
-                                        <td>
-                                            <div class="cv-actions">
-                                                <a href="<?= site_url('admin/orders/edit/' . $order->id) ?>" class="cv-act edit"
-                                                    title="Edit">
-                                                    <i class="bx bx-edit-alt"></i>
-                                                </a>
-                                                <a href="<?= site_url('admin/orders/delete/' . $order->id) ?>"
-                                                    class="cv-act delete" title="Delete"
-                                                    onclick="return confirm('Are you sure you want to delete this order?')">
-                                                    <i class="bx bx-trash"></i>
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php } ?>
-                            <?php } else { ?>
-                                <tr>
-                                    <td colspan="7">
-                                        <div class="cv-empty">
-                                            <i class="bx bx-package"></i>
-                                            <h4>No Orders Yet</h4>
-                                            <p>This customer hasn't placed any orders.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
 
-            <div class="cv-footer">
-                Showing <?= (int) $total_orders ?> order<?= (int) $total_orders !== 1 ? 's' : '' ?> for
-                <strong><?= htmlspecialchars($customer->name) ?></strong>
+                <!-- Desktop Column Headers -->
+                <div class="cv-cols cv-grid">
+                    <div>Order ID</div>
+                    <div>Product</div>
+                    <div>Purchase Date</div>
+                    <div>Price</div>
+                    <div>Payment</div>
+                    <div>Services</div>
+                    <div style="text-align: center;">QR Code</div>
+                    <div style="text-align: right;">Actions</div>
+                </div>
+
+                <!-- List Content -->
+                <div class="cv-list-content">
+                    <?php if (!empty($orders)): ?>
+                        <?php foreach ($orders as $index => $order):
+                            $formattedCode = 'ORD-' . str_pad($order->id, 5, '0', STR_PAD_LEFT);
+                            $price = (float) ($order->price ?? 0);
+                            $orderQrText = site_url('order/view/' . $order->id);
+                            $orderQrCodeUrl = 'https://quickchart.io/qr?size=100&text=' . rawurlencode($orderQrText);
+                            $isEmi = (int) ($order->payment_type ?? 0) === 1;
+                        ?>
+                            <div class="cv-row cv-grid">
+                                <!-- Order ID -->
+                                <div>
+                                    <span class="cv-oid"><?= $formattedCode ?></span>
+                                </div>
+
+                                <!-- Product -->
+                                <div class="cv-prod">
+                                    <span class="cv-mob-label">Product</span>
+                                    <i class="bi bi-box-seam"></i>
+                                    <span><?= htmlspecialchars($order->product_name ?? '—') ?></span>
+                                </div>
+
+                                <!-- Purchase Date -->
+                                <div class="cv-date">
+                                    <span class="cv-mob-label">Date</span>
+                                    <i class="bi bi-calendar3"></i>
+                                    <span><?= !empty($order->date_of_purchase) ? date('d M Y', strtotime($order->date_of_purchase)) : '—' ?></span>
+                                </div>
+
+                                <!-- Price -->
+                                <div class="cv-price">
+                                    <span class="cv-mob-label">Price</span>
+                                    ₹<?= number_format($price, 2) ?>
+                                </div>
+
+                                <!-- Payment -->
+                                <div class="cv-pay-cell">
+                                    <span class="cv-mob-label">Payment</span>
+                                    <span class="cv-pay-pill <?= $isEmi ? 'emi' : '' ?>">
+                                        <span class="cv-pay-dot"></span> <?= $isEmi ? 'EMI' : 'Cash' ?>
+                                    </span>
+                                </div>
+
+                                <!-- Services -->
+                                <div class="cv-svc-cell">
+                                    <span class="cv-mob-label">Services</span>
+                                    <span class="cv-svc-badge">
+                                        <i class="bi bi-wrench"></i> <?= (int) ($order->total_services ?? 0) ?> services
+                                    </span>
+                                </div>
+
+                                <!-- QR Code -->
+                                <div class="cv-qr-cell" style="text-align: center;">
+                                    <a href="<?= $orderQrText ?>" target="_blank" title="Scan QR to View Details">
+                                        <img src="<?= $orderQrCodeUrl ?>" alt="QR" class="cv-qr-thumb" />
+                                    </a>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="cv-acts">
+                                    <a href="<?= site_url('admin/orders/view/' . (int) $order->id) ?>" class="cv-act-btn" title="View Order">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="<?= site_url('admin/orders/edit/' . (int) $order->id) ?>" class="cv-act-btn" title="Edit Order">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="<?= site_url('admin/orders/delete/' . (int) $order->id) ?>" class="cv-act-btn del" title="Delete Order" onclick="return confirm('Are you sure you want to delete order <?= $formattedCode ?>?')">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <div class="cv-empty">
+                            <div class="cv-empty-icon"><i class="bi bi-bag-x"></i></div>
+                            <h4>No Orders Found</h4>
+                            <p>This customer hasn't placed any orders yet.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
             </div>
 
         </div>
+
     </div>
 </div>

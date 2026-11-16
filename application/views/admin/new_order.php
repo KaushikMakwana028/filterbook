@@ -207,145 +207,147 @@
         background: var(--bg-secondary) !important;
     }
 
-    /* ===== Page Header ===== */
-    .ord-page-header {
-        background: linear-gradient(135deg, var(--ord-primary) 0%, #560bad 100%);
-        border-radius: 16px;
-        padding: 24px 32px;
+    /* ===== Page Header (Selvar Clean) ===== */
+    .no-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: flex-end;
+        justify-content: space-between;
         margin-bottom: 24px;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 8px 32px rgba(67, 97, 238, 0.22);
     }
-
-    .ord-page-header .deco-circle {
-        position: absolute;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
-        pointer-events: none;
-    }
-
-    .ord-page-header .deco-circle.c1 {
-        width: 420px;
-        height: 420px;
-        top: -55%;
-        right: -12%;
-    }
-
-    .ord-page-header .deco-circle.c2 {
-        width: 280px;
-        height: 280px;
-        bottom: -55%;
-        left: 8%;
-        background: rgba(255, 255, 255, 0.04);
-    }
-
-    .ord-page-header .deco-circle.c3 {
-        width: 120px;
-        height: 120px;
-        top: 20%;
-        right: 25%;
-        background: rgba(255, 255, 255, 0.03);
-    }
-
-    .row.g-4 {
-        --bs-gutter-x: 1.5rem !important;
-        --bs-gutter-y: 1.5rem !important;
-    }
-
-    .ord-card-body {
-        padding: 24px !important;
-    }
-
-    .ord-card-header {
-        padding: 18px 24px !important;
-    }
-
-    .ord-page-header {
-        margin-bottom: 24px !important;
-    }
-
-    .ord-page-header .header-content {
-        position: relative;
-        z-index: 2;
-    }
-
-    .ord-page-header .breadcrumb {
-        background: transparent;
-        padding: 0;
-        margin-bottom: 10px;
-    }
-
-    .ord-page-header .breadcrumb-item a {
-        color: rgba(255, 255, 255, 0.65);
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 500;
-        transition: var(--ord-transition);
-    }
-
-    .ord-page-header .breadcrumb-item a:hover {
-        color: #fff;
-    }
-
-    .ord-page-header .breadcrumb-item.active {
-        color: rgba(255, 255, 255, 0.85);
-        font-size: 13px;
-    }
-
-    .ord-page-header .breadcrumb-item+.breadcrumb-item::before {
-        color: rgba(255, 255, 255, 0.4);
-        content: "›";
+    .no-head-left h1 {
+        font-size: clamp(24px, 4vw, 30px);
         font-weight: 700;
-        font-size: 14px;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        margin: 0 0 4px 0;
     }
-
-    .ord-page-header .page-title {
-        color: #fff;
-        font-size: 28px;
-        font-weight: 800;
-        margin-bottom: 6px;
-        letter-spacing: -0.3px;
-    }
-
-    .ord-page-header .page-desc {
-        color: rgba(255, 255, 255, 0.72);
-        font-size: 14px;
+    .no-head-left p {
+        color: var(--mut);
+        font-size: 13.5px;
         margin: 0;
-        font-weight: 400;
     }
-
-    .ord-back-btn {
-        padding: 8px 18px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.15);
-        color: #fff;
-        border: 1.5px solid rgba(255, 255, 255, 0.25);
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
+    .no-btn-back {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        transition: var(--ord-transition);
-        backdrop-filter: blur(12px);
-        position: relative;
-        z-index: 2;
-        margin-bottom: 12px;
+        gap: 8px;
+        background: var(--card);
+        color: var(--ink) !important;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .no-btn-back:hover {
+        background: var(--soft);
+        color: var(--brand) !important;
+        border-color: var(--brand);
     }
 
-    .ord-back-btn:hover {
-        background: rgba(255, 255, 255, 0.22);
-        color: #fff;
-        transform: translateX(-3px);
+    /* Cards */
+    .ord-card {
+        background: var(--card) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 20px !important;
+        box-shadow: var(--sh) !important;
+        overflow: hidden;
+    }
+    .ord-card-header {
+        background: var(--soft) !important;
+        border-bottom: 1px solid var(--line) !important;
+        padding: 16px 22px !important;
+    }
+    .ord-card-header .header-info h5 {
+        color: var(--ink) !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+    }
+    .ord-card-header .header-info p {
+        color: var(--mut) !important;
+        font-size: 12.5px !important;
+    }
+    .ord-field label {
+        color: var(--ink) !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+    }
+    .ord-field .form-control,
+    .ord-field .form-select {
+        background: var(--soft) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 12px !important;
+        color: var(--ink) !important;
+        font-size: 13.5px !important;
+        padding: 10px 14px !important;
+        font-family: inherit !important;
+    }
+    .ord-field .form-control:focus,
+    .ord-field .form-select:focus {
+        background: var(--card) !important;
+        border-color: var(--brand) !important;
+        box-shadow: 0 0 0 3px var(--tint) !important;
+    }
+    .ord-summary-card {
+        background: var(--card) !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 20px !important;
+        box-shadow: var(--sh) !important;
+        overflow: hidden;
+    }
+    .ord-summary-card .sum-header {
+        background: var(--soft) !important;
+        border-bottom: 1px solid var(--line) !important;
+        padding: 16px 20px !important;
+    }
+    .ord-summary-card .sum-header h6 {
+        color: var(--ink) !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+    }
+    .ord-summary-card .sum-body {
+        background: var(--card) !important;
+        padding: 20px !important;
+    }
+    .ord-summary-card .sum-row {
+        border-bottom: 1px solid var(--line) !important;
+        padding: 11px 0 !important;
+    }
+    .ord-summary-card .sum-label {
+        color: var(--mut) !important;
+        font-size: 13px !important;
+    }
+    .ord-summary-card .summary-value {
+        color: var(--ink) !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+    }
+    .ord-submit-btn {
+        background: var(--btn) !important;
+        color: #fff !important;
+        border: 0 !important;
+        border-radius: 12px !important;
+        padding: 12px 24px !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 6px 16px rgba(10, 155, 245, 0.28) !important;
+        transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .ord-submit-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(10, 155, 245, 0.38) !important;
     }
 
     /* ===== Main Cards ===== */
     .ord-card {
-        background: var(--ord-white);
+        background: var(--card);
         border-radius: 18px;
-        box-shadow: var(--ord-shadow);
-        border: 1px solid var(--ord-border);
+        box-shadow: var(--sh);
+        border: 1px solid var(--line);
         overflow: hidden;
         height: 100%;
         margin-bottom: 20px;
@@ -374,50 +376,51 @@
     }
 
     .ord-card-header {
-        padding: 22px 26px;
+        padding: 18px 24px;
         display: flex;
         align-items: center;
         gap: 14px;
-        border-bottom: 1px solid var(--ord-border);
-        background: linear-gradient(180deg, #fafbff 0%, #f8f9fe 100%);
+        border-bottom: 1px solid var(--line);
+        background: var(--soft);
     }
 
     .ord-card-header .icon-box {
-        width: 46px;
-        height: 46px;
-        border-radius: 13px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 21px;
+        font-size: 20px;
         flex-shrink: 0;
     }
 
     .ord-card-header .icon-box.purple {
-        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(114, 9, 183, 0.1));
-        color: var(--ord-primary);
+        background: var(--tint);
+        color: var(--brand);
     }
 
     .ord-card-header .icon-box.green {
-        background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(5, 184, 138, 0.1));
-        color: var(--ord-success);
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
     }
 
     .ord-card-header .header-info h5 {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
-        color: var(--ord-text);
+        color: var(--ink);
         margin-bottom: 2px;
     }
 
     .ord-card-header .header-info p {
-        font-size: 12px;
-        color: var(--ord-text-muted);
+        font-size: 12.5px;
+        color: var(--mut);
         margin: 0;
     }
 
     .ord-card-body {
-        padding: 26px;
+        padding: 24px;
+        background: var(--card);
     }
 
     /* ===== Toggle Pills ===== */
@@ -1206,17 +1209,16 @@
 
 <div class="page-wrapper">
     <div class="page-content">
-        <!-- ===== Page Header ===== -->
-        <div class="ord-page-header">
-            <div class="deco-circle c1"></div>
-            <div class="deco-circle c2"></div>
-            <div class="deco-circle c3"></div>
-            <div class="header-content">
-                <a href="<?= base_url('admin/orders/order_list'); ?>" class="ord-back-btn mb-3">
-                    <i class="bx bx-arrow-back"></i>
-                    Back to Orders
+        <!-- Page Header (Selvar Clean) -->
+        <div class="no-head">
+            <div class="no-head-left">
+                <h1>Create New Order</h1>
+                <p>Fill in customer details, product, pricing and service interval</p>
+            </div>
+            <div class="no-head-actions">
+                <a href="<?= base_url('admin/orders/order_list'); ?>" class="no-btn-back">
+                    <i class="bi bi-arrow-left"></i> Back to Orders
                 </a>
-                <h1 class="page-title mb-0">Create New Order</h1>
             </div>
         </div>
         <!-- Flash Messages -->
@@ -1354,7 +1356,8 @@
                         </div>
                         <div class="ord-card-body">
 
-                            <!-- Payment Type Toggle -->
+                            <!-- Payment Type Toggle (Commented) -->
+                            <!--
                             <div class="ord-pill-toggle green-mode">
                                 <input type="radio" id="radio1" name="customRadio" value="full_payment" checked>
                                 <label for="radio1">
@@ -1372,6 +1375,8 @@
                                 <div class="pulse-dot"></div>
                                 <span>Payment type: <strong id="paymentTypeLabel">Full Payment</strong></span>
                             </div>
+                            -->
+                            <input type="hidden" id="radio1" name="customRadio" value="full_payment">
 
                             <!-- Product Name -->
                             <div class="ord-field">
@@ -1499,7 +1504,8 @@
                                 </div>
                             </div>
 
-                            <!-- ===== EMI Section ===== -->
+                            <!-- ===== EMI Section (Commented) ===== -->
+                            <!--
                             <div class="ord-emi-panel" id="emiSection">
                                 <div class="emi-top">
                                     <div class="emi-badge">
@@ -1591,6 +1597,7 @@
                                     </div>
                                 </div>
                             </div>
+                            -->
 
                             <!-- Submit Button -->
                             <button type="submit" class="ord-submit-btn saveorder">
@@ -1906,12 +1913,15 @@
                     serviceStartDateManuallyChanged = false;
                     $('#start_service_date').val(order.start_service_date || '');
 
+                    /*
                     if (!paymentTypeManuallyChanged && parseInt(order.payment_type, 10) === 1) {
                         applyPaymentType('installment');
                         $('#dp').val(order.down_payment || '');
                         $('#inputEmiDuration').val(order.emi_duration || '');
                         $('#emi_date').val(order.emi_date || order.date_of_purchase || '');
-                    } else if (!paymentTypeManuallyChanged) {
+                    } else
+                    */
+                    if (!paymentTypeManuallyChanged) {
                         applyPaymentType('full_payment');
                         $('#dp').val('');
                         $('#inputEmiDuration').val('');
@@ -2222,10 +2232,10 @@
                 });
 
                 /* ===============================
-                EMI CALCULATION
+                EMI CALCULATION (Commented)
                 ================================*/
                 function calculateEMI() {
-
+                    /*
                     let price = parseFloat($('#inputProductTags').val()) || 0;
                     let dp = parseFloat($('#dp').val()) || 0;
                     let months = parseInt($('#inputEmiDuration').val()) || 0;
@@ -2249,9 +2259,10 @@
                         $('#inputEmiAmount').val('');
                         $('#emiSummary').hide();
                     }
+                    */
                 }
 
-                $('#dp, #inputEmiDuration').on('input', calculateEMI);
+                // $('#dp, #inputEmiDuration').on('input', calculateEMI);
                 applyPaymentType($('input[name="customRadio"]:checked').val() || 'full_payment');
                 syncServiceStartDate(true);
                 $('#purchasedate').trigger('change');

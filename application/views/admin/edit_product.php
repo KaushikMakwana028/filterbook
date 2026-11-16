@@ -60,90 +60,90 @@
         }
     }
 
-    /* ── Dark Theme Fix ── */
+    /* ── Dark Theme Fix (FilterBook Theme Tokens) ── */
     [data-theme="dark"] .product-card {
-        background: var(--bg-secondary) !important;
-        border-color: var(--border-color) !important;
+        background: var(--card) !important;
+        border-color: var(--line) !important;
         box-shadow: none !important;
     }
 
     [data-theme="dark"] .card-body-enhanced {
-        background: var(--bg-secondary) !important;
+        background: var(--card) !important;
     }
 
     [data-theme="dark"] .section-header {
-        border-color: var(--border-color) !important;
+        border-color: var(--line) !important;
     }
 
     [data-theme="dark"] .section-header h6 {
-        color: var(--text-primary) !important;
+        color: var(--ink) !important;
     }
 
     [data-theme="dark"] .form-label-enhanced {
-        color: var(--text-secondary) !important;
+        color: var(--ink) !important;
     }
 
     [data-theme="dark"] .form-control-enhanced,
     [data-theme="dark"] .form-select-enhanced {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
-        color: var(--text-primary) !important;
+        background: var(--soft) !important;
+        border-color: var(--line) !important;
+        color: var(--ink) !important;
     }
 
     [data-theme="dark"] .form-control-enhanced:focus,
     [data-theme="dark"] .form-select-enhanced:focus {
-        background: var(--bg-secondary) !important;
-        border-color: var(--primary) !important;
+        background: var(--card) !important;
+        border-color: var(--brand) !important;
     }
 
     [data-theme="dark"] .form-control-enhanced::placeholder {
-        color: var(--text-tertiary) !important;
+        color: var(--mut) !important;
     }
 
     [data-theme="dark"] .info-card {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
+        background: var(--soft) !important;
+        border-color: var(--line) !important;
     }
 
     [data-theme="dark"] .info-card-header h6 {
-        color: var(--text-primary) !important;
+        color: var(--ink) !important;
     }
 
     [data-theme="dark"] .info-card-body {
-        color: var(--text-secondary) !important;
+        color: var(--mut) !important;
     }
 
     [data-theme="dark"] .btn-secondary-enhanced {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
-        color: var(--text-primary) !important;
+        background: var(--soft) !important;
+        border-color: var(--line) !important;
+        color: var(--ink) !important;
     }
 
     [data-theme="dark"] .btn-secondary-enhanced:hover {
-        background: var(--bg-primary) !important;
-        color: var(--text-primary) !important;
+        background: var(--tint) !important;
+        color: var(--brand) !important;
     }
 
     [data-theme="dark"] .form-actions {
-        border-color: var(--border-color) !important;
+        border-color: var(--line) !important;
     }
 
     [data-theme="dark"] .back-link {
-        color: var(--text-tertiary) !important;
+        color: var(--mut) !important;
     }
 
     [data-theme="dark"] .breadcrumb-item a,
     [data-theme="dark"] .breadcrumb-item.active {
-        color: var(--text-secondary) !important;
+        color: var(--mut) !important;
     }
 
     [data-theme="dark"] .number-btn {
-        background: var(--bg-tertiary) !important;
-        color: var(--text-secondary) !important;
+        background: var(--soft) !important;
+        color: var(--mut) !important;
     }
 
     [data-theme="dark"] .number-btn:hover {
-        background: var(--primary) !important;
+        background: var(--brand) !important;
         color: #fff !important;
     }
 

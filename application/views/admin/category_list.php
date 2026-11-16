@@ -1,1164 +1,837 @@
 <div class="page-wrapper">
     <div class="page-content">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-            .ct-wrap {
-                --primary: #6366F1;
-                --primary-hover: #4F46E5;
-                --primary-light: #EEF2FF;
-                --text: #1F2937;
-                --text-secondary: #6B7280;
-                --text-muted: #9CA3AF;
-                --border: #E5E7EB;
-                --border-light: #F3F4F6;
-                --bg: #F9FAFB;
-                --white: #FFFFFF;
-                --success: #059669;
-                --success-bg: #ECFDF5;
-                --warning: #D97706;
-                --warning-bg: #FFFBEB;
-                --danger: #DC2626;
-                --danger-bg: #FEF2F2;
-                --info: #2563EB;
-                --info-bg: #EFF6FF;
-                --radius: 8px;
-                --radius-lg: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-                --transition: all 0.18s ease;
+            /* Category List - Selvar Reference Design (Unified FilterBook Theme) */
+            .ctl-wrap {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: var(--font, 'Poppins', sans-serif);
+                color: var(--ink);
             }
 
-            [data-theme="dark"] .ct-wrap {
-                --text: var(--text-primary);
-                --text-secondary: #94a3b8;
-                --text-muted: #64748b;
-                --border: var(--border-color);
-                --border-light: rgba(255, 255, 255, 0.06);
-                --bg: var(--bg-tertiary);
-                --white: var(--bg-secondary);
-            }
-
-            .ct-wrap,
-            .ct-wrap *,
-            .ct-wrap *::before,
-            .ct-wrap *::after {
-                box-sizing: border-box;
-            }
-
-            .ct-wrap {
-                font-family: 'Inter', -apple-system, sans-serif;
-                color: var(--text);
-                line-height: 1.5;
-            }
-
-            .ct-card {
-                background: var(--bg);
-                border-radius: 16px;
-                padding: 1.25rem 1.25rem 1.5rem;
-                border: none;
-                margin-bottom: 20px;
-            }
-
-            /* ── Page Header ── */
-            .ct-header-section {
+            /* Header */
+            .ctl-head {
                 display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 1.25rem;
                 flex-wrap: wrap;
-                gap: 1rem;
+                gap: 16px;
+                align-items: flex-end;
+                justify-content: space-between;
+                margin-bottom: 22px;
             }
-
-            .ct-header-left h1 {
-                font-size: 1.625rem;
+            .ctl-head-left h1 {
+                font-size: clamp(24px, 4vw, 30px);
                 font-weight: 700;
-                color: var(--text);
-                letter-spacing: -0.02em;
+                letter-spacing: -0.5px;
+                color: var(--ink);
+                margin: 0 0 4px 0;
+            }
+            .ctl-head-left p {
+                color: var(--mut);
+                font-size: 13.5px;
                 margin: 0;
             }
-
-            .ct-header-left p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0.25rem 0 0;
-            }
-
-            /* ── Toolbar ── */
-            .ct-toolbar {
+            .ctl-head-actions {
                 display: flex;
-                justify-content: space-between;
+                gap: 10px;
                 align-items: center;
-                gap: 1rem;
-                margin-bottom: 1rem;
                 flex-wrap: wrap;
             }
 
-            .ct-toolbar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                flex: 1;
-            }
-
-            .ct-toolbar-right {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .ct-search {
-                position: relative;
-                max-width: 320px;
-                flex: 1;
-            }
-
-            .ct-search input {
-                width: 100%;
-                padding: 0.625rem 1rem 0.625rem 2.5rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                font-size: 0.875rem;
-                font-family: inherit;
-                background: var(--white);
-                color: var(--text);
-                transition: var(--transition);
-            }
-
-            .ct-search input:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-            }
-
-            .ct-search input::placeholder {
-                color: var(--text-muted);
-            }
-
-            .ct-search .search-icon {
-                position: absolute;
-                left: 0.875rem;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--text-muted);
-                font-size: 0.8125rem;
-            }
-
-            .ct-per-page {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-                font-weight: 500;
-            }
-
-            .ct-per-page select {
-                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
-                border: 1px solid var(--border) !important;
-                border-radius: 999px !important;
-                font-size: 0.8125rem !important;
-                font-weight: 600 !important;
-                font-family: inherit !important;
-                color: var(--text) !important;
-                cursor: pointer !important;
-                outline: none !important;
-                transition: var(--transition) !important;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-                background-size: 12px 12px !important;
-            }
-
-            [data-theme="dark"] .ct-per-page select {
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-            }
-
-            .ct-per-page select:focus {
-                border-color: var(--primary) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
-            }
-
-            /* Buttons */
-            .ct-add-btn {
+            /* Sort Pill Group */
+            .ctl-sort-group {
                 display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.625rem 1.25rem;
-                border-radius: var(--radius);
-                font-size: 0.875rem;
+                gap: 4px;
+                background: var(--soft);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 4px;
+            }
+            .ctl-sort-btn {
+                border: 0;
+                background: transparent;
+                padding: 7px 14px;
+                border-radius: 9px;
+                font-size: 13px;
                 font-weight: 500;
                 font-family: inherit;
+                color: var(--mut);
                 cursor: pointer;
-                transition: var(--transition);
-                border: none;
-                white-space: nowrap;
-                text-decoration: none;
-                background: var(--primary);
-                color: var(--white);
-                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
+                transition: all 0.15s ease;
             }
-
-            .ct-add-btn:hover {
-                background: var(--primary-hover);
-                color: var(--white);
-                text-decoration: none;
+            .ctl-sort-btn:hover {
+                color: var(--ink);
             }
-
-            .ct-toolbar-count {
-                border-radius: 999px;
-                cursor: default;
+            .ctl-sort-btn.active {
+                background: var(--card);
+                color: var(--ink);
                 font-weight: 600;
-                color: var(--text-secondary);
-                background: var(--white);
-                border: 1px solid var(--border);
-                padding: 0.4rem 0.8rem;
-                font-size: 0.8125rem;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            }
+
+            /* Add Button */
+            .ctl-btn-new {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.375rem;
-            }
-
-            /* Table Card */
-            .ct-table-card {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                box-shadow: var(--shadow);
-                overflow: hidden;
-            }
-
-            .ct-table-wrap {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .ct-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            .ct-table thead {
-                background: var(--bg);
-                border-bottom: 1px solid var(--border);
-            }
-
-            .ct-table thead th {
-                padding: 0.75rem 1.25rem;
-                text-align: left;
-                font-size: 0.72rem;
+                gap: 8px;
+                background: var(--btn);
+                color: #fff !important;
+                border: 0;
+                border-radius: 12px;
+                padding: 9px 18px;
+                font-size: 13.5px;
                 font-weight: 600;
-                color: var(--text-secondary);
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                white-space: nowrap;
-            }
-
-            .ct-table tbody tr {
-                border-bottom: 1px solid var(--border-light);
-                transition: var(--transition);
-            }
-
-            .ct-table tbody tr:last-child {
-                border-bottom: none;
-            }
-
-            .ct-table tbody tr:hover {
-                background: var(--bg);
-            }
-
-            .ct-table tbody td {
-                padding: 1rem 1.25rem;
-                font-size: 0.875rem;
-                vertical-align: middle;
-            }
-
-            /* Row Number */
-            .ct-row-num {
-                font-weight: 600;
-                color: var(--text-secondary);
-            }
-
-            /* Category Cell */
-            .ct-cat-cell {
-                display: flex;
-                align-items: center;
-                gap: 0.875rem;
-            }
-
-            .ct-cat-avatar {
-                width: 2.625rem;
-                height: 2.625rem;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
-                font-weight: 700;
-                flex-shrink: 0;
-                color: var(--white);
-                text-transform: uppercase;
-                letter-spacing: 0.03em;
-            }
-
-            .ct-cat-name {
-                font-weight: 600;
-                color: var(--text);
-                display: block;
-                font-size: 0.9375rem;
-            }
-
-            .ct-cat-slug {
-                font-size: 0.75rem;
-                color: var(--text-muted);
-                margin-top: 0.125rem;
-                display: flex;
-                align-items: center;
-                gap: 3px;
-            }
-
-            /* Product Count */
-            .ct-prod-count {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.375rem;
-                padding: 0.3rem 0.7rem;
-                border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 600;
-                white-space: nowrap;
-                background: var(--info-bg);
-                color: var(--info);
-            }
-
-            [data-theme="dark"] .ct-prod-count {
-                background: rgba(37, 99, 235, 0.16);
-                color: #93c5fd;
-            }
-
-            /* User Badge */
-            .ct-user-badge {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.375rem;
-                padding: 0.3rem 0.7rem;
-                border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 600;
-                white-space: nowrap;
-                background: var(--border-light);
-                color: var(--text-secondary);
-            }
-
-            /* Date */
-            .ct-date {
-                display: flex;
-                align-items: center;
-                gap: 0.4rem;
-                color: var(--text-secondary);
-                font-weight: 500;
-            }
-
-            .ct-date i {
-                color: var(--text-muted);
-                font-size: 0.8rem;
-            }
-
-            /* Actions */
-            .ct-actions {
-                display: flex;
-                align-items: center;
-                gap: 0.25rem;
-            }
-
-            .ct-act-btn {
-                width: 2rem;
-                height: 2rem;
-                border: none;
-                background: none;
-                border-radius: var(--radius);
-                color: var(--text-muted);
+                font-family: inherit;
+                text-decoration: none !important;
                 cursor: pointer;
+                box-shadow: 0 6px 16px rgba(10, 155, 245, 0.28);
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            .ctl-btn-new:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(10, 155, 245, 0.38);
+                color: #fff !important;
+            }
+
+            /* Alerts */
+            .ctl-alert {
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                transition: var(--transition);
-                font-size: 0.85rem;
-                text-decoration: none;
-            }
-
-            .ct-act-btn:hover {
-                background: var(--bg);
-                color: var(--text);
-            }
-
-            .ct-act-btn.edit:hover {
-                background: var(--primary-light);
-                color: var(--primary);
-            }
-
-            .ct-act-btn.delete:hover {
-                background: var(--danger-bg);
-                color: var(--danger);
-            }
-
-            [data-theme="dark"] .ct-act-btn.edit:hover {
-                background: rgba(99, 102, 241, 0.16);
-            }
-
-            [data-theme="dark"] .ct-act-btn.delete:hover {
-                background: rgba(220, 38, 38, 0.16);
-            }
-
-            /* Alert Messages */
-            .ct-alert {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 14px 18px;
-                border-radius: 10px;
-                margin-bottom: 16px;
+                gap: 10px;
+                padding: 12px 18px;
+                border-radius: 12px;
+                margin-bottom: 18px;
                 font-size: 13px;
                 font-weight: 500;
             }
-
-            .ct-alert i {
-                font-size: 20px;
-                flex-shrink: 0;
+            .ctl-alert.success {
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.25);
+                color: #10b981;
             }
-
-            .ct-alert.success {
-                background: var(--success-bg);
-                border: 1px solid rgba(5, 150, 105, 0.2);
-                color: var(--success);
+            .ctl-alert.error {
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.25);
+                color: #ef4444;
             }
-
-            .ct-alert.error {
-                background: var(--danger-bg);
-                border: 1px solid rgba(220, 38, 38, 0.2);
-                color: var(--danger);
-            }
-
-            .ct-alert .close-alert {
+            .ctl-alert .close-alert {
                 margin-left: auto;
                 background: none;
                 border: none;
-                cursor: pointer;
-                font-size: 18px;
-                opacity: 0.5;
                 color: inherit;
+                cursor: pointer;
+                font-size: 16px;
+            }
+
+            /* Main Card Panel */
+            .ctl-panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 20px;
+                box-shadow: var(--sh);
+                overflow: hidden;
+            }
+
+            /* Toolbar */
+            .ctl-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                align-items: center;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--line);
+            }
+            .ctl-search {
+                flex: 1 1 320px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 0 14px;
+                height: 42px;
+                background: var(--soft);
+                transition: border-color 0.2s, background 0.2s;
+            }
+            .ctl-search:focus-within {
+                border-color: var(--brand);
+                background: var(--card);
+                box-shadow: 0 0 0 3px var(--tint);
+            }
+            .ctl-search i {
+                color: var(--mut);
+                font-size: 15px;
+            }
+            .ctl-search input {
+                border: 0;
+                outline: 0;
+                flex: 1;
+                font-size: 13.5px;
+                font-family: inherit;
+                background: transparent;
+                color: var(--ink);
+                min-width: 0;
+            }
+            .ctl-search .search-clear {
+                background: none;
+                border: none;
+                color: var(--mut);
+                cursor: pointer;
+                display: none;
+                font-size: 14px;
                 padding: 0;
             }
-
-            .ct-alert .close-alert:hover {
-                opacity: 1;
-            }
-
-            /* Pagination */
-            .ct-pagination-wrap {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 0.875rem 1.25rem;
-                border-top: 1px solid var(--border);
-                flex-wrap: wrap;
-                gap: 0.75rem;
-            }
-
-            .ct-pagination-info {
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-            }
-
-            .ct-pagination-info strong {
-                color: var(--text);
-                font-weight: 600;
-            }
-
-            .ct-pagination {
-                display: flex;
-                align-items: center;
-                gap: 0.25rem;
-            }
-
-            .ct-page-btn {
-                min-width: 2rem;
-                height: 2rem;
-                padding: 0 0.4rem;
-                border: 1px solid var(--border);
-                background: var(--white);
-                border-radius: var(--radius);
-                color: var(--text-secondary);
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
-                font-weight: 500;
-                transition: var(--transition);
-                font-family: inherit;
-            }
-
-            .ct-page-btn:hover:not(.active):not(.disabled) {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                color: var(--text);
-            }
-
-            .ct-page-btn.active {
-                background: var(--primary);
-                border-color: var(--primary);
-                color: var(--white);
-            }
-
-            .ct-page-btn.disabled {
-                opacity: 0.4;
-                cursor: not-allowed;
-                pointer-events: none;
-            }
-
-            /* Empty state */
-            .ct-empty {
-                text-align: center;
-                padding: 4rem 2rem;
-            }
-
-            .ct-empty i {
-                font-size: 3rem;
-                color: var(--text-muted);
-                margin-bottom: 1rem;
+            .ctl-search .search-clear.show {
                 display: block;
             }
 
-            .ct-empty h4 {
-                font-size: 1.125rem;
-                font-weight: 600;
-                color: var(--text);
-                margin-bottom: 0.25rem;
-            }
-
-            .ct-empty p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin-bottom: 1.25rem;
-            }
-
-            .ct-empty-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.625rem 1.25rem;
-                border-radius: var(--radius);
-                font-size: 0.875rem;
-                font-weight: 500;
-                cursor: pointer;
-                transition: var(--transition);
-                text-decoration: none;
-                background: var(--primary);
-                color: var(--white);
-            }
-
-            .ct-empty-btn:hover {
-                background: var(--primary-hover);
-                color: var(--white);
-                text-decoration: none;
-            }
-
-            .ct-no-results {
-                display: none;
-                text-align: center;
-                padding: 3rem 2rem;
-                color: var(--text-muted);
-                font-size: 0.875rem;
-                font-weight: 500;
-            }
-
-            .ct-no-results i {
-                font-size: 1.75rem;
-                display: block;
-                margin-bottom: 0.5rem;
-                color: var(--border);
-            }
-
-            /* Delete Modal styling */
-            .ct-modal-overlay {
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.4);
-                z-index: 9999;
-                align-items: center;
-                justify-content: center;
-                backdrop-filter: blur(4px);
-                padding: 16px;
-            }
-
-            .ct-modal-overlay.show {
-                display: flex;
-            }
-
-            .ct-modal {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: 16px;
-                padding: 32px 28px;
-                max-width: 380px;
-                width: 90%;
-                text-align: center;
-                box-shadow: var(--shadow-md);
-            }
-
-            .ct-modal-icon {
-                width: 64px;
-                height: 64px;
-                border-radius: 16px;
-                background: var(--danger-bg);
-                color: var(--danger);
+            .ctl-show-wrap {
                 display: flex;
                 align-items: center;
-                justify-content: center;
-                font-size: 28px;
-                margin: 0 auto 16px;
-            }
-
-            .ct-modal h4 {
-                font-size: 17px;
-                font-weight: 700;
-                color: var(--text);
-                margin: 0 0 6px;
-            }
-
-            .ct-modal p {
+                gap: 8px;
                 font-size: 13px;
-                color: var(--text-secondary);
-                margin: 0 0 6px;
+                color: var(--mut);
+                margin-left: auto;
+            }
+            .ctl-select {
+                height: 40px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 0 12px;
+                font-size: 13px;
+                font-family: inherit;
+                background: var(--card);
+                color: var(--ink);
+                outline: none;
+                cursor: pointer;
+            }
+            .ctl-select:focus {
+                border-color: var(--brand);
             }
 
-            .ct-modal .ct-del-name {
-                display: inline-block;
-                padding: 4px 14px;
-                background: var(--danger-bg);
-                border: 1px solid rgba(220, 38, 38, 0.2);
-                border-radius: 6px;
-                color: var(--danger);
+            /* Column Headers */
+            .ctl-cols {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 0 20px;
+                height: 42px;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: var(--mut);
+                text-transform: uppercase;
+                background: var(--soft);
+                border-bottom: 1px solid var(--line);
+            }
+            .ctl-grid {
+                grid-template-columns: 2.2fr 1.6fr 1.6fr 1.4fr 110px;
+            }
+
+            /* Rows */
+            .ctl-row {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 20px;
+                min-height: 56px;
+                border-bottom: 1px solid var(--line);
+                transition: background 0.15s ease;
+            }
+            .ctl-row:hover {
+                background: var(--soft);
+            }
+            .ctl-row:last-child {
+                border-bottom: 0;
+            }
+
+            /* Category Cell */
+            .ctl-who {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-width: 0;
+            }
+            .ctl-avatar {
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                color: #fff;
                 font-weight: 700;
+                font-size: 13px;
+                flex-shrink: 0;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            }
+            .ctl-who-text {
+                min-width: 0;
+            }
+            .ctl-who-name {
+                display: block;
+                font-weight: 600;
                 font-size: 14px;
-                margin-bottom: 16px;
-                word-break: break-word;
+                color: var(--ink);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
-            .ct-modal-actions {
-                display: flex;
-                gap: 10px;
-                justify-content: center;
-            }
-
-            .ct-modal-btn {
-                padding: 9px 22px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: all 0.15s ease;
-                border: none;
-                font-family: inherit;
-                text-decoration: none;
+            /* Products Pill */
+            .ctl-prod-badge {
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
+                font-size: 12.5px;
+                font-weight: 600;
+                background: var(--tint);
+                color: var(--brand);
+                padding: 4px 10px;
+                border-radius: 999px;
+                width: fit-content;
             }
 
-            .ct-modal-btn.cancel {
-                background: var(--border-light);
-                color: var(--text-secondary);
+            /* User Badge */
+            .ctl-user {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 13px;
+                color: var(--ink);
+            }
+            .ctl-user i {
+                color: var(--mut);
+                font-size: 13.5px;
             }
 
-            .ct-modal-btn.confirm {
-                background: var(--danger);
-                color: var(--white);
+            /* Date */
+            .ctl-date {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-size: 12.5px;
+                color: var(--mut);
             }
 
-            /* ══════════════════════════════════════════
-               MOBILE RESPONSIVENESS — TABLE TO CARDS
-               ══════════════════════════════════════════ */
-            @media (max-width: 768px) {
-                .ct-card {
-                    padding: 0.875rem 0.75rem 1.25rem;
-                }
+            /* Actions */
+            .ctl-acts {
+                display: flex;
+                gap: 6px;
+                justify-content: flex-end;
+                align-items: center;
+            }
+            .ctl-act-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 10px;
+                display: grid;
+                place-items: center;
+                color: var(--mut);
+                background: var(--card);
+                border: 1px solid var(--line);
+                font-size: 13.5px;
+                text-decoration: none !important;
+                transition: all 0.15s ease;
+                cursor: pointer;
+            }
+            .ctl-act-btn:hover {
+                background: var(--tint);
+                color: var(--brand);
+                border-color: var(--brand);
+            }
+            .ctl-act-btn.del:hover {
+                background: rgba(239, 68, 68, 0.12);
+                color: #ef4444;
+                border-color: #ef4444;
+            }
 
-                .ct-toolbar {
-                    flex-direction: column;
-                    align-items: stretch;
-                    gap: 0.625rem;
-                    margin-bottom: 0.875rem;
-                }
+            /* Empty state */
+            .ctl-empty {
+                padding: 60px 20px;
+                text-align: center;
+                display: none;
+            }
+            .ctl-empty-icon {
+                width: 72px;
+                height: 72px;
+                border-radius: 50%;
+                background: var(--tint);
+                color: var(--brand);
+                display: grid;
+                place-content: center;
+                font-size: 30px;
+                margin: 0 auto 16px;
+            }
+            .ctl-empty h4 {
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--ink);
+                margin: 0 0 6px 0;
+            }
+            .ctl-empty p {
+                font-size: 13px;
+                color: var(--mut);
+                margin: 0 0 16px 0;
+            }
 
-                .ct-toolbar-left {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
+            /* Footer / Pagination */
+            .ctl-foot {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 14px 20px;
+                border-top: 1px solid var(--line);
+                background: var(--card);
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+            .ctl-foot-info {
+                font-size: 13px;
+                color: var(--mut);
+            }
+            .ctl-foot-info b {
+                color: var(--ink);
+            }
+            .ctl-pagination {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+            }
+            .ctl-page-btn {
+                min-width: 34px;
+                height: 34px;
+                padding: 0 8px;
+                border-radius: 10px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                font-size: 13px;
+                font-weight: 500;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all 0.15s ease;
+                font-family: inherit;
+            }
+            .ctl-page-btn:hover:not(.disabled) {
+                background: var(--tint);
+                border-color: var(--brand);
+                color: var(--brand);
+            }
+            .ctl-page-btn.active {
+                background: var(--btn) !important;
+                color: #fff !important;
+                border-color: transparent !important;
+            }
+            .ctl-page-btn.disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
 
-                .ct-search {
-                    max-width: 100%;
-                }
+            .ctl-mob-label {
+                display: none;
+            }
 
-                .ct-per-page {
+            /* Mobile (< 960px) */
+            @media (max-width: 960px) {
+                .ctl-cols {
+                    display: none;
+                }
+                .ctl-toolbar {
+                    padding: 12px 14px;
+                    gap: 10px;
+                }
+                .ctl-search {
+                    width: 100%;
+                    flex: 1 1 100%;
+                }
+                .ctl-show-wrap {
+                    margin-left: 0;
+                    width: 100%;
                     justify-content: space-between;
                 }
-
-                .ct-toolbar-right {
-                    justify-content: flex-end;
-                }
-
-                .ct-table-card {
-                    background: transparent;
-                    border: none;
-                    box-shadow: none;
-                    border-radius: 0;
-                }
-
-                .ct-table-wrapper {
-                    overflow: visible;
-                }
-
-                .ct-table thead {
-                    display: none;
-                }
-
-                .ct-table,
-                .ct-table tbody {
-                    display: block;
-                    width: 100%;
-                }
-
-                /* Each category row becomes a card */
-                .ct-table tbody tr.ct-data-row {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                    padding: 0.875rem 1rem;
-                    margin-bottom: 0.625rem;
-                    position: relative;
-                }
-
-                .ct-table tbody tr.ct-data-row td {
-                    display: none;
-                    padding: 0;
-                    border: none;
-                    font-size: 0.875rem;
-                }
-
-                /* Columns: 1 # · 2 Category (Name/Slug/Avatar) · 3 Products · 4 Created By · 5 Created Date · 6 Actions */
-                .ct-table tbody tr.ct-data-row td:nth-child(2) {
-                    display: block;
-                    padding-bottom: 0.75rem;
-                    border-bottom: 1px solid var(--border-light);
-                    margin-bottom: 0.625rem;
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(3),
-                .ct-table tbody tr.ct-data-row td:nth-child(4),
-                .ct-table tbody tr.ct-data-row td:nth-child(5) {
-                    display: flex;
-                    align-items: flex-start;
-                    gap: 0.5rem;
-                    padding: 0.2rem 0;
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(3)::before,
-                .ct-table tbody tr.ct-data-row td:nth-child(4)::before,
-                .ct-table tbody tr.ct-data-row td:nth-child(5)::before {
-                    font-size: 0.7rem;
-                    font-weight: 600;
-                    color: var(--text-muted);
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 80px;
-                    margin-top: 2px;
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(3)::before {
-                    content: "Products:";
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(4)::before {
-                    content: "Created By:";
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(5)::before {
-                    content: "Date:";
-                }
-
-                .ct-table tbody tr.ct-data-row td:nth-child(6) {
-                    display: flex;
-                    justify-content: flex-end;
-                    padding-top: 0.625rem;
-                    margin-top: 0.5rem;
-                    border-top: 1px solid var(--border-light);
-                }
-
-                .ct-table tbody tr:not(.ct-data-row) {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                }
-
-                .ct-table tbody tr:not(.ct-data-row) td {
-                    display: block;
-                    border: none;
-                    padding: 0;
-                }
-
-                .ct-pagination-wrap {
+                .ctl-head {
                     flex-direction: column;
-                    align-items: center;
-                    gap: 0.625rem;
-                    padding: 0.75rem 0;
-                    border-top: none;
-                    background: transparent;
+                    align-items: flex-start;
+                    gap: 12px;
                 }
-
-                .ct-pagination-info {
-                    font-size: 0.75rem;
+                .ctl-head-actions {
+                    width: 100%;
+                    justify-content: space-between;
+                }
+                .ctl-sort-group {
+                    flex: 1;
+                }
+                .ctl-sort-btn {
+                    flex: 1;
                     text-align: center;
+                    padding: 7px 6px;
                 }
-            }
-
-            @media (max-width: 480px) {
-                .ct-card {
-                    padding: 0.75rem 0.5rem 1rem;
+                .ctl-list-container {
+                    padding: 12px;
+                    display: grid;
+                    gap: 12px;
+                    background: var(--soft);
                 }
-
-                .ct-page-btn {
-                    min-width: 1.75rem;
-                    height: 1.75rem;
-                    font-size: 0.75rem;
+                .ctl-row {
+                    border: 1px solid var(--line);
+                    border-radius: 16px;
+                    background: var(--card);
+                    padding: 16px;
+                    min-height: 0;
+                    gap: 12px;
+                    grid-template-columns: 1fr auto;
+                    grid-template-areas:
+                        "who acts"
+                        "prod user";
+                }
+                .ctl-row:hover {
+                    background: var(--card);
+                }
+                .ctl-who {
+                    grid-area: who;
+                }
+                .ctl-acts {
+                    grid-area: acts;
+                }
+                .ctl-prod-badge {
+                    grid-area: prod;
+                    padding-top: 8px;
+                }
+                .ctl-user {
+                    grid-area: user;
+                    justify-self: end;
+                    padding-top: 8px;
+                }
+                .ctl-mob-label {
+                    display: block;
+                    font-size: 10px;
+                    font-weight: 600;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: var(--mut);
+                    margin-bottom: 2px;
                 }
             }
         </style>
 
         <?php
         $totalCategories = !empty($categories) ? count($categories) : 0;
-        $avatarColors = [
-            '#6366f1',
-            '#0d9488',
-            '#e11d48',
-            '#d97706',
-            '#2563eb',
-            '#059669',
-            '#7c3aed',
-            '#db2777'
-        ];
+        $pastelColors = ['#6366f1', '#14b8a6', '#f43f5e', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
         ?>
 
-        <div class="ct-wrap">
-
-            <!-- Page Header -->
-            <div class="ct-header-section">
-                <div class="ct-header-left">
-                    <h1>Categories</h1>
-                    <p>Manage and organize product categories</p>
-                </div>
-            </div>
+        <div class="ctl-wrap">
 
             <!-- Flash Messages -->
             <?php if ($this->session->flashdata('success')): ?>
-                <div class="ct-alert success">
-                    <i class="bx bx-check-circle"></i>
-                    <span><?= $this->session->flashdata('success') ?></span>
-                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bx bx-x"></i></button>
+                <div class="ctl-alert success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
             <?php endif; ?>
 
             <?php if ($this->session->flashdata('error')): ?>
-                <div class="ct-alert error">
-                    <i class="bx bx-error-circle"></i>
-                    <span><?= $this->session->flashdata('error') ?></span>
-                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bx bx-x"></i></button>
+                <div class="ctl-alert error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
             <?php endif; ?>
 
-            <div class="ct-card">
-                <div class="ct-toolbar">
-                    <div class="ct-toolbar-left">
-                        <span class="ct-toolbar-count" id="ctToolbarCount"><i class="bx bx-category"></i> <?= $totalCategories ?> records</span>
-                    </div>
-                    <div class="ct-toolbar-right">
-                        <div class="ct-per-page">
-                            <span>Show</span>
-                            <select id="ctPerPage">
-                                <option value="15" selected>15</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="all">All</option>
-                            </select>
-                        </div>
-                        <div class="ct-search">
-                            <input type="text" id="ctSearchInput" placeholder="Search categories...">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
-                        <a href="<?= base_url('index.php/admin/category/add') ?>" class="ct-add-btn">
-                            <i class="bx bx-plus"></i> Add Category
-                        </a>
-                    </div>
+            <!-- Page Header -->
+            <div class="ctl-head">
+                <div class="ctl-head-left">
+                    <h1><span id="catTotalCount"><?= $totalCategories ?></span> categories</h1>
+                    <p>Manage and organize product categories</p>
                 </div>
+                <div class="ctl-head-actions">
+                    <!-- Sort Pills -->
+                    <!-- <div class="ctl-sort-group" id="ctlSortGroup">
+                        <button type="button" class="ctl-sort-btn active" data-sort="recent">Recent</button>
+                        <button type="button" class="ctl-sort-btn" data-sort="az">A–Z</button>
+                        <button type="button" class="ctl-sort-btn" data-sort="products">Products</button>
+                    </div> -->
 
-                <!-- Table Card -->
-                <div class="ct-table-card">
-                    <div class="ct-table-wrap" id="ctTableView">
-                        <table class="ct-table" id="ctTable">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Category</th>
-                                    <th>Products</th>
-                                    <th>Added By</th>
-                                    <th>Created</th>
-                                    <th style="width: 120px;">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ctTableBody">
-                                <?php if (!empty($categories)): ?>
-                                    <?php foreach ($categories as $index => $row):
-                                        $bgColor = $avatarColors[$index % count($avatarColors)];
-                                        $initials = strtoupper(substr(trim($row->name), 0, 2));
-                                        $slug = url_title($row->name, '-', TRUE);
-                                    ?>
-                                        <tr class="ct-data-row">
-                                            <td><span class="ct-row-num"></span></td>
-                                            <td>
-                                                <div class="ct-cat-cell">
-                                                    <div class="ct-cat-avatar" style="background:<?= $bgColor ?>">
-                                                        <?= htmlspecialchars($initials) ?>
-                                                    </div>
-                                                    <div>
-                                                        <span class="ct-cat-name"><?= htmlspecialchars($row->name) ?></span>
-                                                        <span class="ct-cat-slug"><i class="bx bx-link-alt"></i> <?= $slug ?></span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span class="ct-prod-count">
-                                                    <i class="bx bx-package"></i> <?= $row->product_count ?> items
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="ct-user-badge">
-                                                    <i class="bx bx-user"></i> <?= htmlspecialchars($row->user_name ?? 'Unknown') ?>
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div class="ct-date">
-                                                    <i class="bx bx-calendar"></i> <?= date('d M Y') ?>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="ct-actions">
-                                                    <a href="<?= base_url('index.php/admin/category/edit/' . $row->id) ?>"
-                                                        class="ct-act-btn edit" title="Edit">
-                                                        <i class="bx bx-edit-alt"></i>
-                                                    </a>
-                                                    <button class="ct-act-btn delete ct-delete-trigger" data-id="<?= $row->id ?>"
-                                                        data-name="<?= htmlspecialchars($row->name) ?>" title="Delete">
-                                                        <i class="bx bx-trash"></i>
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="6">
-                                            <div class="ct-empty">
-                                                <i class="bx bx-folder-open"></i>
-                                                <h4>No Categories Found</h4>
-                                                <p>Get started by creating your first category.</p>
-                                                <a href="<?= base_url('index.php/admin/category/add') ?>" class="ct-empty-btn">
-                                                    <i class="bx bx-plus"></i> Create Category
-                                                </a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="ct-no-results" id="ctNoResults">
-                        <i class="bx bx-search-alt"></i>
-                        No categories match your search.
-                    </div>
-
-                    <div class="ct-pagination-wrap" id="ctPaginationWrap" style="display:none;">
-                        <div class="ct-pagination-info" id="ctPaginationInfo"></div>
-                        <div class="ct-pagination" id="ctPagination"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Delete Modal -->
-        <div class="ct-modal-overlay" id="ctDeleteModal">
-            <div class="ct-modal">
-                <div class="ct-modal-icon"><i class="bx bx-trash"></i></div>
-                <h4>Delete Category?</h4>
-                <p>You are about to delete</p>
-                <div class="ct-del-name" id="ctDeleteName">"Category"</div>
-                <p style="font-size:12px;color:#94a3b8;">This action cannot be undone.</p>
-                <div class="ct-modal-actions">
-                    <button class="ct-modal-btn cancel" onclick="ctCloseDeleteModal()">
-                        <i class="bx bx-x"></i> Cancel
-                    </button>
-                    <a href="#" class="ct-modal-btn confirm" id="ctDeleteConfirm">
-                        <i class="bx bx-trash"></i> Delete
+                    <!-- Add Category Button -->
+                    <a href="<?= site_url('admin/category/add') ?>" class="ctl-btn-new">
+                        <i class="bi bi-plus-lg"></i> Add Category
                     </a>
                 </div>
             </div>
+
+            <!-- Main Panel -->
+            <div class="ctl-panel">
+
+                <!-- Toolbar: Search + Limit -->
+                <div class="ctl-toolbar">
+                    <div class="ctl-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="ctlSearchInput" placeholder="Search categories..." autocomplete="off">
+                        <button type="button" class="search-clear" id="ctlSearchClear"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <!-- Show Limit -->
+                    <div class="ctl-show-wrap">
+                        <span>Show</span>
+                        <select id="ctlLimit" class="ctl-select">
+                            <option value="10">10</option>
+                            <option value="15" selected>15</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Column Headers (Desktop) -->
+                <div class="ctl-cols ctl-grid">
+                    <div>Category</div>
+                    <div>Products</div>
+                    <div>Added By</div>
+                    <div>Date Created</div>
+                    <div style="text-align: right;">Actions</div>
+                </div>
+
+                <!-- List Container -->
+                <div class="ctl-list-container" id="ctlListContainer">
+                    <?php if (!empty($categories)): ?>
+                        <?php foreach ($categories as $index => $row):
+                            $trimmedName = trim($row->name ?? '');
+                            $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'CT';
+                            $color = $pastelColors[$row->id % count($pastelColors)];
+                            $prodCount = (int) ($row->product_count ?? 0);
+                        ?>
+                            <div class="ctl-row ctl-grid ctl-item"
+                                 data-id="<?= $row->id ?>"
+                                 data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
+                                 data-products="<?= $prodCount ?>">
+
+                                <!-- Category Cell -->
+                                <div class="ctl-who">
+                                    <div class="ctl-avatar" style="background: <?= $color ?>;">
+                                        <?= htmlspecialchars($initials) ?>
+                                    </div>
+                                    <div class="ctl-who-text">
+                                        <b class="ctl-who-name"><?= htmlspecialchars($trimmedName ?: 'Unnamed Category') ?></b>
+                                    </div>
+                                </div>
+
+                                <!-- Products -->
+                                <div>
+                                    <span class="ctl-mob-label">Products</span>
+                                    <span class="ctl-prod-badge">
+                                        <i class="bi bi-box-seam"></i> <?= $prodCount ?> items
+                                    </span>
+                                </div>
+
+                                <!-- Added By -->
+                                <div class="ctl-user">
+                                    <span class="ctl-mob-label">Added By</span>
+                                    <i class="bi bi-person"></i>
+                                    <span><?= htmlspecialchars($row->user_name ?? 'Admin') ?></span>
+                                </div>
+
+                                <!-- Date -->
+                                <div class="ctl-date">
+                                    <span class="ctl-mob-label">Date</span>
+                                    <i class="bi bi-calendar3"></i>
+                                    <span><?= !empty($row->created_at) ? date('d M Y', strtotime($row->created_at)) : date('d M Y') ?></span>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="ctl-acts">
+                                    <a href="<?= site_url('admin/category/edit/' . (int) $row->id) ?>" class="ctl-act-btn" title="Edit Category">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="<?= site_url('admin/category/delete/' . (int) $row->id) ?>" class="ctl-act-btn del" title="Delete Category" onclick="return confirm('Are you sure you want to delete this category?')">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Empty State -->
+                <div class="ctl-empty" id="ctlEmptyState">
+                    <div class="ctl-empty-icon"><i class="bi bi-folder-x"></i></div>
+                    <h4>No Categories Found</h4>
+                    <p>No categories match your search criteria.</p>
+                    <a href="<?= site_url('admin/category/add') ?>" class="ctl-btn-new" style="display: inline-flex;">
+                        <i class="bi bi-plus-lg"></i> Add First Category
+                    </a>
+                </div>
+
+                <!-- Foot / Pagination -->
+                <div class="ctl-foot" id="ctlFoot">
+                    <div class="ctl-foot-info" id="ctlFootInfo">
+                        Showing <b>1</b> to <b>10</b> of <b><?= $totalCategories ?></b> categories
+                    </div>
+                    <div class="ctl-pagination" id="ctlPagination"></div>
+                </div>
+
+            </div>
+
         </div>
+
+        <!-- Client-Side Instant Search, Sort & Pagination -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const searchInput = document.getElementById('ctlSearchInput');
+                const searchClear = document.getElementById('ctlSearchClear');
+                const limitSelect = document.getElementById('ctlLimit');
+                const listContainer = document.getElementById('ctlListContainer');
+                const emptyState = document.getElementById('ctlEmptyState');
+                const footInfo = document.getElementById('ctlFootInfo');
+                const paginationDiv = document.getElementById('ctlPagination');
+                const totalCountSpan = document.getElementById('catTotalCount');
+                const sortBtns = document.querySelectorAll('.ctl-sort-btn');
+
+                let allItems = Array.from(document.querySelectorAll('.ctl-item'));
+                let currentSort = 'recent';
+                let currentQuery = '';
+                let currentPage = 1;
+
+                function getLimit() {
+                    return limitSelect ? parseInt(limitSelect.value, 10) || 15 : 15;
+                }
+
+                function applyFilterAndSort() {
+                    let filtered = allItems.filter(item => {
+                        if (currentQuery) {
+                            const name = item.dataset.name || '';
+                            if (!name.includes(currentQuery)) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    });
+
+                    if (currentSort === 'az') {
+                        filtered.sort((a, b) => (a.dataset.name || '').localeCompare(b.dataset.name || ''));
+                    } else if (currentSort === 'products') {
+                        filtered.sort((a, b) => (parseInt(b.dataset.products, 10) || 0) - (parseInt(a.dataset.products, 10) || 0));
+                    } else { // 'recent'
+                        filtered.sort((a, b) => (parseInt(b.dataset.id, 10) || 0) - (parseInt(a.dataset.id, 10) || 0));
+                    }
+
+                    const total = filtered.length;
+                    const limit = getLimit();
+                    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    if (currentPage < 1) currentPage = 1;
+
+                    const start = (currentPage - 1) * limit;
+                    const end = start + limit;
+
+                    allItems.forEach(item => item.style.display = 'none');
+
+                    filtered.slice(start, end).forEach(item => {
+                        item.style.display = 'grid';
+                        listContainer.appendChild(item);
+                    });
+
+                    if (emptyState) {
+                        emptyState.style.display = (total === 0) ? 'block' : 'none';
+                    }
+
+                    if (totalCountSpan) {
+                        totalCountSpan.textContent = total;
+                    }
+
+                    if (footInfo) {
+                        const showStart = total > 0 ? start + 1 : 0;
+                        const showEnd = Math.min(end, total);
+                        footInfo.innerHTML = `Showing <b>${showStart}</b> to <b>${showEnd}</b> of <b>${total}</b> categories`;
+                    }
+
+                    renderPagination(totalPages);
+                }
+
+                function renderPagination(totalPages) {
+                    if (!paginationDiv) return;
+                    paginationDiv.innerHTML = '';
+                    if (totalPages <= 1) return;
+
+                    const makeBtn = (html, page, disabled, active) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'ctl-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                        btn.innerHTML = html;
+                        if (!disabled && !active) {
+                            btn.addEventListener('click', () => {
+                                currentPage = page;
+                                applyFilterAndSort();
+                                listContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
+                        }
+                        return btn;
+                    };
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-left"></i>', currentPage - 1, currentPage === 1, false));
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                            if (p === 3 || p === totalPages - 2) {
+                                const ell = document.createElement('span');
+                                ell.className = 'ctl-page-btn disabled';
+                                ell.textContent = '…';
+                                paginationDiv.appendChild(ell);
+                            }
+                            continue;
+                        }
+                        paginationDiv.appendChild(makeBtn(String(p), p, false, p === currentPage));
+                    }
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-right"></i>', currentPage + 1, currentPage === totalPages, false));
+                }
+
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        currentQuery = this.value.trim().toLowerCase();
+                        if (searchClear) searchClear.classList.toggle('show', !!currentQuery);
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                if (searchClear) {
+                    searchClear.addEventListener('click', function () {
+                        if (searchInput) {
+                            searchInput.value = '';
+                            searchInput.focus();
+                        }
+                        currentQuery = '';
+                        this.classList.remove('show');
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                if (limitSelect) {
+                    limitSelect.addEventListener('change', function () {
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
+
+                sortBtns.forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        sortBtns.forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        currentSort = this.dataset.sort || 'recent';
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                });
+
+                applyFilterAndSort();
+            });
+        </script>
     </div>
 </div>
-<script>
-    (function() {
-        let currentPage = 1;
-        let searchQuery = '';
-
-        const allRows = Array.from(document.querySelectorAll('.ct-data-row'));
-        const perPageSelect = document.getElementById('ctPerPage');
-        const searchInput = document.getElementById('ctSearchInput');
-        const noResults = document.getElementById('ctNoResults');
-        const toolbarCount = document.getElementById('ctToolbarCount');
-        const paginationWrap = document.getElementById('ctPaginationWrap');
-        const paginationInfo = document.getElementById('ctPaginationInfo');
-        const paginationDiv = document.getElementById('ctPagination');
-        const tableView = document.getElementById('ctTableView');
-
-        if (allRows.length === 0) return;
-
-        function getPerPage() {
-            const val = perPageSelect.value;
-            return val === 'all' ? 99999 : parseInt(val);
-        }
-
-        function getFiltered() {
-            return allRows.filter(row => {
-                const text = row.textContent.toLowerCase();
-                return !searchQuery || text.includes(searchQuery);
-            });
-        }
-
-        function render() {
-            const filtered = getFiltered();
-            const perPage = getPerPage();
-            const total = filtered.length;
-            const totalPages = Math.max(1, Math.ceil(total / perPage));
-
-            if (currentPage > totalPages) currentPage = totalPages;
-            if (currentPage < 1) currentPage = 1;
-
-            const start = (currentPage - 1) * perPage;
-            const end = Math.min(start + perPage, total);
-            const pageRows = filtered.slice(start, end);
-
-            allRows.forEach(r => r.style.display = 'none');
-            pageRows.forEach((row, i) => {
-                row.style.display = '';
-                row.querySelector('.ct-row-num').textContent = start + i + 1;
-            });
-
-            toolbarCount.textContent = total + ' records';
-            noResults.style.display = total === 0 ? 'block' : 'none';
-            tableView.style.display = total === 0 ? 'none' : '';
-            paginationWrap.style.display = total > 0 ? '' : 'none';
-
-            const showStart = total > 0 ? start + 1 : 0;
-            paginationInfo.innerHTML = 'Showing <strong>' + showStart + '</strong> to <strong>' + end + '</strong> of <strong>' + total + '</strong> categories';
-
-            paginationDiv.innerHTML = '';
-            if (totalPages <= 1) return;
-
-            addBtn('<i class="bx bx-chevron-left"></i>', currentPage > 1 ? currentPage - 1 : null, 'nav-btn');
-
-            let pages = [];
-            if (totalPages <= 7) {
-                for (let i = 1; i <= totalPages; i++) pages.push(i);
-            } else if (currentPage <= 3) {
-                pages = [1, 2, 3, 4, '...', totalPages];
-            } else if (currentPage >= totalPages - 2) {
-                pages = [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-            } else {
-                pages = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
-            }
-
-            pages.forEach(p => {
-                if (p === '...') {
-                    const d = document.createElement('span');
-                    d.className = 'ct-page-btn disabled';
-                    d.textContent = '...';
-                    paginationDiv.appendChild(d);
-                } else {
-                    addBtn(p, p, p === currentPage ? 'active' : '');
-                }
-            });
-
-            addBtn('<i class="bx bx-chevron-right"></i>', currentPage < totalPages ? currentPage + 1 : null, 'nav-btn');
-        }
-
-        function addBtn(label, page, extraClass) {
-            const btn = document.createElement('button');
-            btn.className = 'ct-page-btn' + (extraClass ? ' ' + extraClass : '') + (!page ? ' disabled' : '');
-            btn.innerHTML = label;
-            if (page && extraClass !== 'active') {
-                btn.onclick = function() {
-                    currentPage = page;
-                    render();
-                    document.querySelector('.ct-card').scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                };
-            }
-            paginationDiv.appendChild(btn);
-        }
-
-        searchInput.addEventListener('input', function() {
-            searchQuery = this.value.toLowerCase().trim();
-            currentPage = 1;
-            render();
-        });
-
-        perPageSelect.addEventListener('change', function() {
-            currentPage = 1;
-            render();
-        });
-
-        // Delete modal
-        document.querySelectorAll('.ct-delete-trigger').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const id = this.getAttribute('data-id');
-                const name = this.getAttribute('data-name');
-                document.getElementById('ctDeleteName').textContent = '"' + name + '"';
-                document.getElementById('ctDeleteConfirm').href = '<?= base_url("index.php/admin/category/delete/") ?>' + id;
-                document.getElementById('ctDeleteModal').classList.add('show');
-            });
-        });
-
-        window.ctCloseDeleteModal = function() {
-            document.getElementById('ctDeleteModal').classList.remove('show');
-        };
-
-        document.getElementById('ctDeleteModal').addEventListener('click', function(e) {
-            if (e.target === this) ctCloseDeleteModal();
-        });
-
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') ctCloseDeleteModal();
-        });
-
-        render();
-    })();
-</script>

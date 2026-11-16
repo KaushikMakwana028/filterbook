@@ -76,8 +76,10 @@ class Dashboard extends CI_Controller
             'active_admins' => (int) $this->db->where('role', 2)->where('isActive', 1)->count_all_results('users'),
             'total_orders' => (int) $this->db->count_all_results('orders'),
             'total_complaints' => (int) $this->db->count_all_results('complaint'),
-            'active_plans' => (int) $this->db->where('status', 'active')->count_all_results('user_subscriptions'),
-            'trial_plans' => (int) $this->db->where('status', 'trial')->count_all_results('user_subscriptions'),
+            // 'active_plans' => (int) $this->db->where('status', 'active')->count_all_results('user_subscriptions'),
+            // 'trial_plans' => (int) $this->db->where('status', 'trial')->count_all_results('user_subscriptions'),
+            'active_plans' => 0,
+            'trial_plans' => 0,
         ];
 
         $this->load->view('super_admin/header', $data);
@@ -290,6 +292,8 @@ class Dashboard extends CI_Controller
 
     public function plan()
     {
+        redirect(site_url('super-admin/dashboard'));
+        /*
         $data = $this->baseViewData();
         $data['active_super_page'] = 'plan_manage';
         $data['plans'] = $this->Plan_model->get_plan_catalog_for_manage();
@@ -297,10 +301,13 @@ class Dashboard extends CI_Controller
         $this->load->view('super_admin/header', $data);
         $this->load->view('super_admin/plan_manage_view', $data);
         $this->load->view('super_admin/footer', $data);
+        */
     }
 
     public function update_plan_catalog()
     {
+        redirect(site_url('super-admin/dashboard'));
+        /*
         if ($this->input->method(true) !== 'POST') {
             show_404();
         }
@@ -321,6 +328,7 @@ class Dashboard extends CI_Controller
         }
 
         redirect(site_url('super-admin/plan'));
+        */
     }
 
     public function toggle_admin_status($id = 0)

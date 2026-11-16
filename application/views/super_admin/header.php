@@ -31,6 +31,10 @@ if (!empty($user_data->profile_image)) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="<?= base_url('assets/images/app icon.png') ?>" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/plugins/simplebar/css/simplebar.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css') ?>" rel="stylesheet">
     <link href="<?= base_url('assets/plugins/metismenu/css/metisMenu.min.css') ?>" rel="stylesheet">
@@ -44,6 +48,7 @@ if (!empty($user_data->profile_image)) {
     <link rel="stylesheet" href="<?= base_url('assets/sass/dark-theme.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sass/semi-dark.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/sass/bordered-theme.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/filterbook-theme.css') ?>?v=<?= time() ?>">
     <title>Filter Book - Super Admin</title>
     <style>
         .logo-icon {
@@ -111,7 +116,7 @@ if (!empty($user_data->profile_image)) {
                 </li>
 
                 <!-- Plan Manage -->
-                <li class="<?= $activeSuperPage === 'plan_manage' ? 'mm-active' : ''; ?>">
+                <!-- <li class="<?= $activeSuperPage === 'plan_manage' ? 'mm-active' : ''; ?>">
                     <a href="<?= site_url('super-admin/plan'); ?>"
                         class="menu-link <?= $activeSuperPage === 'plan_manage' ? 'active' : ''; ?>">
 
@@ -121,7 +126,7 @@ if (!empty($user_data->profile_image)) {
 
                         <div class="menu-title">Plan Manage</div>
                     </a>
-                </li>
+                </li> -->
 
                 <!-- Logout -->
                 <li>

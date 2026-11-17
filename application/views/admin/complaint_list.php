@@ -203,7 +203,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .cml-grid {
-                grid-template-columns: 2fr 1.6fr 1.6fr 1.8fr 1.3fr 110px;
+                grid-template-columns: 2.2fr 1.8fr 1.8fr 2fr 1.4fr;
             }
 
             /* Complaint Rows */
@@ -214,10 +214,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .cml-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .cml-row:last-child {
                 border-bottom: 0;
@@ -317,33 +319,36 @@
                 white-space: nowrap;
             }
 
-            /* Status Dropdown */
-            .cml-status-select {
-                padding: 5px 12px;
+            /* Status Badge Pill */
+            .cml-status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 14px;
                 border-radius: 999px;
                 font-size: 12px;
                 font-weight: 600;
-                border: 1px solid var(--line);
-                background: var(--card);
-                cursor: pointer;
-                outline: none;
+                line-height: 1;
                 font-family: inherit;
-                transition: all 0.15s ease;
+                width: fit-content;
             }
-            .cml-status-select.pending {
+            .cml-status-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+            .cml-status-pill.pending {
                 background: rgba(245, 158, 11, 0.12);
                 color: #f59e0b;
-                border-color: rgba(245, 158, 11, 0.3);
             }
-            .cml-status-select.approved {
+            .cml-status-pill.approved {
                 background: rgba(16, 185, 129, 0.12);
                 color: #10b981;
-                border-color: rgba(16, 185, 129, 0.3);
             }
-            .cml-status-select.reject {
+            .cml-status-pill.reject {
                 background: rgba(239, 68, 68, 0.12);
                 color: #ef4444;
-                border-color: rgba(239, 68, 68, 0.3);
             }
 
             /* Action Buttons */
@@ -519,21 +524,19 @@
                     padding: 16px;
                     min-height: 0;
                     gap: 12px;
-                    grid-template-columns: 1fr auto;
+                    grid-template-columns: 1fr;
                     grid-template-areas:
-                        "who acts"
-                        "mob mob"
-                        "prod issue"
-                        "status status";
+                        "who"
+                        "mob"
+                        "prod"
+                        "issue"
+                        "status";
                 }
                 .cml-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .cml-who {
                     grid-area: who;
-                }
-                .cml-acts {
-                    grid-area: acts;
                 }
                 .cml-mob {
                     grid-area: mob;
@@ -633,7 +636,6 @@
                     <div>Product</div>
                     <div>Issue</div>
                     <div>Status</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- List Container -->
@@ -642,23 +644,29 @@
                         <?php foreach ($complaints as $index => $c):
                             $rawStatus = (int) $c->status;
                             $statusKey = 'approved';
+                            $statusLabel = 'Approved';
                             if ($rawStatus === 1) {
                                 $statusKey = 'pending';
+                                $statusLabel = 'Pending';
                             } elseif ($rawStatus === 3) {
                                 $statusKey = 'reject';
+                                $statusLabel = 'Rejected';
                             }
                             $trimmedName = trim($c->name ?? '');
                             $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'CP';
                             $color = $pastelColors[$c->id % count($pastelColors)];
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$c->mobile);
+                            $complaintViewUrl = site_url('admin/complaint/view/' . (int) $c->id);
                         ?>
                             <div class="cml-row cml-grid cml-item"
                                  data-id="<?= $c->id ?>"
+                                 data-href="<?= $complaintViewUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-product="<?= htmlspecialchars(strtolower((string)$c->product_name)) ?>"
                                  data-issue="<?= htmlspecialchars(strtolower((string)$c->issue)) ?>"
-                                 data-area="<?= htmlspecialchars(strtolower((string)$c->area)) ?>">
+                                 data-area="<?= htmlspecialchars(strtolower((string)$c->area)) ?>"
+                                 onclick="window.location='<?= $complaintViewUrl ?>'">
 
                                 <!-- Customer Cell -->
                                 <div class="cml-who">
@@ -675,7 +683,7 @@
                                     <span class="cml-mob-label">Contact</span>
                                     <i class="bi bi-telephone"></i>
                                     <?php if (!empty($c->mobile)): ?>
-                                        <a href="tel:<?= htmlspecialchars($c->mobile) ?>" title="Call Customer">
+                                        <a href="tel:<?= htmlspecialchars($c->mobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($c->mobile) ?>
                                         </a>
                                     <?php else: ?>
@@ -703,32 +711,13 @@
                                     </span>
                                 </div>
 
-                                <!-- Status Dropdown -->
+                                <!-- Status Badge Pill -->
                                 <div class="cml-grid-status">
                                     <span class="cml-mob-label">Status</span>
-                                    <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $c->id) ?>" style="margin: 0;">
-                                        <input type="hidden" name="redirect" value="list">
-                                        <select name="status" class="cml-status-select <?= $statusKey ?>" onchange="this.form.submit()">
-                                            <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                            <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
-                                            <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
-                                        </select>
-                                    </form>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="cml-acts">
-                                    <a href="<?= site_url('admin/complaint/view/' . (int) $c->id) ?>" class="cml-act-btn" title="View Details">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <?php if (!empty($cleanMobile)): ?>
-                                        <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="cml-act-btn wa" title="Chat on WhatsApp">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </a>
-                                    <?php endif; ?>
-                                    <a href="<?= site_url('admin/complaint/delete/' . (int) $c->id) ?>" class="cml-act-btn del" title="Delete Complaint" onclick="return confirm('Are you sure you want to delete this complaint?')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
+                                    <span class="cml-status-pill <?= $statusKey ?>">
+                                        <span class="cml-status-dot"></span>
+                                        <?= htmlspecialchars($statusLabel) ?>
+                                    </span>
                                 </div>
 
                             </div>

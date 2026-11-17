@@ -125,6 +125,42 @@ if (strlen($cleanMobile) > 10) {
         background: #ef4444;
         color: #ffffff !important;
     }
+    .sv-btn-wa {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .sv-btn-wa:hover {
+        background: #10b981;
+        color: #ffffff !important;
+    }
+    .sv-btn-call {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--tint);
+        color: var(--brand) !important;
+        border: 1px solid rgba(10, 155, 245, 0.25);
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .sv-btn-call:hover {
+        background: var(--brand);
+        color: #ffffff !important;
+    }
 
     /* ── Stat Cards ── */
     .sv-stats-row {
@@ -306,6 +342,60 @@ if (strlen($cleanMobile) > 10) {
         color: var(--brand);
         flex-shrink: 0;
     }
+
+    @media (max-width: 768px) {
+        .sv-head {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .sv-head-left {
+            width: 100%;
+            gap: 12px;
+        }
+        .sv-head-avatar {
+            width: 44px;
+            height: 44px;
+            font-size: 15px;
+        }
+        .sv-head-left h1 {
+            font-size: 21px;
+            margin: 0;
+            line-height: 1.25;
+        }
+        .sv-head-left p {
+            font-size: 12px;
+            margin: 2px 0 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sv-head-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .sv-head-actions > * {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            border-radius: 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .sv-btn-back {
+            grid-column: 1 / -1;
+            order: -1;
+        }
+        .sv-btn-del {
+            grid-column: 1 / -1;
+        }
+    }
 </style>
 
 <div class="sv-view-wrap">
@@ -319,14 +409,22 @@ if (strlen($cleanMobile) > 10) {
             </div>
         </div>
         <div class="sv-head-actions">
-            <a href="<?= site_url('admin/amc') ?>" class="sv-btn-back">
-                <i class="bi bi-arrow-left"></i> Back to AMC
-            </a>
             <a href="<?= site_url('admin/amc/edit/' . (int) $amc->id) ?>" class="sv-btn-edit">
                 <i class="bi bi-pencil"></i> Edit Contract
             </a>
+            <?php if (!empty($cleanMobile)): ?>
+                <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-btn-wa" title="WhatsApp Customer">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+                <a href="tel:<?= $cleanMobile ?>" class="sv-btn-call" title="Call Customer">
+                    <i class="bi bi-telephone"></i> Call
+                </a>
+            <?php endif; ?>
             <a href="<?= site_url('admin/amc/delete/' . (int) $amc->id) ?>" class="sv-btn-del" onclick="return confirm('Delete this contract?')">
                 <i class="bi bi-trash3"></i> Delete
+            </a>
+            <a href="<?= site_url('admin/amc') ?>" class="sv-btn-back">
+                <i class="bi bi-arrow-left"></i> Back to AMC
             </a>
         </div>
     </div>

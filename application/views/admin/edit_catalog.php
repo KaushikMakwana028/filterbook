@@ -113,6 +113,17 @@
         color: var(--primary) !important;
     }
 
+    [data-theme="dark"] .edit-del-btn {
+        background: rgba(239, 68, 68, 0.15) !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+        color: #f87171 !important;
+    }
+
+    [data-theme="dark"] .edit-del-btn:hover {
+        background: #ef4444 !important;
+        color: #ffffff !important;
+    }
+
     [data-theme="dark"] .edit-breadcrumb a,
     [data-theme="dark"] .edit-breadcrumb .sep {
         color: var(--text-tertiary) !important;
@@ -305,6 +316,31 @@
     }
 
     .edit-back-btn i {
+        font-size: 18px;
+    }
+
+    .edit-del-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.08);
+        border: 1.5px solid rgba(239, 68, 68, 0.25);
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .edit-del-btn:hover {
+        background: #ef4444;
+        color: #ffffff !important;
+        border-color: #ef4444;
+    }
+
+    .edit-del-btn i {
         font-size: 18px;
     }
 
@@ -1004,9 +1040,14 @@ $publicCatalogUrl = site_url('publiccatalog/view/' . $adminSession);
                     <p>Update the details of <strong><?= htmlspecialchars($product->name) ?></strong></p>
                 </div>
             </div>
-            <a href="<?= site_url('admin/catalog') ?>" class="edit-back-btn">
-                <i class="bx bx-arrow-back"></i> Back to Catalog
-            </a>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="edit-del-btn" onclick="return confirm('Are you sure you want to delete this product?')">
+                    <i class="bx bx-trash"></i> Delete
+                </a>
+                <a href="<?= site_url('admin/catalog') ?>" class="edit-back-btn">
+                    <i class="bx bx-arrow-back"></i> Back to Catalog
+                </a>
+            </div>
         </div>
 
         <!-- Form -->
@@ -1140,6 +1181,9 @@ $publicCatalogUrl = site_url('publiccatalog/view/' . $adminSession);
                                 All changes are saved securely
                             </div>
                             <div class="edit-actions-right">
+                                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="btn-cancel" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);" onclick="return confirm('Are you sure you want to delete this product?')">
+                                    <i class="bx bx-trash"></i> Delete
+                                </a>
                                 <a href="<?= site_url('admin/catalog') ?>" class="btn-cancel">
                                     <i class="bx bx-x"></i> Cancel
                                 </a>

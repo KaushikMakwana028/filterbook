@@ -315,7 +315,8 @@ $amcTotal = max(1, $total_amc);
                     ?>
                         <div class="cl" tabindex="0" 
                              aria-label="<?= $mName ?>: Revenue ₹<?= number_format($rVal, 0) ?>, Orders <?= $oVal ?>"
-                             data-s="<?= $sPct ?>" data-b="<?= $bPct ?>">
+                             data-s="<?= $sPct ?>" data-b="<?= $bPct ?>"
+                             style="--col-idx: <?= $idx ?>;">
                             <span class="tip">₹<?= number_format($rVal, 0) ?> (<?= $oVal ?>)</span>
                             <div class="b" style="height: <?= $bPct ?>%;"></div>
                             <div class="s" style="height: <?= $sPct ?>%;"></div>
@@ -507,27 +508,27 @@ $amcTotal = max(1, $total_amc);
             </div>
             <div class="qa" id="qa">
                 <a href="<?= site_url('admin/orders/new_order') ?>" class="qb">
-                    <i class="bi bi-person-plus"></i>
+                    <span class="qb-ico"><i class="bi bi-person-plus"></i></span>
                     <span>Add customer</span>
                 </a>
                 <a href="<?= site_url('admin/orders/new_order') ?>" class="qb">
-                    <i class="bi bi-bag-plus"></i>
+                    <span class="qb-ico"><i class="bi bi-bag-plus"></i></span>
                     <span>New order</span>
                 </a>
                 <a href="<?= site_url('admin/complaint') ?>" class="qb">
-                    <i class="bi bi-headset"></i>
+                    <span class="qb-ico"><i class="bi bi-headset"></i></span>
                     <span>Log complaint</span>
                 </a>
                 <a href="<?= site_url('admin/service') ?>" class="qb">
-                    <i class="bi bi-calendar-plus"></i>
+                    <span class="qb-ico"><i class="bi bi-calendar-plus"></i></span>
                     <span>Schedule service</span>
                 </a>
                 <a href="<?= site_url('admin/product/add') ?>" class="qb">
-                    <i class="bi bi-box-seam"></i>
+                    <span class="qb-ico"><i class="bi bi-box-seam"></i></span>
                     <span>Add product</span>
                 </a>
                 <a href="<?= site_url('admin/amc/add') ?>" class="qb">
-                    <i class="bi bi-shield-plus"></i>
+                    <span class="qb-ico"><i class="bi bi-shield-plus"></i></span>
                     <span>New AMC</span>
                 </a>
             </div>

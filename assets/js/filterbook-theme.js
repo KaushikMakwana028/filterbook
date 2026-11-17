@@ -6,6 +6,8 @@
 (function () {
 	"use strict";
 
+	document.documentElement.classList.add("js");
+
 	const $ = (s, r = document) => r.querySelector(s);
 	const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -114,7 +116,7 @@
 		const t0 = performance.now();
 		const out = (v) => (el.dataset.fmt ? inr(v) : v.toFixed(dec));
 		(function tick(t) {
-			const p = Math.min((t - t0) / 1400, 1);
+			const p = Math.min((t - t0) / 1800, 1);
 			el.textContent = out(to * (1 - Math.pow(1 - p, 3)));
 			if (p < 1) requestAnimationFrame(tick);
 		})(t0);
@@ -130,7 +132,7 @@
 				() => {
 					b.style.width = b.dataset.w + "%";
 				},
-				300 + i * 100,
+				350 + i * 120,
 			);
 		});
 		$$("circle[data-len]", el).forEach((c) => {
@@ -153,10 +155,18 @@
 				() => {
 					const s = $(".s", col);
 					const b = $(".b", col);
-					if (s && col.dataset.s) s.style.height = col.dataset.s + "%";
-					if (b && col.dataset.b) b.style.height = col.dataset.b + "%";
+					if (s) {
+						s.style.animation = "none";
+						s.offsetHeight;
+						s.style.animation = "";
+					}
+					if (b) {
+						b.style.animation = "none";
+						b.offsetHeight;
+						b.style.animation = "";
+					}
 				},
-				250 + i * 90,
+				i * 60,
 			);
 		});
 	}
@@ -167,7 +177,7 @@
 		$$(sel, root).forEach((el, i) => el.style.setProperty("--n", i));
 	stagger(
 		document,
-		".side .brand, .side .sfind, .menu > *, .side .jb, .side .me",
+		".side .brand, .menu > *, .side .jb, .side .me",
 	);
 	$$(".rise").forEach((card) => {
 		[".tc", ".md", ".cat", ".tbl tbody tr", ".lg2 div", ".sc"].forEach((s) =>

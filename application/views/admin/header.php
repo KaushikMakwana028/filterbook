@@ -22,8 +22,9 @@ if (!isset($profile) || !is_object($profile)) {
     $profile = $user_data;
 }
 
-$headerProfileImage = base_url('assets/images/avatars/avatar-2.png');
-if (!empty($user_data->profile_image)) {
+$defaultAvatar = base_url('assets/images/avatars/default-avatar.svg');
+$headerProfileImage = $defaultAvatar;
+if (!empty($user_data->profile_image) && strpos($user_data->profile_image, 'user.png') === false) {
     $headerProfilePath = FCPATH . ltrim($user_data->profile_image, '/\\');
     if (file_exists($headerProfilePath)) {
         $headerProfileImage = base_url($user_data->profile_image) . '?v=' . filemtime($headerProfilePath);
@@ -181,11 +182,6 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                 </button>
             </a>
 
-            <div class="sfind" onclick="document.getElementById('gs')?.focus()">
-                <i class="bi bi-search"></i>Search
-                <span class="kbd">⌘K</span>
-            </div>
-
             <nav class="menu" aria-label="Main navigation">
                 <div class="lbl">MAIN</div>
                 <a href="<?= site_url('admin/dashboard') ?>" <?= $isDashboardMenu ? 'aria-current="page"' : '' ?>>
@@ -241,11 +237,7 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                     </small>
                 </div> -->
                 <div class="me" id="userProfileTrigger" title="Account options">
-                    <?php if (!empty($user_data->profile_image) && file_exists(FCPATH . ltrim($user_data->profile_image, '/\\'))): ?>
-                        <img src="<?= $headerProfileImage ?>" alt="Avatar" class="av" style="object-fit:cover;">
-                    <?php else: ?>
-                        <div class="av a0"><?= $userInitials ?></div>
-                    <?php endif; ?>
+                    <img src="<?= $headerProfileImage ?>" alt="Avatar" class="av" style="object-fit:cover;">
                     <div>
                         <b><?= htmlspecialchars($userName) ?></b>
                         <small><?= htmlspecialchars($storeName) ?></small>
@@ -255,7 +247,7 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                     <!-- Profile Popup -->
                     <div class="user-dropdown-pane" id="userDropdownPane">
                         <a href="<?= site_url('admin/profile') ?>"><i class="bi bi-person"></i> Profile</a>
-                        <a href="<?= base_url('change_password') ?>"><i class="bi bi-lock"></i> Change Password</a>
+                        <!-- <a href="<?= base_url('change_password') ?>"><i class="bi bi-lock"></i> Change Password</a> -->
                         <a href="<?= site_url('publiccatalog/view/' . $adminId) ?>" target="_blank"><i class="bi bi-qr-code"></i> Public Catalog</a>
                         <hr>
                         <a href="<?= site_url('admin/login/logout') ?>" class="danger-link"><i class="bi bi-box-arrow-right"></i> Log out</a>
@@ -271,11 +263,6 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                     <i class="bi bi-list fs-5"></i>
                 </button>
                 <span class="crumb">Filter Book <i class="bi bi-chevron-right xs mx-1"></i><b><?= htmlspecialchars($crumbTitle) ?></b></span>
-                <label class="tsearch">
-                    <i class="bi bi-search"></i>
-                    <input id="gs" placeholder="Search customer, order, complaint…" aria-label="Search">
-                    <span class="kbd">⌘K</span>
-                </label>
                 <button class="chip d-none d-sm-inline-flex" type="button" aria-label="Date range">
                     <i class="bi bi-calendar3"></i>
                     <span id="today"><?= date('j M Y') ?></span>

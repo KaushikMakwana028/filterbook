@@ -11,9 +11,9 @@
         rel="stylesheet">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --primary-light: #eef2ff;
+            --primary: #0a9bf5;
+            --primary-dark: #0284c7;
+            --primary-light: #f0f8ff;
             --success: #10b981;
             --success-dark: #059669;
             --whatsapp: #25d366;

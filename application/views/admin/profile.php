@@ -1,7 +1,16 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
 
 <?php
-$profileImage = !empty($user->profile_image) ? base_url($user->profile_image) : base_url('assets/images/icons/user.png');
+$defaultAvatar = base_url('assets/images/avatars/default-avatar.svg');
+$profileImage = $defaultAvatar;
+if (!empty($user->profile_image) && strpos($user->profile_image, 'user.png') === false) {
+    $userImgPath = FCPATH . ltrim($user->profile_image, '/\\');
+    if (file_exists($userImgPath)) {
+        $profileImage = base_url($user->profile_image) . '?v=' . filemtime($userImgPath);
+    } else {
+        $profileImage = base_url($user->profile_image);
+    }
+}
 $displayMobile = preg_replace('/\D+/', '', (string) ($user->mobile ?? ''));
 if (strlen($displayMobile) > 10) {
     $displayMobile = substr($displayMobile, -10);

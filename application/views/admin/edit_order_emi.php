@@ -1,823 +1,664 @@
+<?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+
+<?php
+$paid_count = 0;
+$pending_count = 0;
+foreach ($emis as $e) {
+    if ((string)$e->status === '1' || strtolower((string)$e->status) === 'paid')
+        $paid_count++;
+    else
+        $pending_count++;
+}
+$total_emis = count($emis);
+$progress = $total_emis > 0 ? round(($paid_count / $total_emis) * 100) : 0;
+?>
+
 <style>
-    /* ══════════════════════════════════════
-   Full Width Fix
-══════════════════════════════════════ */
-    .emi-edit-wrapper {
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
+    /* ══════ Edit EMI Order · Filter Book Theme ══════ */
+    .eo-view-wrap {
+        padding: 4px 0 32px 0;
+        font-family: var(--font, 'Poppins', sans-serif);
+        color: var(--ink);
     }
 
-    .emi-card {
-        max-width: 900px;
-        margin: 0 auto 25px !important;
+    /* ── Page Header ── */
+    .eo-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
     }
-
-    /* ══════════════════════════════════════
-   DARK THEME — Edit EMI Order Page
-══════════════════════════════════════ */
-
-    /* Main cards */
-    [data-theme="dark"] .emi-card {
-        background: var(--bg-secondary) !important;
-        box-shadow: none !important;
+    .eo-head-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
     }
-
-    /* Summary cards */
-    [data-theme="dark"] .summary-card {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
-    }
-
-    [data-theme="dark"] .summary-card:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-value {
-        color: var(--text-primary) !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-label {
-        color: var(--text-tertiary) !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-icon.blue {
-        background: rgba(99, 102, 241, 0.15) !important;
-        color: var(--primary) !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-icon.green {
-        background: rgba(16, 185, 129, 0.12) !important;
-        color: #34d399 !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-icon.orange {
-        background: rgba(245, 158, 11, 0.12) !important;
-        color: #fbbf24 !important;
-    }
-
-    [data-theme="dark"] .summary-card .s-icon.purple {
-        background: rgba(139, 92, 246, 0.12) !important;
-        color: #a78bfa !important;
-    }
-
-    /* Form fields */
-    [data-theme="dark"] .form-group label {
-        color: var(--text-secondary) !important;
-    }
-
-    [data-theme="dark"] .form-group .form-control {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
-        color: var(--text-primary) !important;
-    }
-
-    [data-theme="dark"] .form-group .form-control:focus {
-        background: var(--bg-secondary) !important;
-        border-color: var(--primary) !important;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
-    }
-
-    [data-theme="dark"] .form-group .form-control::placeholder {
-        color: var(--text-tertiary) !important;
-    }
-
-    [data-theme="dark"] .form-group .input-icon-wrap i {
-        color: var(--primary) !important;
-    }
-
-    /* Divider */
-    [data-theme="dark"] .divider {
-        background: linear-gradient(to right, transparent, var(--border-color), transparent) !important;
-    }
-
-    /* EMI table header */
-    [data-theme="dark"] .emi-table-header h4 {
-        color: var(--text-primary) !important;
-    }
-
-    /* Progress */
-    [data-theme="dark"] .progress-info {
-        color: var(--text-secondary) !important;
-    }
-
-    [data-theme="dark"] .progress-bar-track {
-        background: var(--bg-tertiary) !important;
-    }
-
-    /* EMI table */
-    [data-theme="dark"] .emi-table-wrap {
-        border-color: var(--border-color) !important;
-    }
-
-    [data-theme="dark"] .emi-table thead {
-        background: var(--bg-tertiary) !important;
-    }
-
-    [data-theme="dark"] .emi-table thead th {
-        color: var(--text-secondary) !important;
-        border-color: var(--border-color) !important;
-    }
-
-    [data-theme="dark"] .emi-table tbody tr:hover {
-        background: var(--bg-tertiary) !important;
-    }
-
-    [data-theme="dark"] .emi-table tbody tr:not(:last-child) td {
-        border-color: var(--border-color) !important;
-    }
-
-    [data-theme="dark"] .emi-table tbody td {
-        color: var(--text-secondary) !important;
-    }
-
-    [data-theme="dark"] .emi-date-cell {
-        color: var(--text-secondary) !important;
-    }
-
-    [data-theme="dark"] .emi-table tbody td strong {
-        color: var(--text-primary) !important;
-    }
-
-    /* Empty state */
-    [data-theme="dark"] .empty-emi {
-        color: var(--text-tertiary) !important;
-    }
-
-    /* Buttons */
-    [data-theme="dark"] .btn-cancel {
-        background: var(--bg-tertiary) !important;
-        border-color: var(--border-color) !important;
-        color: var(--text-secondary) !important;
-    }
-
-    [data-theme="dark"] .btn-cancel:hover {
-        background: var(--bg-primary) !important;
-        color: var(--text-primary) !important;
-    }
-
-    /* Badges */
-    [data-theme="dark"] .emi-badge.paid {
-        background: rgba(16, 185, 129, 0.12) !important;
-        color: #34d399 !important;
-    }
-
-    [data-theme="dark"] .emi-badge.pending {
-        background: rgba(239, 68, 68, 0.1) !important;
-        color: #fca5a5 !important;
-    }
-
-    [data-theme="dark"] .status-chip.paid {
-        background: rgba(16, 185, 129, 0.12) !important;
-        color: #34d399 !important;
-    }
-
-    [data-theme="dark"] .status-chip.pending {
-        background: rgba(245, 158, 11, 0.12) !important;
-        color: #fbbf24 !important;
-    }
-
-    .emi-edit-wrapper {
-        max-width: 900px;
-        margin: 30px auto;
-        padding: 0 15px;
-    }
-
-    .emi-card {
-        background: #ffffff;
-        border-radius: 16px;
-        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
-        overflow: hidden;
-        margin-bottom: 25px;
-    }
-
-    .emi-card-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 24px 30px;
-        color: #fff;
-    }
-
-    .emi-card-header h3 {
-        margin: 0;
+    .eo-head-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--brand, #0a9bf5) 0%, var(--link, #1a7fe0) 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-size: 22px;
         font-weight: 700;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(10, 155, 245, 0.25);
+    }
+    .eo-head-left h1 {
+        font-size: clamp(22px, 3.5vw, 26px);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        margin: 0 0 4px 0;
+    }
+    .eo-head-left p {
+        color: var(--mut);
+        font-size: 13.5px;
+        margin: 0;
+    }
+    .eo-head-actions {
         display: flex;
         align-items: center;
         gap: 10px;
+        flex-wrap: wrap;
     }
-
-    .emi-card-header p {
-        margin: 5px 0 0;
-        font-size: 14px;
-        opacity: 0.85;
-    }
-
-    .emi-card-body {
-        padding: 30px;
-    }
-
-    .form-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-    }
-
-    .form-grid .full-width {
-        grid-column: 1 / -1;
-    }
-
-    .form-group {
-        position: relative;
-    }
-
-    .form-group label {
-        display: block;
-        font-size: 13px;
+    .eo-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        color: var(--ink) !important;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-size: 13.5px;
         font-weight: 600;
-        color: #4a5568;
-        margin-bottom: 6px;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .eo-btn-back:hover {
+        background: var(--soft);
+        color: var(--brand) !important;
+        border-color: var(--brand);
+    }
+
+    /* ── Stats Preview Row ── */
+    .eo-stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+        width: 100%;
+    }
+    .eo-stat-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--sh);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .eo-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(10, 155, 245, 0.08);
+    }
+    .eo-stat-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--mut);
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .eo-stat-val {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .eo-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .eo-stat-icon.blue { background: rgba(10, 155, 245, 0.1); color: var(--brand); }
+    .eo-stat-icon.purple { background: rgba(139, 92, 246, 0.1); color: #8b5cf6; }
+    .eo-stat-icon.green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .eo-stat-icon.amber { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+
+    /* ── Main Form Cards ── */
+    .eo-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--sh);
+        overflow: hidden;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+    .eo-card-header {
+        padding: 20px 26px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .eo-card-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .eo-card-header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--tint);
+        color: var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+    .eo-card-header h3 {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+    .eo-card-header p {
+        margin: 2px 0 0 0;
+        font-size: 12.5px;
+        color: var(--mut);
+    }
+    .eo-badge-emi {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(139, 92, 246, 0.1);
+        color: #8b5cf6;
+        border: 1px solid rgba(139, 92, 246, 0.2);
     }
 
-    .form-group .input-icon-wrap {
+    /* ── Form Body & Fields ── */
+    .eo-form-body {
+        padding: 28px;
+    }
+    .eo-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+    .eo-field.full {
+        grid-column: 1 / -1;
+    }
+    .eo-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+    .eo-label i {
+        color: var(--mut);
+        font-size: 15px;
+    }
+    .eo-label .req {
+        color: var(--red, #ef4444);
+        font-weight: 700;
+    }
+    .eo-input-wrap {
         position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
     }
-
-    .form-group .input-icon-wrap i {
+    .eo-input-wrap i.field-icon,
+    .eo-input-wrap span.field-icon {
         position: absolute;
         left: 14px;
         top: 50%;
         transform: translateY(-50%);
-        color: #667eea;
+        color: var(--mut);
         font-size: 16px;
-    }
-
-    .form-group .form-control {
-        width: 100%;
-        padding: 12px 14px 12px 42px;
-        border: 2px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 15px;
-        color: #2d3748;
-        background: #f7fafc;
-        transition: all 0.3s ease;
-        outline: none;
-        box-sizing: border-box;
-    }
-
-    .form-group .form-control:focus {
-        border-color: #667eea;
-        background: #fff;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
-    }
-
-    .form-group .form-control:hover {
-        border-color: #cbd5e0;
-    }
-
-    .divider {
-        height: 1px;
-        background: linear-gradient(to right, transparent, #e2e8f0, transparent);
-        margin: 30px 0;
-    }
-
-    /* EMI Table Section */
-    .emi-table-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
-
-    .emi-table-header h4 {
-        margin: 0;
-        font-size: 18px;
         font-weight: 700;
-        color: #2d3748;
-        display: flex;
-        align-items: center;
-        gap: 8px;
+        pointer-events: none;
+        z-index: 5;
     }
-
-    .emi-summary-badges {
-        display: flex;
-        gap: 10px;
-    }
-
-    .emi-badge {
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    .emi-badge.paid {
-        background: #c6f6d5;
-        color: #22543d;
-    }
-
-    .emi-badge.pending {
-        background: #fed7d7;
-        color: #9b2c2c;
-    }
-
-    .emi-table-wrap {
+    .eo-input {
+        width: 100%;
+        height: 46px;
+        padding: 10px 14px 10px 48px !important;
+        background: var(--card);
+        border: 1.5px solid var(--line);
         border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid #e2e8f0;
+        font-size: 13.5px;
+        font-family: inherit;
+        color: var(--ink);
+        transition: all 0.2s ease;
+        outline: none;
+    }
+    .eo-input:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(10, 155, 245, 0.15);
+    }
+    .eo-input::placeholder {
+        color: var(--mut);
+        opacity: 0.7;
     }
 
-    .emi-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-    }
-
-    .emi-table thead {
-        background: linear-gradient(135deg, #edf2f7, #e2e8f0);
-    }
-
-    .emi-table thead th {
-        padding: 14px 18px;
-        text-align: left;
-        font-weight: 700;
-        color: #4a5568;
-        text-transform: uppercase;
-        font-size: 12px;
-        letter-spacing: 0.8px;
-        border-bottom: 2px solid #cbd5e0;
-    }
-
-    .emi-table tbody tr {
-        transition: background 0.2s ease;
-    }
-
-    .emi-table tbody tr:hover {
-        background: #f7fafc;
-    }
-
-    .emi-table tbody tr:not(:last-child) td {
-        border-bottom: 1px solid #edf2f7;
-    }
-
-    .emi-table tbody td {
-        padding: 14px 18px;
-        color: #2d3748;
-    }
-
-    .emi-number-cell {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        background: linear-gradient(135deg, #667eea, #764ba2);
-        color: #fff;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 13px;
-    }
-
-    .emi-date-cell {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #4a5568;
-        font-weight: 500;
-    }
-
-    .emi-date-cell i {
-        color: #a0aec0;
-    }
-
-    .status-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .status-chip.paid {
-        background: linear-gradient(135deg, #c6f6d5, #9ae6b4);
-        color: #22543d;
-    }
-
-    .status-chip.pending {
-        background: linear-gradient(135deg, #fefcbf, #fbd38d);
-        color: #975a16;
-    }
-
-    .status-chip i {
-        font-size: 12px;
-    }
-
-    /* Progress Bar */
-    .emi-progress-section {
+    /* ── Progress Section ── */
+    .eo-progress-wrap {
         margin-bottom: 20px;
     }
-
-    .progress-info {
+    .eo-progress-info {
         display: flex;
+        align-items: center;
         justify-content: space-between;
         margin-bottom: 8px;
         font-size: 13px;
         font-weight: 600;
-        color: #4a5568;
+        color: var(--ink);
     }
-
-    .progress-bar-track {
+    .eo-progress-bar {
         width: 100%;
-        height: 10px;
-        background: #e2e8f0;
-        border-radius: 10px;
+        height: 8px;
+        background: var(--soft);
+        border-radius: 999px;
         overflow: hidden;
     }
-
-    .progress-bar-fill {
+    .eo-progress-fill {
         height: 100%;
-        background: linear-gradient(135deg, #48bb78, #38a169);
-        border-radius: 10px;
+        background: linear-gradient(90deg, #0aa0f6, #10b981);
+        border-radius: 999px;
         transition: width 0.6s ease;
     }
 
-    /* Action Buttons */
-    .form-actions {
-        display: flex;
-        gap: 12px;
-        justify-content: flex-end;
-        margin-top: 30px;
+    /* ── EMI Schedule Table ── */
+    .eo-table-wrap {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
     }
-
-    .btn-update {
-        padding: 14px 36px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: #fff;
-        border: none;
-        border-radius: 10px;
-        font-size: 15px;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    .eo-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
     }
-
-    .btn-update:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
-    }
-
-    .btn-update:active {
-        transform: translateY(0);
-    }
-
-    .btn-cancel {
-        padding: 14px 28px;
-        background: #fff;
-        color: #4a5568;
-        border: 2px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 15px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .btn-cancel:hover {
-        background: #f7fafc;
-        border-color: #cbd5e0;
-    }
-
-    /* Summary Cards */
-    .summary-cards {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 25px;
-    }
-
-    .summary-card {
-        background: #f7fafc;
-        border-radius: 12px;
-        padding: 16px 18px;
-        border: 1px solid #e2e8f0;
-        text-align: center;
-        transition: all 0.3s ease;
-    }
-
-    .summary-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-    }
-
-    .summary-card .s-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        margin-bottom: 8px;
-    }
-
-    .summary-card .s-icon.blue {
-        background: #ebf4ff;
-        color: #667eea;
-    }
-
-    .summary-card .s-icon.green {
-        background: #c6f6d5;
-        color: #38a169;
-    }
-
-    .summary-card .s-icon.orange {
-        background: #fefcbf;
-        color: #d69e2e;
-    }
-
-    .summary-card .s-icon.purple {
-        background: #e9d8fd;
-        color: #805ad5;
-    }
-
-    .summary-card .s-value {
-        font-size: 20px;
-        font-weight: 800;
-        color: #2d3748;
-        margin-bottom: 2px;
-    }
-
-    .summary-card .s-label {
+    .eo-table th {
+        background: var(--soft);
+        padding: 12px 18px;
         font-size: 12px;
-        color: #a0aec0;
-        font-weight: 600;
+        font-weight: 700;
+        color: var(--mut);
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+    }
+    .eo-table td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+    }
+    .eo-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .eo-table tbody tr:hover {
+        background: var(--soft);
+    }
+    .eo-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .eo-pill.paid {
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+    }
+    .eo-pill.pending {
+        background: rgba(245, 158, 11, 0.12);
+        color: #f59e0b;
     }
 
-    /* Empty State */
-    .empty-emi {
-        text-align: center;
-        padding: 40px;
-        color: #a0aec0;
+    /* ── Card Footer Actions ── */
+    .eo-card-footer {
+        padding: 20px 28px;
+        background: var(--soft);
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .eo-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        color: var(--ink) !important;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .eo-btn-cancel:hover {
+        background: var(--line);
+        color: var(--ink) !important;
+    }
+    .eo-btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--btn);
+        color: #ffffff !important;
+        border: 0;
+        border-radius: 12px;
+        padding: 10px 24px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(10, 155, 245, 0.28);
+        transition: all 0.15s ease;
+    }
+    .eo-btn-save:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(10, 155, 245, 0.38);
     }
 
-    .empty-emi i {
-        font-size: 48px;
-        margin-bottom: 10px;
+    /* Dark Mode fine-tuning */
+    [data-theme="dark"] .eo-card-footer {
+        background: rgba(255, 255, 255, 0.02);
     }
 
-    /* Responsive */
     @media (max-width: 768px) {
-        .form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .summary-cards {
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .form-actions {
+        .eo-head {
             flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            margin-bottom: 18px;
         }
-
-        .btn-update,
-        .btn-cancel {
+        .eo-head-actions {
+            width: 100%;
+        }
+        .eo-btn-back {
+            width: 100%;
             justify-content: center;
         }
-
-        .emi-summary-badges {
-            display: none;
-        }
-
-        .emi-table-header {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .summary-cards {
+        .eo-grid {
             grid-template-columns: 1fr;
         }
-
-        .emi-card-body {
-            padding: 20px;
+        .eo-card-footer {
+            flex-direction: column-reverse;
         }
-
-        .emi-card-header {
-            padding: 20px;
+        .eo-btn-cancel,
+        .eo-btn-save {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
 
-<!-- Font Awesome CDN (if not already included) -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<div class="page-wrapper">
-    <div class="page-content">
-        <div class="emi-edit-wrapper">
-
-            <form method="post" action="<?= base_url('index.php/admin/orders/update_order_emi') ?>">
-                <input type="hidden" name="id" value="<?= $order->id ?>">
-
-                <!-- Order Details Card -->
-                <div class="emi-card">
-                    <div class="emi-card-header">
-                        <h3><i class="fas fa-credit-card"></i> Edit EMI Order</h3>
-                        <p>Update order details and manage EMI schedule</p>
-                    </div>
-                    <div class="emi-card-body">
-
-                        <!-- Summary Cards -->
-                        <div class="summary-cards">
-                            <div class="summary-card">
-                                <div class="s-icon blue"><i class="fas fa-rupee-sign"></i></div>
-                                <div class="s-value">₹<?= number_format((float) $order->price) ?></div>
-                                <div class="s-label">Total Price</div>
-                            </div>
-                            <div class="summary-card">
-                                <div class="s-icon green"><i class="fas fa-hand-holding-usd"></i></div>
-                                <div class="s-value">₹<?= number_format((float) $order->down_payment, 2) ?>
-                                </div>
-                                <div class="s-label">Down Payment</div>
-                            </div>
-                            <div class="summary-card">
-                                <div class="s-icon orange"><i class="fas fa-calendar-check"></i></div>
-                                <div class="s-value">₹<?= number_format((float) $order->emi_amount, 2) ?></div>
-                                <div class="s-label">Per EMI</div>
-                            </div>
-                            <div class="summary-card">
-                                <div class="s-icon purple"><i class="fas fa-clock"></i></div>
-                                <div class="s-value"><?= $order->emi_duration ?></div>
-                                <div class="s-label">Months</div>
-                            </div>
-                        </div>
-
-                        <!-- Form Fields -->
-                        <div class="form-grid">
-                            <div class="form-group full-width">
-                                <label>Product Name</label>
-                                <div class="input-icon-wrap">
-                                    <i class="fas fa-box"></i>
-                                    <input type="text" name="product_name" value="<?= $order->product_name ?>"
-                                        class="form-control" placeholder="Enter product name">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Total Price (₹)</label>
-                                <div class="input-icon-wrap">
-                                    <i class="fas fa-rupee-sign"></i>
-                                    <input type="number" name="price" value="<?= $order->price ?>" class="form-control"
-                                        placeholder="0.00">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Down Payment (₹)</label>
-                                <div class="input-icon-wrap">
-                                    <i class="fas fa-hand-holding-usd"></i>
-                                    <input type="number" name="down_payment" value="<?= $order->down_payment ?>"
-                                        class="form-control" placeholder="0.00">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>EMI Amount (₹)</label>
-                                <div class="input-icon-wrap">
-                                    <i class="fas fa-money-bill-wave"></i>
-                                    <input type="number" name="emi_amount" value="<?= $order->emi_amount ?>"
-                                        class="form-control" placeholder="0.00">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Total Months</label>
-                                <div class="input-icon-wrap">
-                                    <i class="fas fa-calendar-alt"></i>
-                                    <input type="number" name="emi_duration" value="<?= $order->emi_duration ?>"
-                                        class="form-control" placeholder="0">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- EMI Schedule Card -->
-                <div class="emi-card">
-                    <div class="emi-card-body">
-
-                        <?php
-                        $paid_count = 0;
-                        $pending_count = 0;
-                        foreach ($emis as $e) {
-                            if ($e->status == 1)
-                                $paid_count++;
-                            else
-                                $pending_count++;
-                        }
-                        $total_emis = count($emis);
-                        $progress = $total_emis > 0 ? round(($paid_count / $total_emis) * 100) : 0;
-                        ?>
-
-                        <div class="emi-table-header">
-                            <h4><i class="fas fa-calendar-alt"></i> EMI Schedule</h4>
-                            <div class="emi-summary-badges">
-                                <span class="emi-badge paid"><i class="fas fa-check-circle"></i> <?= $paid_count ?>
-                                    Paid</span>
-                                <span class="emi-badge pending"><i class="fas fa-hourglass-half"></i>
-                                    <?= $pending_count ?> Pending</span>
-                            </div>
-                        </div>
-
-                        <!-- Progress Bar -->
-                        <div class="emi-progress-section">
-                            <div class="progress-info">
-                                <span>Payment Progress</span>
-                                <span><?= $progress ?>% Complete</span>
-                            </div>
-                            <div class="progress-bar-track">
-                                <div class="progress-bar-fill" style="width: <?= $progress ?>%"></div>
-                            </div>
-                        </div>
-
-                        <?php if ($total_emis > 0): ?>
-                            <div class="emi-table-wrap">
-                                <table class="emi-table">
-                                    <thead>
-                                        <tr>
-                                            <th>EMI #</th>
-                                            <th>Due Date</th>
-                                            <th>Amount</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($emis as $e): ?>
-                                            <tr>
-                                                <td>
-                                                    <span class="emi-number-cell"><?= $e->emi_number ?></span>
-                                                </td>
-                                                <td>
-                                                    <span class="emi-date-cell">
-                                                        <i class="far fa-calendar"></i>
-                                                        <?= date('d M Y', strtotime($e->emi_date)) ?>
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <strong>₹<?= number_format((float) $order->emi_amount, 2) ?></strong>
-                                                </td>
-                                                <td>
-                                                    <?php if ($e->status == 1): ?>
-                                                        <span class="status-chip paid">
-                                                            <i class="fas fa-check-circle"></i> Paid
-                                                        </span>
-                                                    <?php else: ?>
-                                                        <span class="status-chip pending">
-                                                            <i class="fas fa-hourglass-half"></i> Pending
-                                                        </span>
-                                                    <?php endif; ?>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php else: ?>
-                            <div class="empty-emi">
-                                <i class="far fa-calendar-times"></i>
-                                <p>No EMI records found for this order.</p>
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Action Buttons -->
-                        <div class="form-actions">
-                            <a href="<?= base_url('admin/orders/order_list') ?>" class="btn-cancel">
-                                <i class="fas fa-arrow-left"></i> Back
-                            </a>
-                            <button type="submit" class="btn-update">
-                                <i class="fas fa-save"></i> Update EMI Order
-                            </button>
-                        </div>
-
-                    </div>
-                </div>
-
-            </form>
-
+<div class="eo-view-wrap">
+    <!-- ═══ Page Header ═══ -->
+    <div class="eo-head">
+        <div class="eo-head-left">
+            <div class="eo-head-avatar">
+                <i class="bi bi-credit-card-2-front"></i>
+            </div>
+            <div>
+                <h1>Edit EMI Order</h1>
+                <p>Order #<?= (int) $order->id ?> &bull; Update order details and manage installment schedule</p>
+            </div>
+        </div>
+        <div class="eo-head-actions">
+            <a href="<?= site_url('admin/orders/view/' . $order->id) ?>" class="eo-btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Order
+            </a>
         </div>
     </div>
+
+    <!-- ═══ Live Preview Stat Cards ═══ -->
+    <div class="eo-stats-row">
+        <div class="eo-stat-card">
+            <div>
+                <div class="eo-stat-label">Total Price</div>
+                <div class="eo-stat-val">₹<?= number_format((float) $order->price, 2) ?></div>
+            </div>
+            <div class="eo-stat-icon blue">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+        </div>
+        <div class="eo-stat-card">
+            <div>
+                <div class="eo-stat-label">Down Payment</div>
+                <div class="eo-stat-val">₹<?= number_format((float) $order->down_payment, 2) ?></div>
+            </div>
+            <div class="eo-stat-icon green">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+        <div class="eo-stat-card">
+            <div>
+                <div class="eo-stat-label">Monthly EMI</div>
+                <div class="eo-stat-val">₹<?= number_format((float) $order->emi_amount, 2) ?></div>
+            </div>
+            <div class="eo-stat-icon amber">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+        </div>
+        <div class="eo-stat-card">
+            <div>
+                <div class="eo-stat-label">Duration</div>
+                <div class="eo-stat-val"><?= (int) $order->emi_duration ?> Months</div>
+            </div>
+            <div class="eo-stat-icon purple">
+                <i class="bi bi-clock-history"></i>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="<?= site_url('admin/orders/update_order_emi') ?>">
+        <input type="hidden" name="id" value="<?= (int) $order->id ?>">
+
+        <!-- ═══ Edit Order Card ═══ -->
+        <div class="eo-card">
+            <div class="eo-card-header">
+                <div class="eo-card-header-left">
+                    <div class="eo-card-header-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <div>
+                        <h3>Order Details</h3>
+                        <p>Modify the product specification and installment terms</p>
+                    </div>
+                </div>
+                <span class="eo-badge-emi">
+                    <i class="bi bi-credit-card-2-front"></i> EMI Plan
+                </span>
+            </div>
+
+            <div class="eo-form-body">
+                <div class="eo-grid">
+                    <!-- Product Name -->
+                    <div class="eo-field full">
+                        <label class="eo-label" for="productName">
+                            <i class="bi bi-box-seam"></i> Product Name <span class="req">*</span>
+                        </label>
+                        <div class="eo-input-wrap">
+                            <i class="bi bi-box-seam field-icon"></i>
+                            <input type="text" id="productName" name="product_name" class="eo-input"
+                                value="<?= htmlspecialchars($order->product_name) ?>"
+                                placeholder="Enter product name" required>
+                        </div>
+                    </div>
+
+                    <!-- Total Price -->
+                    <div class="eo-field">
+                        <label class="eo-label" for="orderPrice">
+                            <i class="bi bi-currency-rupee"></i> Total Price (₹) <span class="req">*</span>
+                        </label>
+                        <div class="eo-input-wrap">
+                            <span class="field-icon">₹</span>
+                            <input type="number" id="orderPrice" name="price" class="eo-input"
+                                value="<?= htmlspecialchars($order->price) ?>"
+                                placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <!-- Down Payment -->
+                    <div class="eo-field">
+                        <label class="eo-label" for="downPayment">
+                            <i class="bi bi-wallet2"></i> Down Payment (₹)
+                        </label>
+                        <div class="eo-input-wrap">
+                            <span class="field-icon">₹</span>
+                            <input type="number" id="downPayment" name="down_payment" class="eo-input"
+                                value="<?= htmlspecialchars($order->down_payment) ?>"
+                                placeholder="0.00" min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <!-- EMI Amount -->
+                    <div class="eo-field">
+                        <label class="eo-label" for="emiAmount">
+                            <i class="bi bi-cash-stack"></i> Monthly EMI Amount (₹) <span class="req">*</span>
+                        </label>
+                        <div class="eo-input-wrap">
+                            <span class="field-icon">₹</span>
+                            <input type="number" id="emiAmount" name="emi_amount" class="eo-input"
+                                value="<?= htmlspecialchars($order->emi_amount) ?>"
+                                placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <!-- Total Months -->
+                    <div class="eo-field">
+                        <label class="eo-label" for="emiDuration">
+                            <i class="bi bi-calendar3"></i> Total Months <span class="req">*</span>
+                        </label>
+                        <div class="eo-input-wrap">
+                            <i class="bi bi-clock field-icon"></i>
+                            <input type="number" id="emiDuration" name="emi_duration" class="eo-input"
+                                value="<?= htmlspecialchars($order->emi_duration) ?>"
+                                placeholder="e.g. 6, 12, 24" min="1" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ EMI Schedule Card ═══ -->
+        <div class="eo-card">
+            <div class="eo-card-header">
+                <div class="eo-card-header-left">
+                    <div class="eo-card-header-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <h3>EMI Schedule</h3>
+                        <p>Track payment status across all installments</p>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <span class="eo-pill paid"><i class="bi bi-check-circle-fill"></i> <?= $paid_count ?> Paid</span>
+                    <span class="eo-pill pending"><i class="bi bi-hourglass-split"></i> <?= $pending_count ?> Pending</span>
+                </div>
+            </div>
+
+            <div class="eo-form-body">
+                <!-- Progress Bar -->
+                <div class="eo-progress-wrap">
+                    <div class="eo-progress-info">
+                        <span>Payment Progress</span>
+                        <span><?= $progress ?>% Complete</span>
+                    </div>
+                    <div class="eo-progress-bar">
+                        <div class="eo-progress-fill" style="width: <?= $progress ?>%;"></div>
+                    </div>
+                </div>
+
+                <?php if ($total_emis > 0): ?>
+                    <div class="eo-table-wrap">
+                        <table class="eo-table">
+                            <thead>
+                                <tr>
+                                    <th>EMI #</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($emis as $e): ?>
+                                    <tr>
+                                        <td><strong>#<?= htmlspecialchars($e->emi_number) ?></strong></td>
+                                        <td>
+                                            <i class="bi bi-calendar3 me-1 text-muted"></i>
+                                            <?= !empty($e->emi_date) ? date('d M Y', strtotime($e->emi_date)) : '—' ?>
+                                        </td>
+                                        <td><strong>₹<?= number_format((float) ($e->amount ?? $order->emi_amount), 2) ?></strong></td>
+                                        <td>
+                                            <?php if ((string)$e->status === '1' || strtolower((string)$e->status) === 'paid'): ?>
+                                                <span class="eo-pill paid"><i class="bi bi-check-circle-fill"></i> Paid</span>
+                                            <?php else: ?>
+                                                <span class="eo-pill pending"><i class="bi bi-clock"></i> Pending</span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <div style="text-align: center; padding: 32px; color: var(--mut);">
+                        <i class="bi bi-calendar-x" style="font-size: 36px; display: block; margin-bottom: 8px;"></i>
+                        <p style="margin: 0;">No EMI installment records generated yet.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="eo-card-footer">
+                <a href="<?= site_url('admin/orders/view/' . $order->id) ?>" class="eo-btn-cancel">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+                <button type="submit" class="eo-btn-save" onclick="return confirm('Are you sure you want to update this EMI order?')">
+                    <i class="bi bi-check2-circle"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </form>
 </div>

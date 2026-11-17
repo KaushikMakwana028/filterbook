@@ -227,7 +227,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .cl-grid {
-                grid-template-columns: 2.2fr 1.5fr 2fr 1.2fr 130px;
+                grid-template-columns: 2.5fr 1.8fr 2.5fr 1.4fr;
             }
 
             /* Customer Rows */
@@ -238,10 +238,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .cl-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .cl-row:last-child {
                 border-bottom: 0;
@@ -536,22 +538,18 @@
                     padding: 16px;
                     min-height: 0;
                     gap: 12px;
-                    grid-template-columns: 1fr auto;
+                    grid-template-columns: 1fr;
                     grid-template-areas:
-                        "who acts"
-                        "mob mob"
-                        "addr addr"
-                        "ord ord";
+                        "who"
+                        "mob"
+                        "addr"
+                        "ord";
                 }
                 .cl-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .cl-who {
                     grid-area: who;
-                }
-                .cl-acts {
-                    grid-area: acts;
-                    align-self: start;
                 }
                 .cl-mob {
                     grid-area: mob;
@@ -648,7 +646,6 @@
                     <div>Mobile</div>
                     <div>Address</div>
                     <div>Orders</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- Customer List Container -->
@@ -661,14 +658,17 @@
                             $orders = (int) ($customer->total_orders ?? 0);
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$customer->mobile);
                             $formattedCode = 'CUS-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
+                            $customerDetailUrl = site_url('admin/orders/customer/' . $customer->id);
                         ?>
                             <div class="cl-row cl-grid cl-item"
                                  data-id="<?= $customer->id ?>"
+                                 data-href="<?= $customerDetailUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-address="<?= htmlspecialchars(strtolower((string)$customer->address)) ?>"
                                  data-code="<?= strtolower($formattedCode) ?>"
-                                 data-orders="<?= $orders ?>">
+                                 data-orders="<?= $orders ?>"
+                                 onclick="window.location='<?= $customerDetailUrl ?>'">
 
                                 <!-- Customer Info Cell -->
                                 <div class="cl-who">
@@ -685,7 +685,7 @@
                                     <span class="cl-mob-label">Mobile</span>
                                     <i class="bi bi-telephone"></i>
                                     <?php if (!empty($customer->mobile)): ?>
-                                        <a href="tel:<?= htmlspecialchars($customer->mobile) ?>" title="Call Customer">
+                                        <a href="tel:<?= htmlspecialchars($customer->mobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($customer->mobile) ?>
                                         </a>
                                     <?php else: ?>
@@ -703,40 +703,11 @@
                                 <!-- Orders Pill Cell -->
                                 <div class="cl-ord">
                                     <span class="cl-mob-label">Order History</span>
-                                    <a href="<?= site_url('admin/orders/customer/' . $customer->id) ?>"
-                                       class="cl-badge <?= $orders > 0 ? ($orders >= 5 ? 'vip' : '') : 'zero' ?>"
+                                    <span class="cl-badge <?= $orders > 0 ? ($orders >= 5 ? 'vip' : '') : 'zero' ?>"
                                        title="View customer orders">
                                         <span class="cl-badge-dot"></span>
                                         <?= $orders ?> <?= $orders === 1 ? 'order' : 'orders' ?>
-                                    </a>
-                                </div>
-
-                                <!-- Actions Cell -->
-                                <div class="cl-acts">
-                                    <a href="<?= site_url('admin/orders/customer/' . $customer->id) ?>"
-                                       class="cl-act-btn"
-                                       title="View Orders">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <?php if (!empty($cleanMobile)): ?>
-                                        <a href="https://wa.me/91<?= $cleanMobile ?>"
-                                           target="_blank"
-                                           class="cl-act-btn wa"
-                                           title="Chat on WhatsApp">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </a>
-                                    <?php endif; ?>
-                                    <a href="<?= site_url('admin/orders/edit_customer/' . $customer->id) ?>"
-                                       class="cl-act-btn"
-                                       title="Edit Customer">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="<?= site_url('admin/orders/delete_customer/' . $customer->id) ?>"
-                                       class="cl-act-btn del"
-                                       title="Delete Customer"
-                                       onclick="return confirm('Are you sure you want to delete <?= htmlspecialchars(addslashes($trimmedName)) ?> and all associated records?')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
+                                    </span>
                                 </div>
 
                             </div>

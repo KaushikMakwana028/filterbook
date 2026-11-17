@@ -226,7 +226,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .pl-grid {
-                grid-template-columns: 2fr 1.5fr 1.4fr 1.1fr 1fr 1.3fr 110px;
+                grid-template-columns: 2.3fr 1.6fr 1.5fr 1.1fr 1fr 1.4fr;
             }
 
             /* Rows */
@@ -237,10 +237,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .pl-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .pl-row:last-child {
                 border-bottom: 0;
@@ -499,21 +501,20 @@
                     padding: 16px;
                     min-height: 0;
                     gap: 12px;
-                    grid-template-columns: 1fr auto;
+                    grid-template-columns: 1fr;
                     grid-template-areas:
-                        "who acts"
-                        "cat brand"
-                        "unit qty"
-                        "price price";
+                        "who"
+                        "cat"
+                        "brand"
+                        "unit"
+                        "qty"
+                        "price";
                 }
                 .pl-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .pl-who {
                     grid-area: who;
-                }
-                .pl-acts {
-                    grid-area: acts;
                 }
                 .pl-cat {
                     grid-area: cat;
@@ -627,7 +628,6 @@
                     <div>Unit</div>
                     <div>Qty</div>
                     <div>Price</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- List Container -->
@@ -638,13 +638,16 @@
                             $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'PR';
                             $color = $pastelColors[$row->id % count($pastelColors)];
                             $displayPrice = ($row->sell_price !== null && $row->sell_price > 0) ? (float) $row->sell_price : (float) ($row->purchase_price ?? 0);
+                            $productEditUrl = site_url('admin/product/edit/' . (int) $row->id);
                         ?>
                             <div class="pl-row pl-grid pl-item"
                                  data-id="<?= $row->id ?>"
+                                 data-href="<?= $productEditUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-category="<?= htmlspecialchars(strtolower((string)$row->category_name)) ?>"
                                  data-brand="<?= htmlspecialchars(strtolower((string)$row->brand)) ?>"
-                                 data-price="<?= $displayPrice ?>">
+                                 data-price="<?= $displayPrice ?>"
+                                 onclick="window.location='<?= $productEditUrl ?>'">
 
                                 <!-- Product Cell -->
                                 <div class="pl-who">
@@ -687,16 +690,6 @@
                                 <div class="pl-price">
                                     <span class="pl-mob-label">Price</span>
                                     ₹<?= number_format($displayPrice, 2) ?>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="pl-acts">
-                                    <a href="<?= site_url('admin/product/edit/' . (int) $row->id) ?>" class="pl-act-btn" title="Edit Product">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="<?= site_url('admin/product/delete/' . (int) $row->id) ?>" class="pl-act-btn del" title="Delete Product" onclick="return confirm('Are you sure you want to delete this product?')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
                                 </div>
 
                             </div>

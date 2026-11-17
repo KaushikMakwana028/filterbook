@@ -226,7 +226,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .ctl-grid {
-                grid-template-columns: 2.2fr 1.6fr 1.6fr 1.4fr 110px;
+                grid-template-columns: 2.5fr 1.8fr 2fr 1.8fr;
             }
 
             /* Rows */
@@ -237,10 +237,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .ctl-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .ctl-row:last-child {
                 border-bottom: 0;
@@ -482,19 +484,17 @@
                     padding: 16px;
                     min-height: 0;
                     gap: 12px;
-                    grid-template-columns: 1fr auto;
+                    grid-template-columns: 1fr;
                     grid-template-areas:
-                        "who acts"
-                        "prod user";
+                        "who"
+                        "prod"
+                        "user";
                 }
                 .ctl-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .ctl-who {
                     grid-area: who;
-                }
-                .ctl-acts {
-                    grid-area: acts;
                 }
                 .ctl-prod-badge {
                     grid-area: prod;
@@ -592,7 +592,6 @@
                     <div>Products</div>
                     <div>Added By</div>
                     <div>Date Created</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- List Container -->
@@ -603,11 +602,14 @@
                             $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'CT';
                             $color = $pastelColors[$row->id % count($pastelColors)];
                             $prodCount = (int) ($row->product_count ?? 0);
+                            $categoryEditUrl = site_url('admin/category/edit/' . (int) $row->id);
                         ?>
                             <div class="ctl-row ctl-grid ctl-item"
                                  data-id="<?= $row->id ?>"
+                                 data-href="<?= $categoryEditUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
-                                 data-products="<?= $prodCount ?>">
+                                 data-products="<?= $prodCount ?>"
+                                 onclick="window.location='<?= $categoryEditUrl ?>'">
 
                                 <!-- Category Cell -->
                                 <div class="ctl-who">
@@ -639,16 +641,6 @@
                                     <span class="ctl-mob-label">Date</span>
                                     <i class="bi bi-calendar3"></i>
                                     <span><?= !empty($row->created_at) ? date('d M Y', strtotime($row->created_at)) : date('d M Y') ?></span>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="ctl-acts">
-                                    <a href="<?= site_url('admin/category/edit/' . (int) $row->id) ?>" class="ctl-act-btn" title="Edit Category">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="<?= site_url('admin/category/delete/' . (int) $row->id) ?>" class="ctl-act-btn del" title="Delete Category" onclick="return confirm('Are you sure you want to delete this category?')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
                                 </div>
 
                             </div>

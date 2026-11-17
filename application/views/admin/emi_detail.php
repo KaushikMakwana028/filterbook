@@ -88,6 +88,42 @@ if (strlen($cleanMobile) > 10) {
         color: var(--brand) !important;
         border-color: var(--brand);
     }
+    .sv-btn-wa {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .sv-btn-wa:hover {
+        background: #10b981;
+        color: #ffffff !important;
+    }
+    .sv-btn-call {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--tint);
+        color: var(--brand) !important;
+        border: 1px solid rgba(10, 155, 245, 0.25);
+        border-radius: 12px;
+        padding: 9px 18px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .sv-btn-call:hover {
+        background: var(--brand);
+        color: #ffffff !important;
+    }
     .sv-btn-done-lg {
         display: inline-flex;
         align-items: center;
@@ -265,6 +301,57 @@ if (strlen($cleanMobile) > 10) {
         border-radius: 50%;
         background: currentColor;
     }
+
+    @media (max-width: 768px) {
+        .sv-head {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .sv-head-left {
+            width: 100%;
+            gap: 12px;
+        }
+        .sv-head-avatar {
+            width: 44px;
+            height: 44px;
+            font-size: 15px;
+        }
+        .sv-head-left h1 {
+            font-size: 21px;
+            margin: 0;
+            line-height: 1.25;
+        }
+        .sv-head-left p {
+            font-size: 12px;
+            margin: 2px 0 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sv-head-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .sv-head-actions > * {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            border-radius: 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .sv-btn-back {
+            grid-column: 1 / -1;
+            order: -1;
+        }
+    }
 </style>
 
 <div class="sv-view-wrap">
@@ -281,6 +368,14 @@ if (strlen($cleanMobile) > 10) {
             <?php if (!$isPaid): ?>
                 <a href="<?= site_url('admin/emi/mark_paid/' . $emi->id) ?>" class="sv-btn-done-lg" onclick="return confirm('Mark this EMI as paid?')">
                     <i class="bi bi-check2-circle"></i> Mark Paid
+                </a>
+            <?php endif; ?>
+            <?php if (!empty($cleanMobile)): ?>
+                <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-btn-wa" title="WhatsApp Customer">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+                <a href="tel:<?= $cleanMobile ?>" class="sv-btn-call" title="Call Customer">
+                    <i class="bi bi-telephone-fill"></i> Call
                 </a>
             <?php endif; ?>
             <a href="<?= site_url('admin/orders/order_list') ?>" class="sv-btn-back">

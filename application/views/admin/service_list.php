@@ -236,7 +236,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .sv-grid {
-                grid-template-columns: 2fr 1.4fr 1.6fr 100px 1.4fr 1.1fr 100px;
+                grid-template-columns: 2.2fr 1.5fr 1.8fr 110px 1.5fr 1.2fr;
             }
 
             /* Service Rows */
@@ -247,10 +247,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .sv-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .sv-row:last-child {
                 border-bottom: 0;
@@ -557,19 +559,16 @@
                     gap: 12px;
                     grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who acts"
+                        "who who"
                         "mob mob"
                         "prod svc"
                         "date status";
                 }
                 .sv-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .sv-who {
                     grid-area: who;
-                }
-                .sv-acts {
-                    grid-area: acts;
                 }
                 .sv-mob {
                     grid-area: mob;
@@ -706,7 +705,6 @@
                     <div>Service #</div>
                     <div>Service Date</div>
                     <div>Status</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- List Container -->
@@ -723,15 +721,18 @@
                             $color = $pastelColors[($s->customer_id ?? $s->id) % count($pastelColors)];
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$s->customer_mobile);
                             $svcNumber = isset($s->service_number) ? (int) $s->service_number : 1;
+                            $serviceViewUrl = site_url('admin/service/view/' . (int) $s->id);
                         ?>
                             <div class="sv-row sv-grid sv-item"
                                  data-id="<?= $s->id ?>"
+                                 data-href="<?= $serviceViewUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-product="<?= htmlspecialchars(strtolower((string)$s->product_name)) ?>"
                                  data-date="<?= $serviceDateTs ?>"
                                  data-month="<?= $monthVal ?>"
-                                 data-status="<?= $statusKey ?>">
+                                 data-status="<?= $statusKey ?>"
+                                 onclick="window.location='<?= $serviceViewUrl ?>'">
 
                                 <!-- Customer Cell -->
                                 <div class="sv-who">
@@ -748,7 +749,7 @@
                                     <span class="sv-mob-label">Mobile</span>
                                     <i class="bi bi-telephone"></i>
                                     <?php if (!empty($s->customer_mobile)): ?>
-                                        <a href="tel:<?= htmlspecialchars($s->customer_mobile) ?>" title="Call Customer">
+                                        <a href="tel:<?= htmlspecialchars($s->customer_mobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($s->customer_mobile) ?>
                                         </a>
                                     <?php else: ?>
@@ -785,18 +786,6 @@
                                         <span class="sv-badge-dot"></span>
                                         <?= $statusLabel ?>
                                     </span>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="sv-acts">
-                                    <a href="<?= site_url('admin/service/view/' . (int) $s->id) ?>" class="sv-act-btn" title="View Service">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <?php if (!empty($cleanMobile)): ?>
-                                        <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-act-btn wa" title="Chat on WhatsApp">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </a>
-                                    <?php endif; ?>
                                 </div>
 
                             </div>

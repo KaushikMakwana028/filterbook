@@ -227,7 +227,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .ol-grid {
-                grid-template-columns: 1.1fr 1.8fr 1.4fr 1.6fr 1.2fr 1.2fr 1.1fr 130px;
+                grid-template-columns: 1.2fr 2fr 1.5fr 1.8fr 1.4fr 1.3fr 1.2fr;
             }
 
             /* Order Rows */
@@ -238,10 +238,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .ol-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .ol-row:last-child {
                 border-bottom: 0;
@@ -554,10 +556,10 @@
                         "id pay"
                         "cust cust"
                         "prod date"
-                        "price acts";
+                        "price price";
                 }
                 .ol-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .ol-grid-id {
                     grid-area: id;
@@ -583,9 +585,6 @@
                     grid-area: price;
                     font-size: 18px;
                     align-self: center;
-                }
-                .ol-acts {
-                    grid-area: acts;
                 }
                 .ol-mob-label {
                     display: block;
@@ -682,7 +681,6 @@
                     <div>Purchase Date</div>
                     <div>Price</div>
                     <div>Payment</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- Orders List Container -->
@@ -695,15 +693,18 @@
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$o->mobile);
                             $formattedCode = 'ORD-' . str_pad($o->id, 5, '0', STR_PAD_LEFT);
                             $orderPrice = (float) ($o->price ?? 0);
+                            $orderViewUrl = site_url('admin/orders/view/' . $o->id);
                         ?>
                             <div class="ol-row ol-grid ol-item"
                                  data-id="<?= $o->id ?>"
+                                 data-href="<?= $orderViewUrl ?>"
                                  data-oid="<?= strtolower($formattedCode) ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-product="<?= htmlspecialchars(strtolower((string)$o->product_name)) ?>"
                                  data-price="<?= $orderPrice ?>"
-                                 data-payment="cash">
+                                 data-payment="cash"
+                                 onclick="window.location='<?= $orderViewUrl ?>'">
 
                                 <!-- Order ID Cell -->
                                 <div class="ol-grid-id">
@@ -716,7 +717,7 @@
                                         <?= htmlspecialchars($initials) ?>
                                     </div>
                                     <div class="ol-cust-info">
-                                        <a href="<?= site_url('admin/orders/customer/' . $o->customer_id) ?>" class="ol-cust-name" title="View customer details">
+                                        <a href="<?= site_url('admin/orders/customer/' . $o->customer_id) ?>" class="ol-cust-name" title="View customer details" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($trimmedName ?: 'Unnamed Customer') ?>
                                         </a>
                                     </div>
@@ -727,7 +728,7 @@
                                     <span class="ol-mob-label">Mobile</span>
                                     <i class="bi bi-telephone"></i>
                                     <?php if (!empty($o->mobile)): ?>
-                                        <a href="tel:<?= htmlspecialchars($o->mobile) ?>" title="Call Customer">
+                                        <a href="tel:<?= htmlspecialchars($o->mobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($o->mobile) ?>
                                         </a>
                                     <?php else: ?>
@@ -761,34 +762,6 @@
                                     <span class="ol-pay-pill">
                                         <span class="ol-pay-dot"></span> Cash
                                     </span>
-                                </div>
-
-                                <!-- Actions Cell -->
-                                <div class="ol-acts">
-                                    <a href="<?= site_url('admin/orders/view/' . $o->id) ?>"
-                                       class="ol-act-btn"
-                                       title="View Order Details">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <?php if (!empty($cleanMobile)): ?>
-                                        <a href="https://wa.me/91<?= $cleanMobile ?>"
-                                           target="_blank"
-                                           class="ol-act-btn wa"
-                                           title="Chat on WhatsApp">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </a>
-                                    <?php endif; ?>
-                                    <a href="<?= site_url('admin/orders/edit/' . $o->id) ?>"
-                                       class="ol-act-btn"
-                                       title="Edit Order">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="<?= site_url('admin/orders/delete/' . $o->id) ?>"
-                                       class="ol-act-btn del"
-                                       title="Delete Order"
-                                       onclick="return confirm('Are you sure you want to delete order <?= $formattedCode ?>? This will also remove any linked services and EMI records.')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
                                 </div>
 
                             </div>

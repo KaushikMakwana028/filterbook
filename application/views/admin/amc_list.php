@@ -227,7 +227,7 @@
                 border-bottom: 1px solid var(--line);
             }
             .amc-grid {
-                grid-template-columns: 2fr 1.4fr 1.6fr 1.6fr 1.1fr 1fr 130px;
+                grid-template-columns: 2.2fr 1.5fr 1.8fr 1.8fr 1.2fr 1.1fr;
             }
 
             /* AMC Rows */
@@ -238,10 +238,12 @@
                 padding: 10px 20px;
                 min-height: 56px;
                 border-bottom: 1px solid var(--line);
-                transition: background 0.15s ease;
+                transition: all 0.15s ease;
+                cursor: pointer;
             }
             .amc-row:hover {
                 background: var(--soft);
+                transform: translateY(-1px);
             }
             .amc-row:last-child {
                 border-bottom: 0;
@@ -552,19 +554,16 @@
                     gap: 12px;
                     grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who acts"
+                        "who who"
                         "mob mob"
                         "prod date"
                         "val status";
                 }
                 .amc-row:hover {
-                    background: var(--card);
+                    background: var(--soft);
                 }
                 .amc-who {
                     grid-area: who;
-                }
-                .amc-acts {
-                    grid-area: acts;
                 }
                 .amc-mob {
                     grid-area: mob;
@@ -675,7 +674,6 @@
                     <div>Validity Period</div>
                     <div>Value</div>
                     <div>Status</div>
-                    <div style="text-align: right;">Actions</div>
                 </div>
 
                 <!-- List Container -->
@@ -690,13 +688,16 @@
                             $color = $pastelColors[$a->id % count($pastelColors)];
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$a->customer_mobile);
                             $amount = (float) ($a->amc_amount ?? 0);
+                            $amcViewUrl = site_url('admin/amc/view/' . (int) $a->id);
                         ?>
                             <div class="amc-row amc-grid amc-item"
                                  data-id="<?= $a->id ?>"
+                                 data-href="<?= $amcViewUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-product="<?= htmlspecialchars(strtolower((string)$a->product_name)) ?>"
-                                 data-status="<?= $isActive ? 'active' : 'expired' ?>">
+                                 data-status="<?= $isActive ? 'active' : 'expired' ?>"
+                                 onclick="window.location='<?= $amcViewUrl ?>'">
 
                                 <!-- Customer Cell -->
                                 <div class="amc-who">
@@ -713,7 +714,7 @@
                                     <span class="amc-mob-label">Mobile</span>
                                     <i class="bi bi-telephone"></i>
                                     <?php if (!empty($a->customer_mobile)): ?>
-                                        <a href="tel:<?= htmlspecialchars($a->customer_mobile) ?>" title="Call Customer">
+                                        <a href="tel:<?= htmlspecialchars($a->customer_mobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
                                             <?= htmlspecialchars($a->customer_mobile) ?>
                                         </a>
                                     <?php else: ?>
@@ -747,24 +748,6 @@
                                         <span class="amc-badge-dot"></span>
                                         <?= $isActive ? 'Active' : 'Expired' ?>
                                     </span>
-                                </div>
-
-                                <!-- Actions -->
-                                <div class="amc-acts">
-                                    <a href="<?= site_url('admin/amc/view/' . (int) $a->id) ?>" class="amc-act-btn" title="View Contract">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <?php if (!empty($cleanMobile)): ?>
-                                        <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="amc-act-btn wa" title="Chat on WhatsApp">
-                                            <i class="bi bi-whatsapp"></i>
-                                        </a>
-                                    <?php endif; ?>
-                                    <a href="<?= site_url('admin/amc/edit/' . (int) $a->id) ?>" class="amc-act-btn" title="Edit Contract">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="<?= site_url('admin/amc/delete/' . (int) $a->id) ?>" class="amc-act-btn del" title="Delete Contract" onclick="return confirm('Are you sure you want to delete this AMC contract?')">
-                                        <i class="bi bi-trash3"></i>
-                                    </a>
                                 </div>
 
                             </div>

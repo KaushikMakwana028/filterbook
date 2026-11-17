@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="avatarBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00b4f9"/>
+      <stop offset="50%" stop-color="#0a9bf5"/>
+      <stop offset="100%" stop-color="#1a7fe0"/>
+    </linearGradient>
+
+    <!-- Subtle Lighting Gradient -->
+    <linearGradient id="avatarHighlight" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- User Figure Gradient -->
+    <linearGradient id="userFigure" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2f1fd"/>
+    </linearGradient>
+
+    <!-- Filter for soft shadow -->
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#074e96" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Circular Base -->
+  <circle cx="128" cy="128" r="128" fill="url(#avatarBg)"/>
+
+  <!-- Top Lighting Accent -->
+  <circle cx="128" cy="128" r="128" fill="url(#avatarHighlight)"/>
+
+  <!-- User Silhouette with Shadow -->
+  <g filter="url(#softShadow)" fill="url(#userFigure)">
+    <!-- Head -->
+    <circle cx="128" cy="100" r="44"/>
+    
+    <!-- Torso / Shoulders -->
+    <path d="M56 218 C56 166, 88 152, 128 152 C168 152, 200 166, 200 218 C180 236, 155 248, 128 248 C101 248, 76 236, 56 218 Z"/>
+  </g>
+
+  <!-- Crisp Inner Rim Border -->
+  <circle cx="128" cy="128" r="126" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3"/>
+</svg>

@@ -1,683 +1,729 @@
+<?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+
+<?php
+$currentUnit = strtolower((string) ($product->unit ?? 'pcs'));
+$allowedUnits = [
+    'pcs' => ['name' => 'PCS', 'icon' => '📦', 'label' => 'Pieces'],
+    'box' => ['name' => 'BOX', 'icon' => '📋', 'label' => 'Boxes'],
+    'liter' => ['name' => 'LITER', 'icon' => '🧴', 'label' => 'Liters'],
+    'kg' => ['name' => 'KG', 'icon' => '⚖️', 'label' => 'Kilograms'],
+];
+if (!array_key_exists($currentUnit, $allowedUnits)) {
+    $currentUnit = 'pcs';
+}
+
+function getProductStockStatus($qty)
+{
+    $qty = (int) $qty;
+    if ($qty <= 0) return ['class' => 'out-of-stock', 'text' => 'Out of Stock', 'color' => '#ef4444', 'bg' => 'rgba(239, 68, 68, 0.12)'];
+    if ($qty <= 10) return ['class' => 'low-stock', 'text' => 'Low Stock', 'color' => '#f59e0b', 'bg' => 'rgba(245, 158, 11, 0.12)'];
+    return ['class' => 'in-stock', 'text' => 'In Stock', 'color' => '#10b981', 'bg' => 'rgba(16, 185, 129, 0.12)'];
+}
+$stockInfo = getProductStockStatus($product->quantity);
+?>
+
 <style>
-    /* ========== Design System Variables ========== */
-    :root {
-        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        --warning-gradient: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
-        --danger-gradient: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
-        --card-shadow: 0 15px 50px rgba(0, 0, 0, 0.08);
-        --card-hover-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
-        --border-radius-lg: 20px;
-        --border-radius-md: 14px;
-        --border-radius-sm: 10px;
-        --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    /* ══════ Edit Product · Filter Book Unified Theme ══════ */
+    .prd-view-wrap {
+        padding: 4px 0 32px 0;
+        font-family: var(--font, 'Poppins', sans-serif);
+        color: var(--ink);
+        width: 100%;
     }
 
-    /* ========== Animations ========== */
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(25px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    /* ── Page Header ── */
+    .prd-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
     }
 
-    @keyframes fadeInDown {
-        from {
-            opacity: 0;
-            transform: translateY(-15px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .prd-head-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
     }
 
-    @keyframes pulse-ring {
-        0% {
-            transform: scale(0.8);
-            opacity: 0.5;
-        }
-
-        100% {
-            transform: scale(1.2);
-            opacity: 0;
-        }
-    }
-
-    @keyframes shimmer {
-        0% {
-            background-position: -200% 0;
-        }
-
-        100% {
-            background-position: 200% 0;
-        }
-    }
-
-    /* ── Dark Theme Fix (FilterBook Theme Tokens) ── */
-    [data-theme="dark"] .product-card {
-        background: var(--card) !important;
-        border-color: var(--line) !important;
-        box-shadow: none !important;
-    }
-
-    [data-theme="dark"] .card-body-enhanced {
-        background: var(--card) !important;
-    }
-
-    [data-theme="dark"] .section-header {
-        border-color: var(--line) !important;
-    }
-
-    [data-theme="dark"] .section-header h6 {
-        color: var(--ink) !important;
-    }
-
-    [data-theme="dark"] .form-label-enhanced {
-        color: var(--ink) !important;
-    }
-
-    [data-theme="dark"] .form-control-enhanced,
-    [data-theme="dark"] .form-select-enhanced {
-        background: var(--soft) !important;
-        border-color: var(--line) !important;
-        color: var(--ink) !important;
-    }
-
-    [data-theme="dark"] .form-control-enhanced:focus,
-    [data-theme="dark"] .form-select-enhanced:focus {
-        background: var(--card) !important;
-        border-color: var(--brand) !important;
-    }
-
-    [data-theme="dark"] .form-control-enhanced::placeholder {
-        color: var(--mut) !important;
-    }
-
-    [data-theme="dark"] .info-card {
-        background: var(--soft) !important;
-        border-color: var(--line) !important;
-    }
-
-    [data-theme="dark"] .info-card-header h6 {
-        color: var(--ink) !important;
-    }
-
-    [data-theme="dark"] .info-card-body {
-        color: var(--mut) !important;
-    }
-
-    [data-theme="dark"] .btn-secondary-enhanced {
-        background: var(--soft) !important;
-        border-color: var(--line) !important;
-        color: var(--ink) !important;
-    }
-
-    [data-theme="dark"] .btn-secondary-enhanced:hover {
-        background: var(--tint) !important;
-        color: var(--brand) !important;
-    }
-
-    [data-theme="dark"] .form-actions {
-        border-color: var(--line) !important;
-    }
-
-    [data-theme="dark"] .back-link {
-        color: var(--mut) !important;
-    }
-
-    [data-theme="dark"] .breadcrumb-item a,
-    [data-theme="dark"] .breadcrumb-item.active {
-        color: var(--mut) !important;
-    }
-
-    [data-theme="dark"] .number-btn {
-        background: var(--soft) !important;
-        color: var(--mut) !important;
-    }
-
-    [data-theme="dark"] .number-btn:hover {
-        background: var(--brand) !important;
-        color: #fff !important;
-    }
-
-    [data-theme="dark"] .alert-enhanced.alert-success {
-        background: rgba(17, 153, 142, 0.1) !important;
-        color: #6ee7b7 !important;
-    }
-
-    [data-theme="dark"] .alert-enhanced.alert-danger {
-        background: rgba(235, 51, 73, 0.1) !important;
-        color: #fca5a5 !important;
-    }
-
-
-    /* ========== Breadcrumb ========== */
-    .page-breadcrumb {
-        animation: fadeInDown 0.5s ease;
-        margin-bottom: 1.5rem;
-    }
-
-    .breadcrumb-title {
-        font-size: 1.4rem;
+    .prd-head-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--brand, #0a9bf5) 0%, var(--link, #1a7fe0) 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
         font-weight: 700;
-        background: var(--primary-gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        position: relative;
-        padding-right: 15px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(10, 155, 245, 0.25);
     }
 
-    .breadcrumb-title::after {
-        content: '';
-        position: absolute;
-        bottom: -4px;
-        left: 0;
-        width: 35px;
-        height: 3px;
-        background: var(--primary-gradient);
-        border-radius: 2px;
+    .prd-head-left h1 {
+        font-size: clamp(22px, 3.5vw, 26px);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        color: var(--ink);
+        margin: 0 0 4px 0;
     }
 
-    .breadcrumb-item a {
-        color: #6c757d;
-        text-decoration: none;
-        transition: var(--transition-smooth);
-        font-weight: 500;
+    .prd-head-left p {
+        color: var(--mut);
+        font-size: 13.5px;
+        margin: 0;
     }
 
-    .breadcrumb-item a:hover {
-        color: #667eea;
+    .prd-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
     }
 
-    .breadcrumb-item.active {
-        color: #495057;
+    .prd-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        color: var(--ink) !important;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-size: 13.5px;
         font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
     }
 
-    /* ========== Flash Messages ========== */
-    .alert-enhanced {
-        border: none;
-        border-radius: var(--border-radius-md);
-        padding: 16px 20px;
-        margin-bottom: 1.5rem;
-        animation: fadeInUp 0.4s ease;
+    .prd-btn-back:hover {
+        background: var(--soft);
+        color: var(--brand) !important;
+        border-color: var(--brand);
+    }
+
+    /* ── Flash Alerts ── */
+    .prd-alert {
         display: flex;
         align-items: center;
         gap: 12px;
-        backdrop-filter: blur(10px);
+        padding: 14px 18px;
+        border-radius: 14px;
+        margin-bottom: 20px;
+        font-size: 13.5px;
+        font-weight: 500;
     }
 
-    .alert-enhanced.alert-success {
-        background: linear-gradient(135deg, rgba(17, 153, 142, 0.08) 0%, rgba(56, 239, 125, 0.08) 100%);
-        border-left: 4px solid #11998e;
-        color: #065f46;
+    .prd-alert.success {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        color: #10b981;
     }
 
-    .alert-enhanced.alert-danger {
-        background: linear-gradient(135deg, rgba(235, 51, 73, 0.08) 0%, rgba(244, 92, 67, 0.08) 100%);
-        border-left: 4px solid #eb3349;
-        color: #991b1b;
+    .prd-alert.error {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        color: #ef4444;
     }
 
-    .alert-icon {
+    .prd-alert .close-alert {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    /* ── Card Styles ── */
+    .prd-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--sh);
+        margin-bottom: 22px;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .prd-card-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .prd-card-head .h-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        background: var(--tint);
+        color: var(--brand);
+        flex-shrink: 0;
+    }
+
+    .prd-card-head h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0 0 2px;
+    }
+
+    .prd-card-head p {
+        font-size: 12.5px;
+        color: var(--mut);
+        margin: 0;
+    }
+
+    .head-right {
+        margin-left: auto;
+    }
+
+    .prd-id-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 20px;
+        background: var(--tint);
+        color: var(--brand);
+        border: 1px solid rgba(10, 155, 245, 0.2);
+    }
+
+    .prd-card-body {
+        padding: 24px;
+    }
+
+    /* ── Form Fields ── */
+    .prd-field {
+        margin-bottom: 20px;
+    }
+
+    .prd-field label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 8px;
+    }
+
+    .prd-field label i.li {
+        color: var(--brand);
+        font-size: 15px;
+    }
+
+    .prd-field label .req::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .prd-field label .opt {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--mut);
+        margin-left: 6px;
+    }
+
+    .iw {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .iw .fi {
+        position: absolute !important;
+        left: 14px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: var(--mut) !important;
+        font-size: 16px !important;
+        pointer-events: none !important;
+        z-index: 5 !important;
+    }
+
+    .iw input.fc,
+    .iw select.fs {
+        width: 100% !important;
+        height: 44px !important;
+        padding: 10px 16px 10px 48px !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--line) !important;
+        background: var(--card) !important;
+        color: var(--ink) !important;
+        font-size: 13.5px !important;
+        font-family: inherit;
+        outline: none !important;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .iw input.fc:focus,
+    .iw select.fs:focus {
+        border-color: var(--brand) !important;
+        box-shadow: 0 0 0 3px var(--tint) !important;
+    }
+
+    .iw .status-icon {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+        display: none;
+        z-index: 5;
+    }
+
+    .prd-field.is-valid .iw .valid-ico {
+        display: block;
+        color: #10b981;
+    }
+
+    .prd-field.is-invalid .iw .invalid-ico {
+        display: block;
+        color: #ef4444;
+    }
+
+    .prd-field.is-invalid .fc,
+    .prd-field.is-invalid .fs,
+    .prd-field.is-invalid .prd-price-input {
+        border-color: #ef4444 !important;
+    }
+
+    .inv-msg {
+        display: none;
+        font-size: 11.5px;
+        color: #ef4444;
+        margin-top: 5px;
+    }
+
+    .prd-field.is-invalid .inv-msg {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .prd-field-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 11.5px;
+        color: var(--mut);
+    }
+
+    .hint {
+        font-size: 11.5px;
+        color: var(--mut);
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* ── Unit Selection Cards ── */
+    .prd-units {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        max-width: 520px;
+    }
+
+    .prd-unit {
+        flex: 1 1 110px;
+        max-width: 125px;
+        min-width: 90px;
+        position: relative;
+        cursor: pointer;
+        margin: 0;
+        user-select: none;
+        display: block;
+    }
+
+    /* Hide native radio button completely to prevent rogue blue dot */
+    .prd-unit input[type="radio"] {
+        position: absolute !important;
+        opacity: 0 !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        pointer-events: none !important;
+        display: none !important;
+        visibility: hidden !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+    }
+
+    .prd-unit-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 10px;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: var(--ink);
+        transition: all 0.2s ease;
+        text-align: center;
+        gap: 4px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .prd-unit-inner .u-ico {
+        font-size: 24px;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .prd-unit-inner .u-name {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--ink);
+    }
+
+    .prd-unit-inner small {
+        font-size: 11px;
+        color: var(--mut);
+    }
+
+    .prd-unit .u-check {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.15s ease;
+    }
+
+    .prd-unit.active .prd-unit-inner {
+        border-color: var(--brand);
+        background: var(--tint);
+    }
+
+    .prd-unit.active .prd-unit-inner .u-name {
+        color: var(--brand);
+    }
+
+    .prd-unit.active .u-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* ── Price Inputs ── */
+    .prd-price-wrap {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+
+    .prd-price-symbol {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-right: none;
+        border-radius: 12px 0 0 12px;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .prd-price-input {
+        flex: 1;
+        height: 44px;
+        padding: 10px 14px !important;
+        border-radius: 0 12px 12px 0 !important;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .prd-price-input:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px var(--tint);
+    }
+
+    /* ── Stepper Input for Quantity ── */
+    .prd-stepper-wrap {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--card);
+        overflow: hidden;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .prd-stepper-wrap:focus-within {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px var(--tint);
+    }
+
+    .prd-stepper-btn {
+        width: 42px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--soft);
+        border: none;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 16px;
+        transition: background 0.15s;
+        flex-shrink: 0;
+    }
+
+    .prd-stepper-btn:hover {
+        background: var(--tint);
+        color: var(--brand);
+    }
+
+    .prd-stepper-input {
+        flex: 1;
+        height: 44px;
+        border: none !important;
+        background: transparent !important;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        outline: none !important;
+        padding: 0 8px;
+    }
+
+    /* ── Stock Status Badge ── */
+    .stock-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    /* ── Quick Stats ── */
+    .prd-quick-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .prd-quick-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .prd-quick-stat {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .prd-quick-stat .qs-icon {
         width: 36px;
         height: 36px;
         border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
-        font-size: 1.2rem;
+        font-size: 16px;
+        margin: 0 auto 8px;
+        background: var(--tint);
+        color: var(--brand);
     }
 
-    .alert-success .alert-icon {
-        background: var(--success-gradient);
-        color: #fff;
-    }
-
-    .alert-danger .alert-icon {
-        background: var(--danger-gradient);
-        color: #fff;
-    }
-
-    /* ========== Main Card ========== */
-    .product-card {
-        border: none;
-        border-radius: var(--border-radius-lg);
-        background: #fff;
-        box-shadow: var(--card-shadow);
-        overflow: hidden;
-        animation: fadeInUp 0.6s ease 0.1s both;
-        position: relative;
-    }
-
-    .product-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 6px;
-        background: var(--primary-gradient);
-    }
-
-    /* Card Header */
-    .card-header-enhanced {
-        background: var(--primary-gradient);
-        padding: 30px;
-        border: none;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .card-header-enhanced::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -10%;
-        width: 250px;
-        height: 250px;
-        background: rgba(255, 255, 255, 0.06);
-        border-radius: 50%;
-    }
-
-    .card-header-enhanced::after {
-        content: '';
-        position: absolute;
-        bottom: -60%;
-        left: 10%;
-        width: 180px;
-        height: 180px;
-        background: rgba(255, 255, 255, 0.04);
-        border-radius: 50%;
-    }
-
-    .header-content {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-    }
-
-    .header-icon-wrapper {
-        width: 56px;
-        height: 56px;
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        transition: var(--transition-smooth);
-    }
-
-    .header-icon-wrapper:hover {
-        transform: rotate(10deg) scale(1.1);
-        background: rgba(255, 255, 255, 0.3);
-    }
-
-    .header-icon-wrapper i {
-        font-size: 1.6rem;
-        color: #fff;
-    }
-
-    .header-text h5 {
-        color: #fff;
+    .prd-quick-stat .qs-val {
+        font-size: 18px;
         font-weight: 700;
-        font-size: 1.25rem;
-        margin-bottom: 4px;
+        color: var(--ink);
+        margin-bottom: 2px;
     }
 
-    .header-text p {
-        color: rgba(255, 255, 255, 0.8);
-        font-size: 0.85rem;
-        margin-bottom: 0;
-    }
-
-    .product-id-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 12px;
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: 20px;
-        font-size: 0.75rem;
+    .prd-quick-stat .qs-label {
+        font-size: 11px;
         font-weight: 600;
-        color: #fff;
-        margin-top: 6px;
-        backdrop-filter: blur(5px);
+        text-transform: uppercase;
+        color: var(--mut);
+        letter-spacing: .04em;
     }
 
-    /* Card Body */
-    .card-body-enhanced {
-        padding: 36px;
+    /* ── Info Box ── */
+    .prd-info-box {
+        display: flex;
+        gap: 14px;
+        padding: 16px 20px;
+        border-radius: 14px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        margin-bottom: 20px;
     }
 
-    /* Section Header */
-    .section-header {
+    .prd-info-box i {
+        font-size: 20px;
+        color: var(--brand);
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .prd-info-box h5 {
+        font-size: 13.5px;
+        font-weight: 700;
+        margin: 0 0 4px 0;
+        color: var(--ink);
+    }
+
+    .prd-info-box p {
+        font-size: 12.5px;
+        color: var(--mut);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* ── Footer Bar ── */
+    .prd-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        border-top: 1px solid var(--line);
+        background: var(--card);
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .prd-footer-left {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 24px;
-        padding-bottom: 12px;
-        border-bottom: 2px solid #f3f4f6;
     }
 
-    .section-header i {
-        color: #667eea;
-        font-size: 1.3rem;
-    }
-
-    .section-header h6 {
-        font-weight: 700;
-        color: #374151;
-        margin-bottom: 0;
-        font-size: 1rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    /* Form Grid */
-    .form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
-        margin-bottom: 32px;
-    }
-
-    .form-grid.full-width {
-        grid-template-columns: 1fr;
-    }
-
-    /* Form Group */
-    .form-group-enhanced {
-        position: relative;
-    }
-
-    .form-label-enhanced {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 600;
-        color: #374151;
-        font-size: 0.85rem;
-        margin-bottom: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-    }
-
-    .form-label-enhanced i {
-        color: #667eea;
-        font-size: 0.95rem;
-    }
-
-    .required-star {
-        color: #ef4444;
-        font-size: 0.75rem;
-        margin-left: 2px;
-    }
-
-    /* Input Wrapper */
-    .input-wrapper {
-        position: relative;
-    }
-
-    .input-icon {
-        position: absolute;
-        left: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #9ca3af;
-        font-size: 1.1rem;
-        transition: var(--transition-smooth);
-        pointer-events: none;
-        z-index: 2;
-    }
-
-    .form-control-enhanced {
-        width: 100%;
-        padding: 14px 16px 14px 46px;
-        border: 2px solid #e5e7eb;
-        border-radius: var(--border-radius-md);
-        font-size: 0.95rem;
-        font-weight: 500;
-        color: #1f2937;
-        background: #fff;
-        transition: var(--transition-smooth);
-        outline: none;
-    }
-
-    .form-control-enhanced:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-        background: #fff;
-    }
-
-    .form-control-enhanced:focus+.input-icon,
-    .form-control-enhanced:not(:placeholder-shown)+.input-icon {
-        color: #667eea;
-    }
-
-    .form-control-enhanced::placeholder {
-        color: #d1d5db;
-        font-weight: 400;
-    }
-
-    /* Select Enhanced */
-    .select-wrapper {
-        position: relative;
-    }
-
-    .select-wrapper .input-icon {
-        left: 16px;
-    }
-
-    .select-wrapper .select-arrow {
-        position: absolute;
-        right: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #9ca3af;
-        font-size: 1.2rem;
-        pointer-events: none;
-        transition: var(--transition-smooth);
-    }
-
-    .form-select-enhanced {
-        width: 100%;
-        padding: 14px 40px 14px 46px;
-        border: 2px solid #e5e7eb;
-        border-radius: var(--border-radius-md);
-        font-size: 0.95rem;
-        font-weight: 500;
-        color: #1f2937;
-        background: #fff;
-        transition: var(--transition-smooth);
-        outline: none;
-        appearance: none;
-        cursor: pointer;
-    }
-
-    .form-select-enhanced:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
-    }
-
-    .form-select-enhanced:focus~.select-arrow {
-        color: #667eea;
-        transform: translateY(-50%) rotate(180deg);
-    }
-
-    /* Number Input with Controls */
-    .number-input-wrapper {
-        position: relative;
-    }
-
-    .number-input-wrapper .form-control-enhanced {
-        padding-right: 80px;
-    }
-
-    .number-controls {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .number-btn {
-        width: 24px;
-        height: 18px;
-        border: none;
-        background: #f3f4f6;
-        color: #6b7280;
-        font-size: 0.7rem;
-        cursor: pointer;
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: var(--transition-smooth);
-    }
-
-    .number-btn:hover {
-        background: #667eea;
-        color: #fff;
-    }
-
-    /* Price Input */
-    .price-input-wrapper {
-        position: relative;
-    }
-
-    .price-input-wrapper .currency-symbol {
-        position: absolute;
-        left: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #667eea;
-        font-weight: 700;
-        font-size: 1rem;
-        z-index: 2;
-    }
-
-    .price-input-wrapper .form-control-enhanced {
-        padding-left: 36px;
-    }
-
-    /* Stock Status Badge */
-    .stock-status {
-        position: absolute;
-        right: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        align-items: center;
-        gap: 4px;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        pointer-events: none;
-    }
-
-    .stock-status.in-stock {
-        background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
-    }
-
-    .stock-status.low-stock {
-        background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
-    }
-
-    .stock-status.out-of-stock {
-        background: rgba(239, 68, 68, 0.1);
-        color: #ef4444;
-    }
-
-    /* Form Actions */
-    .form-actions {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding-top: 24px;
-        border-top: 2px solid #f3f4f6;
-        margin-top: 10px;
-    }
-
-    .btn-enhanced {
+    .prd-btn-delete {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
         gap: 8px;
-        padding: 14px 28px;
-        border-radius: var(--border-radius-sm);
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 13.5px;
         font-weight: 600;
-        font-size: 0.95rem;
-        transition: var(--transition-smooth);
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        color: #ef4444 !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .prd-btn-delete:hover {
+        background: #ef4444;
+        color: #ffffff !important;
+        border-color: #ef4444;
+    }
+
+    .prd-footer-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .prd-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        background: var(--card);
+        border: 1px solid var(--line);
+        color: var(--mut) !important;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .prd-btn-cancel:hover {
+        background: var(--soft);
+        color: var(--ink) !important;
+    }
+
+    .prd-btn-save {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 24px;
+        border-radius: 12px;
+        font-size: 13.5px;
+        font-weight: 600;
+        background: var(--btn);
+        color: #fff !important;
         border: none;
         cursor: pointer;
-        position: relative;
-        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(10, 155, 245, .3);
+        transition: transform 0.2s, box-shadow 0.2s;
     }
 
-    .btn-enhanced i {
-        font-size: 1.1rem;
-        transition: var(--transition-smooth);
+    .prd-btn-save:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(10, 155, 245, .4);
     }
 
-    /* Primary Button */
-    .btn-primary-enhanced {
-        background: var(--primary-gradient);
-        color: #fff;
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
-    }
-
-    .btn-primary-enhanced:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px rgba(102, 126, 234, 0.45);
-        color: #fff;
-    }
-
-    .btn-primary-enhanced:hover i {
-        transform: translateX(3px);
-    }
-
-    .btn-primary-enhanced:active {
-        transform: translateY(0);
-    }
-
-    /* Loading State */
-    .btn-primary-enhanced.loading {
-        pointer-events: none;
-        opacity: 0.8;
-    }
-
-    .btn-primary-enhanced.loading .btn-text {
-        opacity: 0;
-    }
-
-    .btn-primary-enhanced.loading .btn-loader {
-        position: absolute;
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-top-color: #fff;
+    .prd-btn-save.loading .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #fff;
+        border-right-color: transparent;
         border-radius: 50%;
         animation: spin 0.6s linear infinite;
+    }
+
+    .prd-btn-save.loading .btn-text {
+        display: none;
+    }
+
+    .prd-btn-save.loading .load-text {
+        display: inline-block;
+    }
+
+    .prd-btn-save .load-text {
+        display: none;
     }
 
     @keyframes spin {
@@ -686,654 +732,404 @@
         }
     }
 
-    /* Secondary Button */
-    .btn-secondary-enhanced {
-        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
-        color: #4b5563;
-        border: 2px solid #e5e7eb;
-    }
-
-    .btn-secondary-enhanced:hover {
-        background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
-        border-color: #d1d5db;
-        color: #374151;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Back Link */
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: #6b7280;
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 600;
-        transition: var(--transition-smooth);
-        padding: 8px 0;
-        margin-left: auto;
-    }
-
-    .back-link:hover {
-        color: #667eea;
-    }
-
-    .back-link i {
-        transition: var(--transition-smooth);
-    }
-
-    .back-link:hover i {
-        transform: translateX(-3px);
-    }
-
-    /* Info Card */
-    .info-card {
-        background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
-        border-radius: var(--border-radius-md);
-        padding: 20px;
-        margin-top: 24px;
-        border: 1px solid #e0e7ff;
-    }
-
-    .info-card-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 12px;
-    }
-
-    .info-card-header i {
-        color: #667eea;
-        font-size: 1.2rem;
-    }
-
-    .info-card-header h6 {
-        font-weight: 700;
-        color: #374151;
-        margin-bottom: 0;
-        font-size: 0.9rem;
-    }
-
-    .info-card-body {
-        font-size: 0.85rem;
-        color: #6b7280;
-        line-height: 1.6;
-    }
-
-    /* Responsive */
+    /* ── Mobile Responsive ── */
     @media (max-width: 768px) {
-        .card-body-enhanced {
-            padding: 24px;
-        }
-
-        .card-header-enhanced {
-            padding: 24px;
-        }
-
-        .form-grid {
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
-        .form-actions {
+        .prd-head {
             flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
         }
 
-        .btn-enhanced {
+        .prd-head-actions {
             width: 100%;
         }
 
-        .header-content {
+        .prd-btn-back {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .prd-footer {
             flex-direction: column;
-            align-items: flex-start;
+            align-items: stretch;
+            gap: 14px;
         }
 
-        .back-link {
-            margin-left: 0;
+        .prd-footer-left {
+            width: 100%;
         }
-    }
 
-    /* Validation States */
-    .form-control-enhanced.is-valid {
-        border-color: #10b981;
-    }
+        .prd-btn-delete {
+            width: 100%;
+            justify-content: center;
+        }
 
-    .form-control-enhanced.is-valid:focus {
-        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
-    }
+        .prd-footer-right {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
 
-    .form-control-enhanced.is-invalid {
-        border-color: #ef4444;
-    }
-
-    .form-control-enhanced.is-invalid:focus {
-        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
-    }
-
-    .form-select-enhanced.is-invalid {
-        border-color: #ef4444;
-    }
-
-    .form-select-enhanced.is-invalid:focus {
-        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
-    }
-
-    .validation-feedback {
-        font-size: 0.78rem;
-        font-weight: 500;
-        margin-top: 6px;
-        display: none;
-    }
-
-    .validation-feedback.show {
-        display: block;
-        animation: fadeInUp 0.2s ease;
-    }
-
-    .validation-feedback.error {
-        color: #ef4444;
+        .prd-btn-save,
+        .prd-btn-cancel {
+            width: 100%;
+            justify-content: center;
+        }
     }
 </style>
 
-<div class="page-wrapper">
-    <div class="page-content">
+<div class="prd-view-wrap">
 
-        <!-- ========== Breadcrumb ========== -->
-        <div class="page-breadcrumb d-flex align-items-center mb-4">
-            <div class="breadcrumb-title pe-3">Products</div>
-            <div class="ps-3">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0 p-0">
-                        <li class="breadcrumb-item">
-                            <a href="<?php echo site_url('admin/dashboard'); ?>">
-                                <i class="bx bx-home-alt"></i>
-                            </a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a href="<?php echo site_url('admin/product'); ?>">Product List</a>
-                        </li>
-                        <li class="breadcrumb-item active" aria-current="page">Edit Product</li>
-                    </ol>
-                </nav>
+    <!-- Page Header -->
+    <div class="prd-head">
+        <div class="prd-head-left">
+            <div class="prd-head-avatar">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+            <div>
+                <h1>Edit <?= htmlspecialchars($product->name) ?></h1>
+                <p>Product ID #<?= (int) $product->id ?> • Update inventory, pricing, and specifications</p>
             </div>
         </div>
-
-        <!-- ========== Flash Messages ========== -->
-        <?php if ($this->session->flashdata('success')): ?>
-            <div class="alert-enhanced alert-success" role="alert">
-                <div class="alert-icon">
-                    <i class="bx bx-check"></i>
-                </div>
-                <div>
-                    <strong>Success!</strong> <?php echo $this->session->flashdata('success'); ?>
-                </div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($this->session->flashdata('error')): ?>
-            <div class="alert-enhanced alert-danger" role="alert">
-                <div class="alert-icon">
-                    <i class="bx bx-error"></i>
-                </div>
-                <div>
-                    <strong>Error!</strong> <?php echo $this->session->flashdata('error'); ?>
-                </div>
-                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
-            </div>
-        <?php endif; ?>
-
-        <!-- ========== Edit Card ========== -->
-        <div class="card product-card">
-
-            <!-- Card Header -->
-            <div class="card-header-enhanced">
-                <div class="header-content">
-                    <div class="header-icon-wrapper">
-                        <i class="bx bx-edit-alt"></i>
-                    </div>
-                    <div class="header-text">
-                        <h5>Edit Product</h5>
-                        <p>Update product details, pricing, and inventory</p>
-                        <span class="product-id-badge">
-                            <i class="bx bx-hash"></i> ID: <?php echo $product->id; ?>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card Body -->
-            <div class="card-body-enhanced">
-                <form method="post" action="<?php echo site_url('admin/product/update/' . $product->id); ?>"
-                    id="editForm">
-
-                    <!-- Section: Product Details -->
-                    <div class="section-header">
-                        <i class="bx bx-info-circle"></i>
-                        <h6>Product Details</h6>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group-enhanced full-width">
-                            <label class="form-label-enhanced" for="productName">
-                                <i class="bx bx-package"></i>
-                                Product Name
-                                <span class="required-star">*</span>
-                            </label>
-                            <div class="input-wrapper">
-                                <input type="text" name="name" id="productName" class="form-control-enhanced"
-                                    value="<?php echo htmlspecialchars($product->name); ?>"
-                                    placeholder="e.g., Wireless Bluetooth Headphones" required>
-                                <i class="bx bx-tag input-icon"></i>
-                            </div>
-                            <div class="validation-feedback error" id="productNameError">Please enter product name.
-                            </div>
-                        </div>
-
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="category">
-                                <i class="bx bx-category"></i>
-                                Category
-                                <span class="required-star">*</span>
-                            </label>
-                            <div class="select-wrapper">
-                                <select name="category_id" id="category" class="form-select-enhanced" required>
-                                    <option value="">Select Category</option>
-                                    <?php foreach ($categories as $cat): ?>
-                                        <option value="<?php echo $cat->id; ?>" <?php if ($cat->id == $product->category_id)
-                                                                                    echo "selected"; ?>>
-                                            <?php echo htmlspecialchars($cat->name); ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <i class="bx bx-category input-icon"></i>
-                                <i class="bx bx-chevron-down select-arrow"></i>
-                            </div>
-                            <div class="validation-feedback error" id="categoryError">Please select a category.</div>
-                        </div>
-
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="brand">
-                                <i class="bx bx-label"></i>
-                                Brand
-                            </label>
-                            <div class="input-wrapper">
-                                <input type="text" name="brand" id="brand" class="form-control-enhanced"
-                                    value="<?php echo htmlspecialchars($product->brand); ?>"
-                                    placeholder="e.g., Sony, Apple, Samsung">
-                                <i class="bx bx-badge input-icon"></i>
-                            </div>
-                        </div>
-
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="unit">
-                                <i class="bx bx-ruler"></i>
-                                Unit
-                                <span class="required-star">*</span>
-                            </label>
-                            <div class="select-wrapper">
-                                <select name="unit" id="unit" class="form-select-enhanced" required>
-                                    <?php
-                                    $unitOptions = [
-                                        'pcs' => 'PCS',
-                                        'box' => 'BOX',
-                                        'liter' => 'LITER',
-                                        'kg' => 'KG',
-                                    ];
-                                    $selectedUnit = strtolower((string) $product->unit);
-                                    ?>
-                                    <option value="">Select Unit</option>
-                                    <?php foreach ($unitOptions as $unitValue => $unitLabel): ?>
-                                        <option value="<?php echo $unitValue; ?>" <?php echo $selectedUnit === $unitValue ? 'selected' : ''; ?>>
-                                            <?php echo $unitLabel; ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-                                <i class="bx bx-cube input-icon"></i>
-                                <i class="bx bx-chevron-down select-arrow"></i>
-                            </div>
-                            <div class="validation-feedback error" id="unitError">Please select a unit type.</div>
-                        </div>
-                    </div>
-
-                    <!-- Section: Pricing & Inventory -->
-                    <div class="section-header">
-                        <i class="bx bx-dollar-circle"></i>
-                        <h6>Pricing & Inventory</h6>
-                    </div>
-
-                    <div class="form-grid">
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="quantity">
-                                <i class="bx bx-box"></i>
-                                Quantity
-                                <span class="required-star">*</span>
-                            </label>
-                            <div class="number-input-wrapper">
-                                <input type="number" name="quantity" id="quantity" class="form-control-enhanced"
-                                    value="<?php echo $product->quantity; ?>" min="0" required>
-                                <i class="bx bx-layer input-icon"></i>
-                                <div class="number-controls">
-                                    <button type="button" class="number-btn" onclick="adjustQuantity(1)">
-                                        <i class="bx bx-chevron-up"></i>
-                                    </button>
-                                    <button type="button" class="number-btn" onclick="adjustQuantity(-1)">
-                                        <i class="bx bx-chevron-down"></i>
-                                    </button>
-                                </div>
-                                <span class="stock-status <?php echo getStockStatus($product->quantity); ?>"
-                                    id="stockStatus">
-                                    <i class="bx bx-circle"></i>
-                                    <span id="stockText"><?php echo getStockText($product->quantity); ?></span>
-                                </span>
-                            </div>
-                            <div class="validation-feedback error" id="quantityError">Please enter a valid quantity.
-                            </div>
-                        </div>
-
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="purchasePrice">
-                                <i class="bx bx-purchase-tag"></i>
-                                Purchase Price
-                                <span class="required-star">*</span>
-                            </label>
-                            <div class="price-input-wrapper">
-                                <input type="number" name="purchase_price" id="purchasePrice"
-                                    class="form-control-enhanced" value="<?php echo $product->purchase_price; ?>"
-                                    min="0" step="0.01" placeholder="0.00" required>
-                                <span class="currency-symbol">$</span>
-                            </div>
-                            <div class="validation-feedback error" id="purchasePriceError">Please enter a valid purchase
-                                price.</div>
-                        </div>
-
-                        <div class="form-group-enhanced">
-                            <label class="form-label-enhanced" for="sellPrice">
-                                <i class="bx bx-wallet"></i>
-                                Sell Price
-                            </label>
-                            <div class="price-input-wrapper">
-                                <input type="number" name="sell_price" id="sellPrice" class="form-control-enhanced"
-                                    value="<?php echo $product->sell_price !== null ? $product->sell_price : ''; ?>"
-                                    min="0" step="0.01" placeholder="0.00">
-                                <span class="currency-symbol">$</span>
-                            </div>
-                            <div class="validation-feedback error" id="sellPriceError">Please enter a valid sell price.
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Info Card -->
-                    <div class="info-card">
-                        <div class="info-card-header">
-                            <i class="bx bx-info-circle"></i>
-                            <h6>Product Guidelines</h6>
-                        </div>
-                        <div class="info-card-body">
-                            <ul>
-                                <li>Ensure product name is clear and descriptive</li>
-                                <li>Quantity below 10 will trigger low stock warning</li>
-                                <li>Price should be entered without currency symbols</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Form Actions -->
-                    <div class="form-actions">
-                        <button type="submit" class="btn-enhanced btn-primary-enhanced" id="submitBtn">
-                            <span class="btn-text">
-                                <i class="bx bx-save"></i> Update Product
-                            </span>
-                            <span class="btn-loader"></span>
-                        </button>
-
-                        <a href="<?php echo site_url('admin/product'); ?>" class="btn-enhanced btn-secondary-enhanced">
-                            <i class="bx bx-x"></i> Cancel
-                        </a>
-
-                        <a href="<?php echo site_url('admin/product'); ?>" class="back-link">
-                            <i class="bx bx-arrow-back"></i> Back to List
-                        </a>
-                    </div>
-
-                </form>
-            </div>
+        <div class="prd-head-actions">
+            <a href="<?= site_url('admin/product') ?>" class="prd-btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Products
+            </a>
         </div>
-
     </div>
+
+    <!-- Flash Messages -->
+    <?php if ($this->session->flashdata('success')): ?>
+        <div class="prd-alert success">
+            <i class="bi bi-check-circle-fill"></i>
+            <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
+            <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($this->session->flashdata('error')): ?>
+        <div class="prd-alert error">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
+            <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
+        </div>
+    <?php endif; ?>
+
+    <!-- Form -->
+    <form method="post" action="<?= site_url('admin/product/update/' . (int) $product->id) ?>" id="editForm" novalidate>
+
+        <!-- Basic Information Card -->
+        <div class="prd-card">
+            <div class="prd-card-head">
+                <div class="h-icon"><i class="bi bi-box-seam"></i></div>
+                <div>
+                    <h3>Basic Information</h3>
+                    <p>Product name, category classification and brand</p>
+                </div>
+                <div class="head-right">
+                    <span class="prd-id-badge"><i class="bi bi-hash"></i> ID #<?= (int) $product->id ?></span>
+                </div>
+            </div>
+            <div class="prd-card-body">
+
+                <div class="prd-field">
+                    <label>
+                        <i class="bi bi-tag li"></i> Product Name <span class="req"></span>
+                    </label>
+                    <div class="iw">
+                        <i class="bi bi-type fi"></i>
+                        <input type="text" name="name" id="productName" class="fc"
+                            value="<?= htmlspecialchars($product->name) ?>"
+                            placeholder="e.g. RO Membrane 75 GPD" required maxlength="150"
+                            autocomplete="off">
+                        <i class="bi bi-check-circle status-icon valid-ico"></i>
+                        <i class="bi bi-exclamation-circle status-icon invalid-ico"></i>
+                    </div>
+                    <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please enter product name.</div>
+                    <div class="prd-field-footer">
+                        <span class="hint"><i class="bi bi-info-circle"></i> Descriptive name visible on invoices and orders</span>
+                        <span class="char-count"><span id="nameCharCount"><?= strlen((string) $product->name) ?></span>/150</span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="prd-field">
+                            <label>
+                                <i class="bi bi-folder li"></i> Category <span class="req"></span>
+                            </label>
+                            <div class="iw">
+                                <i class="bi bi-folder2-open fi"></i>
+                                <select name="category_id" id="categorySelect" class="fs" required>
+                                    <option value="">-- Select Category --</option>
+                                    <?php foreach ($categories as $cat) { ?>
+                                        <option value="<?= $cat->id ?>" <?= ((int) $cat->id === (int) $product->category_id) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($cat->name) ?>
+                                        </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please select a category.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prd-field">
+                            <label>
+                                <i class="bi bi-shop li"></i> Brand <span class="opt">Optional</span>
+                            </label>
+                            <div class="iw">
+                                <i class="bi bi-award fi"></i>
+                                <input type="text" name="brand" id="productBrand" class="fc"
+                                    value="<?= htmlspecialchars($product->brand ?? '') ?>"
+                                    placeholder="e.g. Kent, Aquaguard, Pureit" maxlength="100">
+                            </div>
+                            <div class="hint"><i class="bi bi-info-circle"></i> Manufacturer or brand name</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Pricing & Stock Card -->
+        <div class="prd-card">
+            <div class="prd-card-head">
+                <div class="h-icon"><i class="bi bi-currency-rupee"></i></div>
+                <div>
+                    <h3>Pricing & Inventory</h3>
+                    <p>Unit type, stock quantity, purchase price, and selling terms</p>
+                </div>
+                <div class="head-right">
+                    <span class="stock-badge-pill" id="stockBadge"
+                        style="background: <?= $stockInfo['bg'] ?>; color: <?= $stockInfo['color'] ?>;">
+                        <i class="bi bi-dot"></i> <span id="stockBadgeText"><?= $stockInfo['text'] ?></span>
+                    </span>
+                </div>
+            </div>
+            <div class="prd-card-body">
+
+                <div class="prd-field">
+                    <label><i class="bi bi-box li"></i> Unit Type <span class="req"></span></label>
+                    <div class="prd-units">
+                        <?php foreach ($allowedUnits as $uKey => $uData): ?>
+                            <label class="prd-unit <?= ($currentUnit === $uKey) ? 'active' : '' ?>">
+                                <input type="radio" name="unit" value="<?= $uKey ?>" <?= ($currentUnit === $uKey) ? 'checked' : '' ?>>
+                                <div class="prd-unit-inner">
+                                    <div class="u-ico"><?= $uData['icon'] ?></div>
+                                    <span class="u-name"><?= $uData['name'] ?></span>
+                                    <small><?= $uData['label'] ?></small>
+                                </div>
+                                <div class="u-check"><i class="bi bi-check"></i></div>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="prd-field">
+                            <label><i class="bi bi-hash li"></i> Quantity <span class="req"></span></label>
+                            <div class="prd-stepper-wrap">
+                                <button type="button" class="prd-stepper-btn" onclick="stepQuantity(-1)">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <input type="number" name="quantity" id="productQty" class="prd-stepper-input"
+                                    value="<?= (int) $product->quantity ?>" min="0" required>
+                                <button type="button" class="prd-stepper-btn" onclick="stepQuantity(1)">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                            <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please enter quantity.</div>
+                            <div class="hint"><i class="bi bi-info-circle"></i> Below 10 triggers low stock warning</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="prd-field">
+                            <label><i class="bi bi-currency-rupee li"></i> Purchase Price <span class="req"></span></label>
+                            <div class="prd-price-wrap">
+                                <div class="prd-price-symbol"><span>₹</span></div>
+                                <input type="number" name="purchase_price" id="purchasePrice"
+                                    class="prd-price-input"
+                                    value="<?= htmlspecialchars((string) $product->purchase_price) ?>"
+                                    placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please enter purchase price.</div>
+                            <div class="hint"><i class="bi bi-info-circle"></i> Cost price per unit</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="prd-field">
+                            <label><i class="bi bi-tag li"></i> Sell Price <span class="opt">Optional</span></label>
+                            <div class="prd-price-wrap">
+                                <div class="prd-price-symbol"><span>₹</span></div>
+                                <input type="number" name="sell_price" id="sellPrice" class="prd-price-input"
+                                    value="<?= htmlspecialchars((string) ($product->sell_price ?? '')) ?>"
+                                    placeholder="0.00" min="0" step="0.01">
+                            </div>
+                            <div class="hint"><i class="bi bi-info-circle"></i> Customer selling price</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="prd-quick-stats">
+                    <div class="prd-quick-stat">
+                        <div class="qs-icon"><i class="bi bi-box"></i></div>
+                        <div class="qs-val" id="qsUnit"><?= strtoupper($currentUnit) ?></div>
+                        <div class="qs-label">Unit Type</div>
+                    </div>
+                    <div class="prd-quick-stat">
+                        <div class="qs-icon"><i class="bi bi-layers"></i></div>
+                        <div class="qs-val" id="qsQty"><?= (int) $product->quantity ?></div>
+                        <div class="qs-label">Total Quantity</div>
+                    </div>
+                    <div class="prd-quick-stat">
+                        <div class="qs-icon"><i class="bi bi-currency-rupee"></i></div>
+                        <div class="qs-val" id="qsTotal">₹0</div>
+                        <div class="qs-label">Estimated Stock Value</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Guidelines & Actions Card -->
+        <div class="prd-card">
+            <div class="prd-card-body">
+                <div class="prd-info-box">
+                    <i class="bi bi-info-circle"></i>
+                    <div>
+                        <h5>Product Guidelines</h5>
+                        <p>Changes saved here update the product details immediately across the catalog, existing orders, and upcoming service schedules linked to this product.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="prd-footer">
+                <div class="prd-footer-left">
+                    <a href="<?= site_url('admin/product/delete/' . (int) $product->id) ?>" class="prd-btn-delete"
+                        onclick="return confirm('Are you sure you want to delete this product? This action cannot be undone.')">
+                        <i class="bi bi-trash"></i> Delete Product
+                    </a>
+                </div>
+                <div class="prd-footer-right">
+                    <a href="<?= site_url('admin/product') ?>" class="prd-btn-cancel">
+                        <i class="bi bi-x-lg"></i> Cancel
+                    </a>
+                    <button type="submit" class="prd-btn-save" id="saveBtn">
+                        <span class="spinner"></span>
+                        <span class="btn-text"><i class="bi bi-check2-circle"></i> Update Product</span>
+                        <span class="load-text">Updating...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </form>
+
 </div>
 
-<?php
-// Helper functions for stock status
-function getStockStatus($quantity)
-{
-    if ($quantity <= 0)
-        return 'out-of-stock';
-    if ($quantity <= 10)
-        return 'low-stock';
-    return 'in-stock';
-}
-
-function getStockText($quantity)
-{
-    if ($quantity <= 0)
-        return 'Out of Stock';
-    if ($quantity <= 10)
-        return 'Low Stock';
-    return 'In Stock';
-}
-?>
-
-<!-- ========== JavaScript ========== -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const productName = document.getElementById('productName');
-        const category = document.getElementById('category');
-        const unit = document.getElementById('unit');
-        const quantity = document.getElementById('quantity');
-        const purchasePrice = document.getElementById('purchasePrice');
-        const sellPrice = document.getElementById('sellPrice');
-        const stockStatus = document.getElementById('stockStatus');
-        const stockText = document.getElementById('stockText');
-        const editForm = document.getElementById('editForm');
-        const submitBtn = document.getElementById('submitBtn');
+    function stepQuantity(delta) {
+        let $qty = $('#productQty');
+        let current = parseInt($qty.val()) || 0;
+        let next = Math.max(0, current + delta);
+        $qty.val(next).trigger('input');
+    }
 
-        function showFieldError(input, errorId, message) {
-            if (!input) return;
-            input.classList.add('is-invalid');
-            const errorEl = document.getElementById(errorId);
-            if (errorEl) {
-                if (message) {
-                    errorEl.textContent = message;
-                }
-                errorEl.classList.add('show');
-            }
-        }
+    $(document).ready(function () {
 
-        function clearFieldError(input, errorId) {
-            if (!input) return;
-            input.classList.remove('is-invalid');
-            const errorEl = document.getElementById(errorId);
-            if (errorEl) {
-                errorEl.classList.remove('show');
-            }
-        }
+        // Character Counts
+        $('#productName').on('input', function () {
+            let len = $(this).val().length;
+            $('#nameCharCount').text(len);
+        });
 
-        // ===== Auto-focus on load =====
-        if (productName) {
-            productName.focus();
-            productName.setSelectionRange(productName.value.length, productName.value.length);
-        }
+        // Unit Cards
+        $('.prd-unit').on('click', function () {
+            $('.prd-unit').removeClass('active');
+            $(this).addClass('active');
+            $(this).find('input[type="radio"]').prop('checked', true);
+            updateQuickStats();
+        });
 
-        // ===== Quantity Adjustment =====
-        window.adjustQuantity = function(delta) {
-            const currentValue = parseInt(quantity.value) || 0;
-            const newValue = Math.max(0, currentValue + delta);
-            quantity.value = newValue;
-            updateStockStatus(newValue);
+        // Live Calculations
+        $('#purchasePrice, #sellPrice, #productQty').on('input change', updateQuickStats);
 
-            // Trigger input event for validation
-            quantity.dispatchEvent(new Event('input'));
-        };
+        function updateQuickStats() {
+            let unit = $('input[name="unit"]:checked').val() ? $('input[name="unit"]:checked').val().toUpperCase() : 'PCS';
+            let qty = parseInt($('#productQty').val()) || 0;
+            let price = parseFloat($('#sellPrice').val()) || parseFloat($('#purchasePrice').val()) || 0;
+            let total = qty * price;
 
-        // ===== Update Stock Status =====
-        function updateStockStatus(qty) {
-            stockStatus.className = 'stock-status';
+            $('#qsUnit').text(unit);
+            $('#qsQty').text(qty);
+            $('#qsTotal').text('₹' + (total >= 1000 ? (total / 1000).toFixed(1) + 'k' : total.toFixed(0)));
 
+            // Stock Badge
+            let $badge = $('#stockBadge');
+            let $badgeText = $('#stockBadgeText');
             if (qty <= 0) {
-                stockStatus.classList.add('out-of-stock');
-                stockText.textContent = 'Out of Stock';
+                $badge.css({ 'background': 'rgba(239, 68, 68, 0.12)', 'color': '#ef4444' });
+                $badgeText.text('Out of Stock');
             } else if (qty <= 10) {
-                stockStatus.classList.add('low-stock');
-                stockText.textContent = 'Low Stock';
+                $badge.css({ 'background': 'rgba(245, 158, 11, 0.12)', 'color': '#f59e0b' });
+                $badgeText.text('Low Stock');
             } else {
-                stockStatus.classList.add('in-stock');
-                stockText.textContent = 'In Stock';
+                $badge.css({ 'background': 'rgba(16, 185, 129, 0.12)', 'color': '#10b981' });
+                $badgeText.text('In Stock');
             }
         }
 
-        // ===== Quantity Input Listener =====
-        if (quantity) {
-            quantity.addEventListener('input', function() {
-                updateStockStatus(parseInt(this.value) || 0);
-            });
+        // Validation
+        $('#editForm').on('submit', function (e) {
+            let form = this;
+            let isValid = true;
 
-            // Initialize stock status
-            updateStockStatus(parseInt(quantity.value) || 0);
-        }
+            $(form).find('.prd-field').removeClass('is-invalid is-valid');
 
-        // ===== Price Formatting =====
-        if (purchasePrice) {
-            purchasePrice.addEventListener('blur', function() {
-                const value = parseFloat(this.value);
-                if (!isNaN(value)) {
-                    this.value = value.toFixed(2);
-                }
-            });
-        }
+            $(form).find('[required]').each(function () {
+                let $f = $(this);
+                let $af = $f.closest('.prd-field');
+                let val = $.trim($f.val());
 
-        if (sellPrice) {
-            sellPrice.addEventListener('blur', function() {
-                if (this.value === '') {
-                    return;
-                }
-
-                const value = parseFloat(this.value);
-                if (!isNaN(value)) {
-                    this.value = value.toFixed(2);
-                }
-            });
-        }
-
-        // ===== Form Submit with Loading State =====
-        if (editForm) {
-            editForm.addEventListener('submit', function(e) {
-                let isValid = true;
-
-                clearFieldError(productName, 'productNameError');
-                clearFieldError(category, 'categoryError');
-                clearFieldError(unit, 'unitError');
-                clearFieldError(quantity, 'quantityError');
-                clearFieldError(purchasePrice, 'purchasePriceError');
-                clearFieldError(sellPrice, 'sellPriceError');
-
-                if (!productName.value.trim()) {
-                    showFieldError(productName, 'productNameError', 'Please enter product name.');
+                if (!val || !this.checkValidity()) {
+                    $af.addClass('is-invalid');
                     isValid = false;
-                }
-
-                if (!category.value) {
-                    showFieldError(category, 'categoryError', 'Please select a category.');
-                    isValid = false;
-                }
-
-                if (!unit.value) {
-                    showFieldError(unit, 'unitError', 'Please select a unit type.');
-                    isValid = false;
-                }
-
-                if (!quantity.value || parseInt(quantity.value) < 0) {
-                    showFieldError(quantity, 'quantityError', 'Please enter a valid quantity.');
-                    isValid = false;
-                }
-
-                if (!purchasePrice.value || parseFloat(purchasePrice.value) < 0) {
-                    showFieldError(purchasePrice, 'purchasePriceError', 'Please enter a valid purchase price.');
-                    isValid = false;
-                }
-
-                if (sellPrice.value && parseFloat(sellPrice.value) < 0) {
-                    showFieldError(sellPrice, 'sellPriceError', 'Please enter a valid sell price.');
-                    isValid = false;
-                }
-
-                if (!isValid) {
-                    e.preventDefault();
-                    const firstInvalid = editForm.querySelector('.is-invalid');
-                    if (firstInvalid) {
-                        firstInvalid.focus();
-                    }
-                    return;
-                }
-
-                // Show loading state
-                submitBtn.classList.add('loading');
-            });
-        }
-
-        // ===== Remove validation on input =====
-        document.querySelectorAll('.form-control-enhanced, .form-select-enhanced').forEach(function(input) {
-            input.addEventListener('input', function() {
-                this.classList.remove('is-invalid');
-                const errorId = this.id ? this.id + 'Error' : null;
-                if (errorId) {
-                    const errorEl = document.getElementById(errorId);
-                    if (errorEl) {
-                        errorEl.classList.remove('show');
-                    }
+                } else {
+                    $af.addClass('is-valid');
                 }
             });
 
-            input.addEventListener('change', function() {
-                this.classList.remove('is-invalid');
-                const errorId = this.id ? this.id + 'Error' : null;
-                if (errorId) {
-                    const errorEl = document.getElementById(errorId);
-                    if (errorEl) {
-                        errorEl.classList.remove('show');
-                    }
+            if (!isValid) {
+                e.preventDefault();
+                let $first = $(form).find('.prd-field.is-invalid').first();
+                if ($first.length) {
+                    $('html, body').animate({ scrollTop: $first.offset().top - 100 }, 400);
+                    $first.find('input, select, textarea').first().focus();
                 }
-            });
+                return false;
+            }
 
-            input.addEventListener('focus', function() {
-                this.parentElement.style.transform = 'scale(1.01)';
-            });
-
-            input.addEventListener('blur', function() {
-                this.parentElement.style.transform = 'scale(1)';
-            });
+            $('#saveBtn').addClass('loading').prop('disabled', true);
         });
 
-        // ===== Auto-dismiss Flash Messages =====
-        document.querySelectorAll('.alert-enhanced').forEach(function(alert) {
-            setTimeout(function() {
-                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
-                if (bsAlert) {
-                    bsAlert.close();
+        // Real-time Validation
+        $(document).on('input change', '.prd-field .fc, .prd-field .fs, .prd-field .prd-price-input, #productQty', function () {
+            let $f = $(this);
+            let $af = $f.closest('.prd-field');
+
+            if ($f.prop('required')) {
+                if ($.trim($f.val()) && this.checkValidity()) {
+                    $af.removeClass('is-invalid').addClass('is-valid');
                 }
-            }, 5000);
+            } else {
+                $af.removeClass('is-invalid');
+            }
         });
 
-        // ===== Animate form groups on load =====
-        document.querySelectorAll('.form-group-enhanced').forEach(function(group, index) {
-            group.style.opacity = '0';
-            group.style.transform = 'translateY(20px)';
-            setTimeout(function() {
-                group.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                group.style.opacity = '1';
-                group.style.transform = 'translateY(0)';
-            }, 100 + (index * 50));
-        });
+        updateQuickStats();
     });
 </script>

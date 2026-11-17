@@ -717,15 +717,6 @@
             .data-table tbody tr td:nth-child(7)::before {
                 content: "Price:";
             }
-
-            /* Actions cell */
-            .data-table tbody tr td:nth-child(8) {
-                display: flex !important;
-                justify-content: flex-end !important;
-                padding-top: 0.625rem !important;
-                margin-top: 0.5rem !important;
-                border-top: 1px solid var(--border-light) !important;
-            }
         }
     </style>
 </head>
@@ -871,7 +862,6 @@
                                         <th>Product</th>
                                         <th>Quantity</th>
                                         <th>Price</th>
-                                        <th style="width: 100px;">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -912,32 +902,12 @@
                                                 </span>
                                             </td>
                                             <td><span class="price">$<?= number_format($s->price, 2) ?></span></td>
-                                            <td>
-                                                <div class="action-btns">
-
-                                                    <a href="<?= site_url('admin/stock/view/' . $s->id) ?>" class="action-btn" title="View">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-
-                                                    <a href="<?= site_url('admin/stock/edit/' . $s->id) ?>" class="action-btn edit" title="Edit">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-
-                                                    <a href="<?= site_url('admin/stock/delete/' . $s->id) ?>"
-                                                        class="action-btn delete"
-                                                        onclick="return confirm('Are you sure you want to delete this stock?')"
-                                                        title="Delete">
-                                                        <i class="fas fa-trash"></i>
-                                                    </a>
-
-                                                </div>
-                                            </td>
                                         </tr>
                                     <?php } ?>
 
                                     <?php if (empty($stock)) { ?>
                                         <tr>
-                                            <td colspan="8">
+                                            <td colspan="7">
                                                 <div class="empty-state">
                                                     <i class="fas fa-box-open"></i>
                                                     <h5>No items found</h5>

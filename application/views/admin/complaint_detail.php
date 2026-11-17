@@ -96,6 +96,69 @@ if (strlen($cleanMobile) > 10) {
         color: var(--brand) !important;
         border-color: var(--brand);
     }
+
+    @media (max-width: 768px) {
+        .sv-head {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .sv-head-left {
+            width: 100%;
+            gap: 12px;
+        }
+        .sv-head-avatar {
+            width: 44px;
+            height: 44px;
+            font-size: 15px;
+        }
+        .sv-head-left h1 {
+            font-size: 21px;
+            margin: 0;
+            line-height: 1.25;
+        }
+        .sv-head-left p {
+            font-size: 12px;
+            margin: 2px 0 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sv-head-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .sv-head-actions > * {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            border-radius: 12px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .sv-btn-back {
+            grid-column: 1 / -1;
+            order: -1;
+        }
+        .btn-act-delete {
+            grid-column: 1 / -1;
+        }
+        .cd-status-strip {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+        .cd-status-strip .d-flex {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
 </style>
 
 <div class="sv-view-wrap">
@@ -128,14 +191,20 @@ if (strlen($cleanMobile) > 10) {
                 <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="btn-act-whatsapp" style="text-decoration: none;">
                     <i class="bi bi-whatsapp"></i> WhatsApp
                 </a>
+                <a href="tel:<?= $cleanMobile ?>" class="btn-act-call" style="text-decoration: none;">
+                    <i class="bi bi-telephone-outbound"></i> Call
+                </a>
             <?php endif; ?>
+            <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="btn-act-delete" onclick="return confirm('Are you sure you want to permanently delete this complaint? This action cannot be undone.')">
+                <i class="bi bi-trash3"></i> Delete
+            </a>
             <a href="<?= site_url('admin/complaint') ?>" class="sv-btn-back">
                 <i class="bi bi-arrow-left"></i> Back to Complaints
             </a>
         </div>
     </div>
 
-    <!-- ═══ Status Strip ═══ -->
+    <!-- ═══ Status Strip with In-Detail Status Management ═══ -->
     <div class="cd-status-strip <?= $statusKey ?>">
         <div class="cd-status-left">
             <div class="cd-status-icon">
@@ -150,9 +219,18 @@ if (strlen($cleanMobile) > 10) {
                 </div>
             </div>
         </div>
-        <div class="cd-status-badge">
-            <span class="bi bi-circle-fill" style="font-size: 8px;"></span>
-            <?= $statusLabel ?>
+        <div class="d-flex align-items-center gap-3">
+            <div class="cd-status-badge">
+                <span class="bi bi-circle-fill" style="font-size: 8px;"></span>
+                <?= $statusLabel ?>
+            </div>
+            <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>" class="d-flex align-items-center gap-2 m-0">
+                <select name="status" class="cd-select" style="min-width: 130px; padding: 7px 12px; font-weight: 600; font-size: 13px;" onchange="this.form.submit()" title="Change status">
+                    <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
+                    <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
+                    <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Rejected</option>
+                </select>
+            </form>
         </div>
     </div>
 

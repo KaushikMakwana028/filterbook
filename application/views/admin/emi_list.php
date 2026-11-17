@@ -334,6 +334,10 @@
                 background: var(--white);
             }
 
+            .em-table tbody tr.em-data-row {
+                cursor: pointer;
+            }
+
             .em-table tbody tr:last-child {
                 border-bottom: none;
             }
@@ -783,15 +787,6 @@
                     content: "Status:";
                 }
 
-                /* Actions footer */
-                .em-table tbody tr.em-data-row td:nth-child(8) {
-                    display: flex;
-                    justify-content: flex-end;
-                    padding-top: 0.625rem;
-                    margin-top: 0.5rem;
-                    border-top: 1px solid var(--border-light);
-                }
-
                 .em-table tbody tr:not(.em-data-row) {
                     display: block;
                     background: var(--white);
@@ -931,7 +926,6 @@
                                     <th>Amount</th>
                                     <th>Due Date</th>
                                     <th>Status</th>
-                                    <th style="text-align:center">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="emTableBody">
@@ -948,7 +942,7 @@
                                         $initials = strtoupper(substr(trim($customerName), 0, 2));
                                         $bgColor = $avatarColors[$index % count($avatarColors)];
                                     ?>
-                                        <tr class="em-data-row" data-status="<?= $status ?>" data-month="<?= $monthValue ?>">
+                                        <tr class="em-data-row" data-status="<?= $status ?>" data-month="<?= $monthValue ?>" onclick="window.location='<?= site_url('admin/emi/view/' . $e->id) ?>'">
                                             <td><span class="em-row-num"></span></td>
                                             <td>
                                                 <div class="em-customer-cell">
@@ -999,16 +993,11 @@
                                                     <?= $statusLabel ?>
                                                 </span>
                                             </td>
-                                            <td style="text-align:center">
-                                                <a href="<?= site_url('admin/emi/view/' . $e->id) ?>" class="em-act-btn">
-                                                    <i class="bx bx-show"></i> View
-                                                </a>
-                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php else: ?>
                                     <tr>
-                                        <td colspan="8">
+                                        <td colspan="7">
                                             <div class="em-empty">
                                                 <i class="bx bx-credit-card"></i>
                                                 <h4>No EMI Records Found</h4>

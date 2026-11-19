@@ -6131,7 +6131,7 @@ if ($plan) {
                 unlink($pdfPath);
                 log_message('info', '[WA] Temp PDF deleted.');
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $whatsappError = $e->getMessage();
             log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
         }
@@ -6148,7 +6148,20 @@ if ($plan) {
     }
     private function generateBillPDF($order, $store, $customer)
     {
-        require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
+        $tcpdfPath = FCPATH . 'vendor/tecnickcom/tcpdf/tcpdf.php';
+        if (!file_exists($tcpdfPath)) {
+            $tcpdfPath = APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
+        }
+
+        if (file_exists($tcpdfPath)) {
+            require_once $tcpdfPath;
+        } elseif (file_exists(FCPATH . 'vendor/autoload.php')) {
+            require_once FCPATH . 'vendor/autoload.php';
+        }
+
+        if (!class_exists('TCPDF')) {
+            throw new Exception('TCPDF library not found.');
+        }
 
         $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 

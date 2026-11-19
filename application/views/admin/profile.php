@@ -21,8 +21,8 @@ if (strlen($displayMobile) > 10) {
     <div class="sv-head" style="margin-bottom: 24px;">
         <div class="sv-head-left">
             <div>
-                <h1 style="font-size: clamp(22px, 3.5vw, 26px); font-weight: 700; letter-spacing: -0.5px; color: var(--ink); margin: 0 0 4px 0;">Store Profile & Settings</h1>
-                <p style="color: var(--mut); font-size: 13.5px; margin: 0;">Manage your store profile, personal details, contact info, and social links</p>
+                <h1>Store Profile & Settings</h1>
+                <p>Manage your store profile, personal details, contact info, and social links</p>
             </div>
         </div>
     </div>
@@ -278,13 +278,13 @@ if (strlen($displayMobile) > 10) {
             if (!file) return;
 
             if (file.size > 2 * 1024 * 1024) {
-                alert('File size must be less than 2MB');
+                window.fbAlert('File size must be less than 2MB', 'warning');
                 this.value = '';
                 return;
             }
 
             if (!file.type.startsWith('image/')) {
-                alert('Please select a valid image file.');
+                window.fbAlert('Please select a valid image file.', 'warning');
                 this.value = '';
                 return;
             }

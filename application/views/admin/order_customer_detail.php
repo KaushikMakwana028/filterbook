@@ -472,18 +472,32 @@
         }
         .cv-row {
             display: grid;
-            border-bottom: 1px solid var(--line);
-            padding: 16px;
-            gap: 10px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--card);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            gap: 8px;
             grid-template-columns: 1fr auto;
             grid-template-areas:
                 "oid qr"
                 "prod prod"
-                "date price"
-                "pay svc";
+                "date pay"
+                "price svc";
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cv-row:hover,
+        .cv-row:active {
+            background: var(--card);
+            border-color: rgba(2, 132, 199, 0.45);
+            box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+            transform: translateY(-1px);
         }
         .cv-oid {
             grid-area: oid;
+            display: flex;
+            align-items: center;
         }
         .cv-qr-cell {
             grid-area: qr;
@@ -491,32 +505,49 @@
         }
         .cv-prod {
             grid-area: prod;
-            padding-top: 6px;
-            border-top: 1px dashed var(--line);
+            padding: 0;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
         }
         .cv-date {
             grid-area: date;
-        }
-        .cv-price {
-            grid-area: price;
-            justify-self: end;
-            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--mut);
         }
         .cv-pay-cell {
             grid-area: pay;
+            justify-self: end;
+            align-self: center;
+        }
+        .cv-price {
+            grid-area: price;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            padding-top: 10px;
+            margin-top: 2px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
         }
         .cv-svc-cell {
             grid-area: svc;
             justify-self: end;
+            align-self: center;
+            padding-top: 10px;
+            margin-top: 2px;
+            border-top: 1px solid var(--line);
         }
         .cv-mob-label {
-            display: block;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--mut);
-            margin-bottom: 2px;
+            display: none !important;
         }
     }
 
@@ -657,9 +688,9 @@ $formattedCustId = 'CUS-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
             </div>
         </div>
         <div class="cv-head-actions">
-            <a href="<?= site_url('admin/orders') ?>" class="cv-btn-action primary">
+            <!-- <a href="<?= site_url('admin/orders') ?>" class="cv-btn-action primary">
                 <i class="bi bi-arrow-left"></i> Back to Customers
-            </a>
+            </a> -->
             <a href="<?= site_url('admin/orders/edit_customer/' . $customer->id) ?>" class="cv-btn-action edit" title="Edit Customer">
                 <i class="bi bi-pencil"></i> Edit Customer
             </a>
@@ -674,7 +705,7 @@ $formattedCustId = 'CUS-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
             <button type="button" onclick="window.print()" class="cv-btn-action" title="Print Invoice">
                 <i class="bi bi-printer"></i> Print Invoice
             </button>
-            <a href="<?= site_url('admin/orders/delete_customer/' . $customer->id) ?>" class="cv-btn-action del" title="Delete Customer" onclick="return confirm('Are you sure you want to delete <?= htmlspecialchars(addslashes($customer->name)) ?> and all associated records?')">
+            <a href="<?= site_url('admin/orders/delete_customer/' . $customer->id) ?>" class="cv-btn-action del" title="Delete Customer" data-confirm="Are you sure you want to delete <?= htmlspecialchars(addslashes($customer->name)) ?> and all associated records?">
                 <i class="bi bi-trash3"></i> Delete
             </a>
         </div>

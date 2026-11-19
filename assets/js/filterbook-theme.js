@@ -69,6 +69,15 @@
 	if (closeBtn) closeBtn.addEventListener("click", () => toggleSidebar(false));
 	if (overlay) overlay.addEventListener("click", () => toggleSidebar(false));
 
+	const botNavMoreBtn = $("#fbBotNavMoreBtn");
+	if (botNavMoreBtn) {
+		botNavMoreBtn.addEventListener("click", (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			toggleSidebar(true);
+		});
+	}
+
 	$$(".menu a").forEach((a) => {
 		a.addEventListener("click", () => {
 			if (window.innerWidth <= 991) {
@@ -151,23 +160,20 @@
 
 	function growChart() {
 		$$("#plot .cl").forEach((col, i) => {
-			setTimeout(
-				() => {
-					const s = $(".s", col);
-					const b = $(".b", col);
-					if (s) {
-						s.style.animation = "none";
-						s.offsetHeight;
-						s.style.animation = "";
-					}
-					if (b) {
-						b.style.animation = "none";
-						b.offsetHeight;
-						b.style.animation = "";
-					}
-				},
-				i * 60,
-			);
+			setTimeout(() => {
+				const s = $(".s", col);
+				const b = $(".b", col);
+				if (s) {
+					s.style.animation = "none";
+					s.offsetHeight;
+					s.style.animation = "";
+				}
+				if (b) {
+					b.style.animation = "none";
+					b.offsetHeight;
+					b.style.animation = "";
+				}
+			}, i * 60);
 		});
 	}
 	window.growChart = growChart;
@@ -175,10 +181,7 @@
 	// Stagger delays
 	const stagger = (root, sel) =>
 		$$(sel, root).forEach((el, i) => el.style.setProperty("--n", i));
-	stagger(
-		document,
-		".side .brand, .menu > *, .side .jb, .side .me",
-	);
+	stagger(document, ".side .brand, .menu > *, .side .jb, .side .me");
 	$$(".rise").forEach((card) => {
 		[".tc", ".md", ".cat", ".tbl tbody tr", ".lg2 div", ".sc"].forEach((s) =>
 			stagger(card, s),
@@ -267,4 +270,144 @@
 			}, 400);
 		}, 4000);
 	});
+
+	/* ---------- SweetAlert2 Themed Suite & Global Alert Interceptor ---------- */
+	window.fbAlert = function (message, type, title) {
+		const icon = type || "info";
+		const defaultTitle =
+			icon === "success"
+				? "Success"
+				: icon === "error"
+				? "Error"
+				: icon === "warning"
+				? "Warning"
+				: "Notice";
+		if (typeof Swal !== "undefined") {
+			return Swal.fire({
+				title: title || defaultTitle,
+				text: String(message || ""),
+				icon: icon,
+				confirmButtonText: "OK",
+				customClass: {
+					popup: "fb-swal-popup",
+					confirmButton:
+						icon === "error" ? "swal2-confirm fb-btn-danger" : "swal2-confirm",
+				},
+				buttonsStyling: true,
+			});
+		} else {
+			return Promise.resolve();
+		}
+	};
+
+	window.fbConfirm = function (options) {
+		const cfg =
+			typeof options === "string" ? { text: options } : options || {};
+		const text = cfg.text || "Do you want to proceed?";
+		const isDelete =
+			cfg.isDelete !== undefined
+				? cfg.isDelete
+				: /delete|remove|cancel|trash|permanently/i.test(
+						text + (cfg.title || "")
+				  );
+		const title = cfg.title || (isDelete ? "Are you sure?" : "Please Confirm");
+		const icon = cfg.icon || (isDelete ? "warning" : "question");
+
+		if (typeof Swal !== "undefined") {
+			return Swal.fire({
+				title: title,
+				text: text,
+				icon: icon,
+				showCancelButton: true,
+				confirmButtonText:
+					cfg.confirmButtonText ||
+					(isDelete
+						? '<i class="bi bi-trash3 me-1"></i> Delete'
+						: '<i class="bi bi-check2 me-1"></i> Confirm'),
+				cancelButtonText: cfg.cancelButtonText || "Cancel",
+				reverseButtons: true,
+				focusCancel: isDelete,
+				confirmButtonColor: isDelete ? "#ef4444" : "#0a9bf5",
+				cancelButtonColor: "#64748b",
+				customClass: {
+					popup: "fb-swal-popup",
+					confirmButton: isDelete
+						? "swal2-confirm fb-btn-danger"
+						: "swal2-confirm",
+				},
+				buttonsStyling: true,
+			});
+		} else {
+			return Promise.resolve({ isConfirmed: true });
+		}
+	};
+
+	// Override default window.alert project-wide
+	window.alert = function (msg) {
+		window.fbAlert(msg, "info");
+	};
+
+	// Global event delegation in capture phase to intercept native confirms & data-confirm
+	document.addEventListener(
+		"click",
+		function (e) {
+			const target = e.target.closest(
+				"a, button, [data-confirm], [onclick*='confirm']"
+			);
+			if (!target) return;
+
+			// If action was already confirmed by SweetAlert2, let it execute naturally
+			if (target.dataset.fbConfirmed === "true") {
+				delete target.dataset.fbConfirmed;
+				return;
+			}
+
+			let confirmText = target.getAttribute("data-confirm");
+			let inlineOnclick = target.getAttribute("onclick") || "";
+
+			if (!confirmText && inlineOnclick.includes("confirm(")) {
+				const match = inlineOnclick.match(
+					/confirm\(\s*(['"`])([\s\S]*?)\1\s*\)/
+				);
+				if (match && match[2]) {
+					confirmText = match[2];
+				} else {
+					confirmText = "Are you sure you want to proceed?";
+				}
+			}
+
+			if (confirmText) {
+				e.preventDefault();
+				e.stopPropagation();
+				e.stopImmediatePropagation();
+
+				const isDelete =
+					/delete|remove|cancel|trash|permanently/i.test(confirmText) ||
+					target.classList.contains("del") ||
+					target.classList.contains("sv-btn-del") ||
+					target.classList.contains("ov-btn-del") ||
+					target.classList.contains("btn-act-delete");
+
+				window
+					.fbConfirm({
+						text: confirmText,
+						isDelete: isDelete,
+					})
+					.then(function (result) {
+						if (result.isConfirmed) {
+							target.dataset.fbConfirmed = "true";
+							if (target.tagName.toLowerCase() === "a" && target.href) {
+								window.location.href = target.href;
+							} else if (target.type === "submit" && target.form) {
+								target.form.submit();
+							} else {
+								target.click();
+							}
+						}
+					});
+				return false;
+			}
+		},
+		true // CAPTURE PHASE ensures we intercept BEFORE inline onclick attributes execute!
+	);
 })();

@@ -546,7 +546,7 @@
                     <a href="<?= site_url('admin/orders/view/' . $order->id) ?>" class="eo-btn-cancel">
                         <i class="bi bi-x-lg"></i> Cancel
                     </a>
-                    <button type="submit" class="eo-btn-save" onclick="return confirm('Are you sure you want to update this order?')">
+                    <button type="submit" class="eo-btn-save" data-confirm="Are you sure you want to update this order?">
                         <i class="bi bi-check2-circle"></i> Save Changes
                     </button>
                 </div>

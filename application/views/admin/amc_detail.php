@@ -351,49 +351,79 @@ if (strlen($cleanMobile) > 10) {
             margin-bottom: 20px;
         }
         .sv-head-left {
-            width: 100%;
-            gap: 12px;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
         .sv-head-avatar {
-            width: 44px;
-            height: 44px;
-            font-size: 15px;
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+        }
+        .sv-head-left > div:not(.sv-head-avatar) {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            overflow: hidden !important;
         }
         .sv-head-left h1 {
-            font-size: 21px;
-            margin: 0;
-            line-height: 1.25;
+            font-size: 21px !important;
+            margin: 0 !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-left p {
-            font-size: 12px;
-            margin: 2px 0 0 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 12px !important;
+            margin: 2px 0 0 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-actions {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             width: 100%;
         }
         .sv-head-actions > * {
-            width: 100%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 9px 10px;
-            font-size: 12.5px;
+            padding: 9px 12px;
+            font-size: 13px;
             border-radius: 12px;
             text-align: center;
             white-space: nowrap;
+            height: 42px;
+            box-sizing: border-box;
         }
         .sv-btn-back {
-            grid-column: 1 / -1;
-            order: -1;
+            display: none !important;
+        }
+        .sv-btn-edit {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 1;
         }
         .sv-btn-del {
-            grid-column: 1 / -1;
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 2;
+        }
+        .sv-btn-wa {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 3;
+        }
+        .sv-btn-call {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 4;
         }
     }
 </style>
@@ -420,12 +450,12 @@ if (strlen($cleanMobile) > 10) {
                     <i class="bi bi-telephone"></i> Call
                 </a>
             <?php endif; ?>
-            <a href="<?= site_url('admin/amc/delete/' . (int) $amc->id) ?>" class="sv-btn-del" onclick="return confirm('Delete this contract?')">
+            <a href="<?= site_url('admin/amc/delete/' . (int) $amc->id) ?>" class="sv-btn-del" data-confirm="Are you sure you want to delete this AMC contract?">
                 <i class="bi bi-trash3"></i> Delete
             </a>
-            <a href="<?= site_url('admin/amc') ?>" class="sv-btn-back">
+            <!-- <a href="<?= site_url('admin/amc') ?>" class="sv-btn-back">
                 <i class="bi bi-arrow-left"></i> Back to AMC
-            </a>
+            </a> -->
         </div>
     </div>
 

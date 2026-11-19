@@ -82,6 +82,7 @@ $route['admin/stock/save'] = 'admin/stock/save';
 // $route['admin/plan/payment-failed'] = 'admin/plan/payment_failed';
 
 $route['admin/send-login-otp'] = 'admin/login/send_login_otp';
+$route['admin/check-mobile'] = 'admin/login/check_mobile';
 $route['admin/verify-login-otp'] = 'admin/login/verify_login_otp';
 $route['admin/register-send-otp'] = 'admin/login/sign_up';
 $route['admin/verify-register-otp'] = 'admin/login/verify_register_otp';
@@ -97,8 +98,10 @@ $route['admin/catalog/delete/(:num)'] = 'admin/catalog/delete/$1';
 
 $route['admin/orders/check_customer_mobile'] = 'admin/orders/check_customer_mobile';
 $route['admin/orders/search_customers'] = 'admin/orders/search_customers';
+$route['admin/orders/search_customer_orders'] = 'admin/orders/search_customers';
 $route['admin/orders/order_list'] = 'admin/orders/order_list';
 $route['admin/orders/new_order'] = 'admin/orders/new_order';
+$route['admin/orders/add'] = 'admin/orders/new_order';
 $route['admin/orders/save_order'] = 'admin/orders/save_order';
 $route['admin/orders/view/(:num)'] = 'admin/orders/view/$1';
 $route['admin/orders/edit/(:num)'] = 'admin/orders/edit/$1';
@@ -107,9 +110,9 @@ $route['admin/orders/customer/(:num)'] = 'admin/orders/customer/$1';
 $route['admin/orders/edit_customer/(:num)'] = 'admin/orders/edit_customer/$1';
 $route['admin/orders/update_customer/(:num)'] = 'admin/orders/update_customer/$1';
 $route['admin/orders/delete_customer/(:num)'] = 'admin/orders/delete_customer/$1';
-// $route['admin/orders/update_order_emi'] = 'admin/orders/update_order_emi';
+$route['admin/orders/update_order_emi'] = 'admin/orders/update_order_emi';
 $route['admin/orders/update_order'] = 'admin/orders/update_order';
-// $route['admin/orders/update_emi/(:num)'] = 'admin/orders/update_emi/$1';
+$route['admin/orders/update_emi/(:num)'] = 'admin/orders/update_emi/$1';
 $route['admin/orders/update_service/(:num)'] = 'admin/orders/update_service/$1';
 $route['admin/amc'] = 'admin/amc/index';
 $route['admin/amc/add'] = 'admin/amc/add';
@@ -119,6 +122,7 @@ $route['admin/amc/save'] = 'admin/amc/save';
 $route['admin/amc/update/(:num)'] = 'admin/amc/update/$1';
 $route['admin/amc/delete/(:num)'] = 'admin/amc/delete/$1';
 $route['admin/amc/customer_products/(:num)'] = 'admin/amc/customer_products/$1';
+$route['admin/product/view/(:num)'] = 'admin/product/view/$1';
 $route['admin/complaint'] = 'admin/complaint/index';
 $route['admin/complaint/view/(:num)'] = 'admin/complaint/view/$1';
 $route['admin/complaint/update_status/(:num)'] = 'admin/complaint/update_status/$1';
@@ -141,9 +145,9 @@ $route['complaint/save/(:num)'] = 'publiccomplaint/save/$1';
 $route['order/view/(:num)'] = 'publiccomplaint/order/$1';
 
 
-// $route['admin/emi'] = 'admin/emi/index';
-// $route['admin/emi/view/(:num)'] = 'admin/emi/view/$1';
-// $route['admin/emi/mark_paid/(:num)'] = 'admin/emi/mark_paid/$1';
+$route['admin/emi'] = 'admin/emi/index';
+$route['admin/emi/view/(:num)'] = 'admin/emi/view/$1';
+$route['admin/emi/mark_paid/(:num)'] = 'admin/emi/mark_paid/$1';
 
 $route['admin/service'] = 'admin/service/index';
 $route['admin/service/add'] = 'admin/service/add';

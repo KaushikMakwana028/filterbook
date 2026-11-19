@@ -1041,7 +1041,7 @@ $publicCatalogUrl = site_url('publiccatalog/view/' . $adminSession);
                 </div>
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="edit-del-btn" onclick="return confirm('Are you sure you want to delete this product?')">
+                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="edit-del-btn" data-confirm="Are you sure you want to delete this product?">
                     <i class="bx bx-trash"></i> Delete
                 </a>
                 <a href="<?= site_url('admin/catalog') ?>" class="edit-back-btn">
@@ -1181,7 +1181,7 @@ $publicCatalogUrl = site_url('publiccatalog/view/' . $adminSession);
                                 All changes are saved securely
                             </div>
                             <div class="edit-actions-right">
-                                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="btn-cancel" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);" onclick="return confirm('Are you sure you want to delete this product?')">
+                                <a href="<?= site_url('admin/catalog/delete/' . $product->id) ?>" class="btn-cancel" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);" data-confirm="Are you sure you want to delete this product?">
                                     <i class="bx bx-trash"></i> Delete
                                 </a>
                                 <a href="<?= site_url('admin/catalog') ?>" class="btn-cancel">

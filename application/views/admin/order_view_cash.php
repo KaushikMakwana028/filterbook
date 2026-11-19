@@ -436,49 +436,74 @@ $orderCode = !empty($order->order_id) ? $order->order_id : ('ORD-' . str_pad((st
             margin-bottom: 20px;
         }
         .sv-head-left {
-            width: 100%;
-            gap: 12px;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
         .sv-head-avatar {
-            width: 44px;
-            height: 44px;
-            font-size: 15px;
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+        }
+        .sv-head-left > div:not(.sv-head-avatar) {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            overflow: hidden !important;
         }
         .sv-head-left h1 {
-            font-size: 21px;
-            margin: 0;
-            line-height: 1.25;
+            font-size: 21px !important;
+            margin: 0 !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-left p {
-            font-size: 12px;
-            margin: 2px 0 0 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 12px !important;
+            margin: 2px 0 0 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-actions {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             width: 100%;
         }
         .sv-head-actions > * {
-            width: 100%;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             padding: 9px 10px;
-            font-size: 12.5px;
+            font-size: 13px;
             border-radius: 12px;
             text-align: center;
             white-space: nowrap;
+            height: 42px;
+            box-sizing: border-box;
         }
         .sv-btn-back {
-            grid-column: 1 / -1;
-            order: -1;
+            display: none !important;
+        }
+        .sv-btn-edit {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            order: 1;
+        }
+        .sv-btn-wa {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 2;
         }
         .sv-btn-del {
-            grid-column: 1 / -1;
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 3;
         }
     }
 </style>
@@ -502,7 +527,7 @@ $orderCode = !empty($order->order_id) ? $order->order_id : ('ORD-' . str_pad((st
                     <i class="bi bi-whatsapp"></i> WhatsApp
                 </a>
             <?php endif; ?>
-            <a href="<?= site_url('admin/orders/delete/' . (int) $order->id) ?>" class="sv-btn-del" title="Delete Order" onclick="return confirm('Are you sure you want to delete order <?= htmlspecialchars($orderCode) ?>?')">
+            <a href="<?= site_url('admin/orders/delete/' . (int) $order->id) ?>" class="sv-btn-del" title="Delete Order" data-confirm="Are you sure you want to delete order <?= htmlspecialchars($orderCode) ?>?">
                 <i class="bi bi-trash3"></i> Delete Order
             </a>
             <a href="<?= site_url('admin/orders/order_list') ?>" class="sv-btn-back">
@@ -690,7 +715,7 @@ $orderCode = !empty($order->order_id) ? $order->order_id : ('ORD-' . str_pad((st
                                     <?php if ($s->status == 0): ?>
                                         <a href="<?= base_url('admin/orders/update_service/' . $s->id) ?>"
                                            class="sv-btn-done"
-                                           onclick="return confirm('Mark this service as completed?')">
+                                           data-confirm="Mark this service as completed?">
                                             <i class="bi bi-check-lg"></i> Mark Done
                                         </a>
                                     <?php else: ?>

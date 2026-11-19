@@ -97,66 +97,250 @@ if (strlen($cleanMobile) > 10) {
         border-color: var(--brand);
     }
 
+    /* ── Bottom Management Card ── */
+    .cd-manage-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 22px 24px;
+        box-shadow: var(--sh, 0 4px 20px rgba(15, 23, 42, 0.04));
+        margin-top: 24px;
+        transition: all 0.2s ease;
+    }
+    .cd-manage-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .cd-manage-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(10, 155, 245, 0.1);
+        color: var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] .cd-manage-header-icon {
+        background: rgba(14, 165, 233, 0.15);
+        color: #38bdf8;
+    }
+    .cd-manage-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+        margin: 0;
+    }
+    .cd-manage-sub {
+        font-size: 12.5px;
+        color: var(--mut);
+        margin-top: 3px;
+    }
+    .cd-manage-status-form {
+        margin: 0;
+    }
+    .cd-manage-status-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+    }
+    .cd-select-wrap {
+        position: relative;
+        flex: 1;
+        width: 100%;
+    }
+    .cd-select-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--brand);
+        font-size: 15px;
+        pointer-events: none;
+    }
+    .cd-manage-select {
+        width: 100%;
+        height: 44px;
+        padding: 0 16px 0 40px;
+        border-radius: 12px;
+        border: 1.5px solid var(--line);
+        background: var(--soft);
+        color: var(--ink);
+        font-size: 13.5px;
+        font-weight: 600;
+        outline: none;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cd-manage-select:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(10, 155, 245, 0.12);
+    }
+    .cd-btn-update {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 13.5px;
+        background: linear-gradient(135deg, var(--brand, #0a9bf5) 0%, #1a7fe0 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 4px 14px rgba(10, 155, 245, 0.28);
+        cursor: pointer;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .cd-btn-update:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(10, 155, 245, 0.38);
+    }
+    .cd-manage-divider {
+        height: 1px;
+        background: var(--line);
+        margin: 20px 0;
+    }
+    .cd-manage-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .cd-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: all 0.18s ease;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+    .cd-action-btn.wa {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .cd-action-btn.wa:hover {
+        background: #10b981;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .cd-action-btn.call {
+        background: rgba(10, 155, 245, 0.1);
+        color: var(--brand, #0a9bf5) !important;
+        border: 1px solid rgba(10, 155, 245, 0.25);
+    }
+    .cd-action-btn.call:hover {
+        background: var(--brand, #0a9bf5);
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(10, 155, 245, 0.28);
+    }
+    .cd-action-btn.del {
+        background: rgba(239, 68, 68, 0.08);
+        color: #ef4444 !important;
+        border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .cd-action-btn.del:hover {
+        background: #ef4444;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.28);
+    }
+
     @media (max-width: 768px) {
         .sv-head {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .sv-head-left {
-            width: 100%;
-            gap: 12px;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
         .sv-head-avatar {
-            width: 44px;
-            height: 44px;
-            font-size: 15px;
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+        }
+        .sv-head-left > div:not(.sv-head-avatar) {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            overflow: hidden !important;
         }
         .sv-head-left h1 {
-            font-size: 21px;
-            margin: 0;
-            line-height: 1.25;
+            font-size: 21px !important;
+            margin: 0 !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-left p {
-            font-size: 12px;
-            margin: 2px 0 0 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 12px !important;
+            margin: 2px 0 0 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
-        .sv-head-actions {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+        .cd-manage-card {
+            padding: 18px 16px;
+        }
+        .cd-manage-status-row {
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cd-select-wrap,
+        .cd-manage-select,
+        .cd-btn-update {
+            width: 100% !important;
+        }
+        .cd-manage-actions {
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             width: 100%;
         }
-        .sv-head-actions > * {
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 9px 10px;
-            font-size: 12.5px;
-            border-radius: 12px;
-            text-align: center;
-            white-space: nowrap;
+        .cd-action-btn.wa {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 1;
         }
-        .sv-btn-back {
-            grid-column: 1 / -1;
-            order: -1;
+        .cd-action-btn.call {
+            flex: 1 1 calc(50% - 4px) !important;
+            width: calc(50% - 4px) !important;
+            order: 2;
         }
-        .btn-act-delete {
-            grid-column: 1 / -1;
+        .cd-action-btn.del {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            order: 3;
         }
         .cd-status-strip {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-        }
-        .cd-status-strip .d-flex {
-            width: 100%;
+            flex-direction: row;
+            align-items: center;
             justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
         }
     }
 </style>
@@ -186,25 +370,9 @@ if (strlen($cleanMobile) > 10) {
                 <p>Submitted by <?= htmlspecialchars($complaint->name ?? '-') ?> &bull; <?= htmlspecialchars($complaint->product_name ?? '-') ?></p>
             </div>
         </div>
-        <div class="sv-head-actions">
-            <?php if (!empty($cleanMobile)): ?>
-                <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="btn-act-whatsapp" style="text-decoration: none;">
-                    <i class="bi bi-whatsapp"></i> WhatsApp
-                </a>
-                <a href="tel:<?= $cleanMobile ?>" class="btn-act-call" style="text-decoration: none;">
-                    <i class="bi bi-telephone-outbound"></i> Call
-                </a>
-            <?php endif; ?>
-            <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="btn-act-delete" onclick="return confirm('Are you sure you want to permanently delete this complaint? This action cannot be undone.')">
-                <i class="bi bi-trash3"></i> Delete
-            </a>
-            <a href="<?= site_url('admin/complaint') ?>" class="sv-btn-back">
-                <i class="bi bi-arrow-left"></i> Back to Complaints
-            </a>
-        </div>
     </div>
 
-    <!-- ═══ Status Strip with In-Detail Status Management ═══ -->
+    <!-- ═══ Status Strip ═══ -->
     <div class="cd-status-strip <?= $statusKey ?>">
         <div class="cd-status-left">
             <div class="cd-status-icon">
@@ -219,18 +387,9 @@ if (strlen($cleanMobile) > 10) {
                 </div>
             </div>
         </div>
-        <div class="d-flex align-items-center gap-3">
-            <div class="cd-status-badge">
-                <span class="bi bi-circle-fill" style="font-size: 8px;"></span>
-                <?= $statusLabel ?>
-            </div>
-            <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>" class="d-flex align-items-center gap-2 m-0">
-                <select name="status" class="cd-select" style="min-width: 130px; padding: 7px 12px; font-weight: 600; font-size: 13px;" onchange="this.form.submit()" title="Change status">
-                    <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
-                    <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
-                    <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Rejected</option>
-                </select>
-            </form>
+        <div class="cd-status-badge">
+            <span class="bi bi-circle-fill" style="font-size: 8px;"></span>
+            <?= $statusLabel ?>
         </div>
     </div>
 
@@ -340,29 +499,53 @@ if (strlen($cleanMobile) > 10) {
         </div>
     </div>
 
-    <!-- ═══ Action Toolbar ═══ -->
-    <div class="cd-actions-bar">
-        <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>" class="cd-status-form">
-            <select name="status" class="cd-select">
-                <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
-                <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
-                <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Reject</option>
-            </select>
-            <button type="submit" class="btn-p">
-                <i class="bi bi-check2-circle"></i> Update Status
-            </button>
-        </form>
+    <!-- ═══ Bottom Management Card ═══ -->
+    <div class="cd-manage-card">
+        <div class="cd-manage-header">
+            <div class="cd-manage-header-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+            <div>
+                <div class="cd-manage-title">Complaint Actions & Status</div>
+                <div class="cd-manage-sub">Update current resolution status or reach out to customer</div>
+            </div>
+        </div>
 
-        <div class="cd-action-group">
-            <?php if (!empty($cleanMobile)): ?>
-                <a href="tel:<?= $cleanMobile ?>" class="btn-act-call" style="text-decoration: none;">
-                    <i class="bi bi-telephone-outbound"></i> Call
+        <div class="cd-manage-body">
+            <!-- Status Update Row -->
+            <form method="post" action="<?= site_url('admin/complaint/update_status/' . (int) $complaint->id) ?>" class="cd-manage-status-form">
+                <div class="cd-manage-status-row">
+                    <div class="cd-select-wrap">
+                        <i class="bi bi-arrow-repeat cd-select-icon"></i>
+                        <select name="status" class="cd-manage-select" aria-label="Complaint Status">
+                            <option value="1" <?= $statusKey === 'pending' ? 'selected' : '' ?>>Pending</option>
+                            <option value="2" <?= $statusKey === 'approved' ? 'selected' : '' ?>>Approved</option>
+                            <option value="3" <?= $statusKey === 'reject' ? 'selected' : '' ?>>Rejected</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="cd-btn-update">
+                        <i class="bi bi-check2-circle"></i> <span>Update Status</span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Divider -->
+            <div class="cd-manage-divider"></div>
+
+            <!-- Communication & Management Buttons -->
+            <div class="cd-manage-actions">
+                <?php if (!empty($cleanMobile)): ?>
+                    <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="cd-action-btn wa" title="WhatsApp Customer">
+                        <i class="bi bi-whatsapp"></i> <span>WhatsApp</span>
+                    </a>
+                    <a href="tel:<?= $cleanMobile ?>" class="cd-action-btn call" title="Call Customer">
+                        <i class="bi bi-telephone-outbound"></i> <span>Call</span>
+                    </a>
+                <?php endif; ?>
+                <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="cd-action-btn del" data-confirm="Are you sure you want to permanently delete this complaint? This action cannot be undone." title="Delete Complaint">
+                    <i class="bi bi-trash3"></i> <span>Delete</span>
                 </a>
-            <?php endif; ?>
-
-            <a href="<?= site_url('admin/complaint/delete/' . (int) $complaint->id) ?>" class="btn-act-delete" onclick="return confirm('Are you sure you want to permanently delete this complaint? This action cannot be undone.')">
-                <i class="bi bi-trash3"></i> Delete
-            </a>
+            </div>
         </div>
     </div>
 </div>

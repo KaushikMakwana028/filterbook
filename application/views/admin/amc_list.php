@@ -525,7 +525,20 @@
                 .amc-head {
                     flex-direction: column;
                     align-items: flex-start;
-                    gap: 12px;
+                    gap: 10px;
+                }
+                .amc-head-left h1 {
+                    font-size: 20px !important;
+                    line-height: 1.25 !important;
+                    margin: 0 0 2px 0 !important;
+                    word-break: normal !important;
+                    white-space: normal !important;
+                }
+                .amc-head-left p {
+                    font-size: 12.5px !important;
+                    line-height: 1.35 !important;
+                    color: var(--mut) !important;
+                    white-space: normal !important;
                 }
                 .amc-head-actions {
                     width: 100%;
@@ -537,11 +550,17 @@
                 .amc-sort-btn {
                     flex: 1;
                     text-align: center;
-                    padding: 7px 6px;
+                    padding: 6px 6px;
+                    font-size: 12px;
+                }
+                .amc-btn-new {
+                    padding: 8px 14px;
+                    font-size: 12.5px;
                 }
                 .amc-list-container {
                     padding: 12px;
-                    display: grid;
+                    display: flex;
+                    flex-direction: column;
                     gap: 12px;
                     background: var(--soft);
                 }
@@ -549,51 +568,135 @@
                     border: 1px solid var(--line);
                     border-radius: 16px;
                     background: var(--card);
-                    padding: 16px;
+                    padding: 14px 16px;
                     min-height: 0;
-                    gap: 12px;
+                    gap: 10px;
+                    display: grid;
                     grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who who"
-                        "mob mob"
-                        "prod date"
-                        "val status";
+                        "who status"
+                        "mob prod"
+                        "date date"
+                        "val val";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-                .amc-row:hover {
-                    background: var(--soft);
+                .amc-row:hover,
+                .amc-row:active {
+                    background: var(--card);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
                 .amc-who {
                     grid-area: who;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 0;
+                    border: none;
                 }
-                .amc-mob {
-                    grid-area: mob;
-                    padding-top: 10px;
-                    border-top: 1px dashed var(--line);
+                .amc-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
                 }
-                .amc-prod {
-                    grid-area: prod;
-                }
-                .amc-dates {
-                    grid-area: date;
-                    justify-self: end;
-                    text-align: right;
-                }
-                .amc-val {
-                    grid-area: val;
-                    align-self: center;
+                .amc-who-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
                 }
                 .amc-grid-status {
                     grid-area: status;
                     justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding: 0;
+                }
+                .amc-grid-status .amc-mob-label {
+                    display: none !important;
+                }
+                .amc-mob {
+                    grid-area: mob;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                }
+                .amc-mob i {
+                    color: var(--brand);
+                    font-size: 13px;
+                }
+                .amc-mob a {
+                    color: var(--ink);
+                    text-decoration: none;
+                    font-weight: 500;
+                }
+                .amc-prod {
+                    grid-area: prod;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                    min-width: 0;
+                }
+                .amc-prod i {
+                    color: var(--brand);
+                    font-size: 13px;
+                    flex-shrink: 0;
+                }
+                .amc-prod > span:not(.amc-mob-label) {
+                    max-width: 100%;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    font-weight: 500;
+                }
+                .amc-dates {
+                    grid-area: date;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12px;
+                    color: var(--mut);
+                }
+                .amc-dates i {
+                    color: var(--mut);
+                    font-size: 13px;
+                }
+                .amc-dates > span:not(.amc-mob-label) {
+                    font-size: 12px;
+                    white-space: nowrap;
+                }
+                .amc-val {
+                    grid-area: val;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: var(--ink);
+                    padding-top: 10px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .amc-val::after {
+                    content: "›";
+                    font-size: 18px;
+                    font-weight: 400;
+                    color: var(--mut);
                 }
                 .amc-mob-label {
-                    display: block;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: var(--mut);
-                    margin-bottom: 2px;
+                    display: none !important;
                 }
             }
         </style>

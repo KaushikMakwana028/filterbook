@@ -1,9 +1,101 @@
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
+
+$CI = &get_instance();
+$currentController = strtolower((string) $CI->router->fetch_class());
+$currentMethod     = strtolower((string) $CI->router->fetch_method());
+
+$isDashboardNav = $currentController === 'dashboard';
+$isCustomerNav  = $currentController === 'orders' && in_array($currentMethod, ['index', 'customer', 'edit_customer'], true);
+$isOrderNav     = $currentController === 'orders' && in_array($currentMethod, ['order_list', 'new_order', 'add_order', 'save_order', 'edit', 'view', 'update_order', 'update_order_emi'], true);
+$isAmcNav       = $currentController === 'amc';
+
+// Notification/Alert indicator for 'More'
+$moreHasBadge = false;
+$adminSession = $CI->session->userdata('admin');
+$adminId = 0;
+if (is_array($adminSession) && !empty($adminSession['id'])) {
+    $adminId = (int) $adminSession['id'];
+} elseif (is_object($adminSession) && !empty($adminSession->id)) {
+    $adminId = (int) $adminSession->id;
+}
+
+if ($adminId > 0) {
+    try {
+        $openComplaints = (int) $CI->db->where('store_id', $adminId)->where('status', 1)->count_all_results('complaint');
+        if ($openComplaints > 0) {
+            $moreHasBadge = true;
+        }
+    } catch (Throwable $e) {}
+}
 ?>
             </div><!-- /.adm-page-content -->
         </main><!-- /#main -->
     </div><!-- /.app -->
+
+    <!-- ============================================================
+         MOBILE BOTTOM NAVIGATION BAR (Flush Native Dock with Glassmorphism)
+         Phones & Tablets < 992px, perfectly flush, active soft pill, More opens sidebar
+         ============================================================ -->
+    <nav class="fb-bottom-bar" id="fbBottomBar" aria-label="Mobile Bottom Navigation">
+        <div class="fb-bot-nav-inner">
+            <a href="<?= site_url('admin/dashboard') ?>" class="fb-bot-nav-item <?= $isDashboardNav ? 'active' : '' ?>">
+                <span class="fb-bot-nav-pill">
+                    <svg class="fb-bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    </svg>
+                    <span class="fb-bot-nav-label">Dashboard</span>
+                </span>
+            </a>
+            <a href="<?= site_url('admin/orders') ?>" class="fb-bot-nav-item <?= $isCustomerNav ? 'active' : '' ?>">
+                <span class="fb-bot-nav-pill">
+                    <svg class="fb-bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="fb-bot-nav-label">Customers</span>
+                </span>
+            </a>
+            <a href="<?= site_url('admin/orders/order_list') ?>" class="fb-bot-nav-item <?= $isOrderNav ? 'active' : '' ?>">
+                <span class="fb-bot-nav-pill">
+                    <svg class="fb-bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                        <path d="M3 6h18"></path>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="fb-bot-nav-label">Orders</span>
+                </span>
+            </a>
+            <a href="<?= site_url('admin/amc') ?>" class="fb-bot-nav-item <?= $isAmcNav ? 'active' : '' ?>">
+                <span class="fb-bot-nav-pill">
+                    <svg class="fb-bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    <span class="fb-bot-nav-label">AMC</span>
+                </span>
+            </a>
+            <button type="button" class="fb-bot-nav-item" id="fbBotNavMoreBtn" aria-label="More navigation options">
+                <span class="fb-bot-nav-pill">
+                    <span class="fb-bot-nav-icon-wrap">
+                        <svg class="fb-bot-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                        <span class="fb-bot-nav-dot"></span>
+                    </span>
+                    <span class="fb-bot-nav-label">More</span>
+                </span>
+            </button>
+        </div>
+    </nav>
 
     <!-- ============================================================
          SCRIPTS

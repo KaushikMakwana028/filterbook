@@ -796,12 +796,49 @@ class Login extends CI_Controller
 	}
 
 
-	public function send_login_otp()
+	public function check_mobile()
 	{
-		$mobile = preg_replace('/\D/', '', $this->input->post('mobile'));
+		$mobile = preg_replace('/\D/', '', (string) $this->input->post('mobile'));
 
 		if (strlen($mobile) != 10) {
+			echo json_encode([
+				'status'  => false,
+				'message' => 'Please enter a valid 10-digit mobile number.'
+			]);
+			return;
+		}
 
+		$user = $this->db
+			->where('mobile', $mobile)
+			->where_in('role', [1, 2])
+			->where('isActive', 1)
+			->get('users')
+			->row();
+
+		if (!$user) {
+			echo json_encode([
+				'status'     => false,
+				'registered' => false,
+				'message'    => 'This mobile number is not registered.'
+			]);
+			return;
+		}
+
+		echo json_encode([
+			'status'     => true,
+			'registered' => true
+		]);
+	}
+
+	public function send_login_otp()
+	{
+		$mobile = preg_replace('/\D/', '', (string) $this->input->post('mobile'));
+
+		if (strlen($mobile) != 10) {
+			if ($this->input->is_ajax_request()) {
+				echo json_encode(['status' => false, 'message' => 'Invalid mobile number']);
+				return;
+			}
 			$this->session->set_flashdata('error', 'Invalid mobile number');
 			redirect('admin/login');
 		}
@@ -814,13 +851,18 @@ class Login extends CI_Controller
 			->row();
 
 		if (!$user) {
+			if ($this->input->is_ajax_request()) {
+				echo json_encode([
+					'status'     => false,
+					'registered' => false,
+					'message'    => 'Mobile number not registered.'
+				]);
+				return;
+			}
 
-			$this->session->set_flashdata(
-				'error',
-				'Mobile number not registered.'
-			);
-
-			redirect('admin/sign_up');
+			// Do not directly redirect to register! Stay on login and trigger confirmation alert
+			$this->session->set_flashdata('not_registered_mobile', $mobile);
+			redirect('admin/login');
 		}
 
 		// Default OTP 123456 for testing | Uncomment random_int for live

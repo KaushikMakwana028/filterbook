@@ -811,6 +811,7 @@
                 </div>
 
                 <div class="row g-3">
+                    <?php /* Category commented out as per request
                     <div class="col-md-6">
                         <div class="prd-field" data-track="basic">
                             <label>
@@ -818,7 +819,7 @@
                             </label>
                             <div class="iw">
                                 <i class="bi bi-folder2-open fi"></i>
-                                <select name="category_id" id="categorySelect" class="fs" required>
+                                <select name="category_id" id="categorySelect" class="fs">
                                     <option value="">-- Select Category --</option>
                                     <?php foreach ($categories as $cat) { ?>
                                         <option value="<?= $cat->id ?>"><?= htmlspecialchars($cat->name) ?></option>
@@ -828,7 +829,8 @@
                             <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please select a category.</div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    */ ?>
+                    <div class="col-md-12">
                         <div class="prd-field" data-track="basic">
                             <label>
                                 <i class="bi bi-shop li"></i> Brand <span class="opt">Optional</span>
@@ -1101,7 +1103,7 @@
 
         function updateSectionBadges() {
             // Basic
-            let basicDone = $('#productName').val().trim() && $('#categorySelect').val();
+            let basicDone = !!$('#productName').val().trim();
             let $bb = $('#badgeBasic');
             if (basicDone) {
                 $bb.addClass('filled').html('<i class="bi bi-check-circle-fill"></i> Complete');

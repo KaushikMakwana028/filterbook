@@ -473,7 +473,8 @@
                 }
                 .ctl-list-container {
                     padding: 12px;
-                    display: grid;
+                    display: flex;
+                    flex-direction: column;
                     gap: 12px;
                     background: var(--soft);
                 }
@@ -481,38 +482,70 @@
                     border: 1px solid var(--line);
                     border-radius: 16px;
                     background: var(--card);
-                    padding: 16px;
+                    padding: 14px 16px;
                     min-height: 0;
-                    gap: 12px;
-                    grid-template-columns: 1fr;
+                    gap: 8px;
+                    display: grid;
+                    grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who"
-                        "prod"
-                        "user";
+                        "who prod"
+                        "user user";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-                .ctl-row:hover {
-                    background: var(--soft);
+                .ctl-row:hover,
+                .ctl-row:active {
+                    background: var(--card);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
                 .ctl-who {
                     grid-area: who;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    border: none;
+                    padding: 0;
+                }
+                .ctl-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
+                }
+                .ctl-who-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
                 }
                 .ctl-prod-badge {
                     grid-area: prod;
-                    padding-top: 8px;
+                    justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding: 4px 10px;
                 }
                 .ctl-user {
                     grid-area: user;
-                    justify-self: end;
+                    border: none;
                     padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    font-size: 12px;
+                    color: var(--mut);
+                }
+                .ctl-user::after {
+                    content: "›";
+                    font-size: 18px;
+                    font-weight: 400;
+                    color: var(--mut);
                 }
                 .ctl-mob-label {
-                    display: block;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: var(--mut);
-                    margin-bottom: 2px;
+                    display: none !important;
                 }
             }
         </style>

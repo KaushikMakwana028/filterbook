@@ -854,6 +854,7 @@ $stockInfo = getProductStockStatus($product->quantity);
                 </div>
 
                 <div class="row g-3">
+                    <?php /* Category commented out as per request
                     <div class="col-md-6">
                         <div class="prd-field">
                             <label>
@@ -861,7 +862,7 @@ $stockInfo = getProductStockStatus($product->quantity);
                             </label>
                             <div class="iw">
                                 <i class="bi bi-folder2-open fi"></i>
-                                <select name="category_id" id="categorySelect" class="fs" required>
+                                <select name="category_id" id="categorySelect" class="fs">
                                     <option value="">-- Select Category --</option>
                                     <?php foreach ($categories as $cat) { ?>
                                         <option value="<?= $cat->id ?>" <?= ((int) $cat->id === (int) $product->category_id) ? 'selected' : '' ?>>
@@ -873,7 +874,8 @@ $stockInfo = getProductStockStatus($product->quantity);
                             <div class="inv-msg"><i class="bi bi-exclamation-triangle"></i> Please select a category.</div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    */ ?>
+                    <div class="col-md-12">
                         <div class="prd-field">
                             <label>
                                 <i class="bi bi-shop li"></i> Brand <span class="opt">Optional</span>
@@ -1009,7 +1011,7 @@ $stockInfo = getProductStockStatus($product->quantity);
             <div class="prd-footer">
                 <div class="prd-footer-left">
                     <a href="<?= site_url('admin/product/delete/' . (int) $product->id) ?>" class="prd-btn-delete"
-                        onclick="return confirm('Are you sure you want to delete this product? This action cannot be undone.')">
+                        data-confirm="Are you sure you want to delete this product? This action cannot be undone.">
                         <i class="bi bi-trash"></i> Delete Product
                     </a>
                 </div>

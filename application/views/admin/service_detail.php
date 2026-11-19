@@ -58,86 +58,150 @@ if (strlen($cleanMobile) > 10) {
         font-size: 13.5px;
         margin: 0;
     }
-    .sv-head-actions {
+    /* ── Bottom Management Card ── */
+    .sv-manage-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--sh);
+        padding: 24px;
+        margin-top: 8px;
+    }
+    .sv-manage-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .sv-manage-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--tint);
+        color: var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] .sv-manage-header-icon {
+        background: rgba(10, 155, 245, 0.15);
+        color: #38bdf8;
+    }
+    .sv-manage-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.25;
+        margin: 0;
+    }
+    .sv-manage-sub {
+        font-size: 12.5px;
+        color: var(--mut);
+        margin-top: 3px;
+    }
+    .sv-manage-body {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .sv-btn-done {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 46px;
+        padding: 0 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        background: linear-gradient(135deg, var(--brand, #0a9bf5) 0%, #1a7fe0 100%);
+        color: #ffffff !important;
+        border: none;
+        box-shadow: 0 4px 14px rgba(10, 155, 245, 0.28);
+        cursor: pointer;
+        text-decoration: none !important;
+        transition: all 0.18s ease;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .sv-btn-done:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(10, 155, 245, 0.38);
+        color: #ffffff !important;
+    }
+    .sv-completed-banner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        color: #10b981;
+    }
+    .sv-completed-banner i {
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+    .sv-completed-banner-title {
+        font-weight: 700;
+        font-size: 13.5px;
+        color: #059669;
+        margin: 0 0 2px 0;
+    }
+    [data-theme="dark"] .sv-completed-banner-title {
+        color: #34d399;
+    }
+    .sv-completed-banner-desc {
+        font-size: 12px;
+        color: var(--mut);
+        margin: 0;
+    }
+    .sv-actions-row {
         display: flex;
         align-items: center;
         gap: 10px;
-        flex-wrap: wrap;
+        width: 100%;
     }
-    .sv-btn-back {
+    .sv-action-btn {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-        background: var(--card);
-        color: var(--ink) !important;
-        border: 1px solid var(--line);
+        height: 44px;
+        padding: 0 18px;
         border-radius: 12px;
-        padding: 9px 18px;
         font-size: 13.5px;
         font-weight: 600;
         text-decoration: none !important;
+        transition: all 0.18s ease;
         cursor: pointer;
-        transition: all 0.15s ease;
+        box-sizing: border-box;
+        flex: 1;
     }
-    .sv-btn-back:hover {
-        background: var(--soft);
-        color: var(--brand) !important;
-        border-color: var(--brand);
-    }
-    .sv-btn-wa {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(16, 185, 129, 0.12);
+    .sv-action-btn.wa {
+        background: rgba(16, 185, 129, 0.1);
         color: #10b981 !important;
         border: 1px solid rgba(16, 185, 129, 0.25);
-        border-radius: 12px;
-        padding: 9px 18px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none !important;
-        transition: all 0.15s ease;
     }
-    .sv-btn-wa:hover {
+    .sv-action-btn.wa:hover {
         background: #10b981;
         color: #ffffff !important;
-    }
-    .sv-btn-call {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: var(--tint);
-        color: var(--brand) !important;
-        border: 1px solid rgba(10, 155, 245, 0.25);
-        border-radius: 12px;
-        padding: 9px 18px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none !important;
-        transition: all 0.15s ease;
-    }
-    .sv-btn-call:hover {
-        background: var(--brand);
-        color: #ffffff !important;
-    }
-    .sv-btn-done-lg {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: var(--btn);
-        color: #ffffff !important;
-        border: 0;
-        border-radius: 12px;
-        padding: 10px 20px;
-        font-size: 13.5px;
-        font-weight: 600;
-        text-decoration: none !important;
-        box-shadow: 0 4px 12px rgba(10, 155, 245, 0.28);
-        transition: all 0.15s ease;
-    }
-    .sv-btn-done-lg:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(10, 155, 245, 0.38);
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+    .sv-action-btn.call {
+        background: rgba(10, 155, 245, 0.1);
+        color: var(--brand, #0a9bf5) !important;
+        border: 1px solid rgba(10, 155, 245, 0.25);
+    }
+    .sv-action-btn.call:hover {
+        background: var(--brand, #0a9bf5);
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(10, 155, 245, 0.28);
     }
 
     /* ── Stat Cards ── */
@@ -300,57 +364,74 @@ if (strlen($cleanMobile) > 10) {
 
     @media (max-width: 768px) {
         .sv-head {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
         .sv-head-left {
-            width: 100%;
-            gap: 12px;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 14px !important;
+            width: 100% !important;
+            min-width: 0 !important;
         }
         .sv-head-avatar {
-            width: 44px;
-            height: 44px;
-            font-size: 15px;
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 15px !important;
+            flex-shrink: 0 !important;
+        }
+        .sv-head-left > div:not(.sv-head-avatar) {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            overflow: hidden !important;
         }
         .sv-head-left h1 {
-            font-size: 21px;
-            margin: 0;
-            line-height: 1.25;
+            font-size: 21px !important;
+            margin: 0 !important;
+            line-height: 1.25 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
         .sv-head-left p {
-            font-size: 12px;
-            margin: 2px 0 0 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 12px !important;
+            margin: 2px 0 0 0 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
-        .sv-head-actions {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
+        .sv-manage-card {
+            padding: 18px 16px;
+        }
+        .sv-actions-row {
+            display: flex;
             gap: 8px;
             width: 100%;
         }
-        .sv-head-actions > * {
-            width: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 9px 10px;
-            font-size: 12.5px;
-            border-radius: 12px;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .sv-btn-back {
-            grid-column: 1 / -1;
-            order: -1;
+        .sv-action-btn.wa,
+        .sv-action-btn.call {
+            flex: 1 1 calc(50% - 4px);
+            width: calc(50% - 4px);
         }
     }
 </style>
 
 <div class="sv-view-wrap">
+    <!-- Flash Messages -->
+    <?php if ($this->session->flashdata('success')): ?>
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-3 rounded-3" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); color: #10b981;">
+            <i class="bi bi-check-circle-fill"></i>
+            <div><?= htmlspecialchars($this->session->flashdata('success')) ?></div>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($this->session->flashdata('error')): ?>
+        <div class="alert alert-danger d-flex align-items-center gap-2 mb-3 rounded-3" style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25); color: #ef4444;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div><?= htmlspecialchars($this->session->flashdata('error')) ?></div>
+        </div>
+    <?php endif; ?>
+
     <!-- ═══ Page Header ═══ -->
     <div class="sv-head">
         <div class="sv-head-left">
@@ -359,24 +440,6 @@ if (strlen($cleanMobile) > 10) {
                 <h1>Service #<?= isset($service->service_number) ? (int) $service->service_number : (int) ($service->id ?? 0) ?></h1>
                 <p><?= htmlspecialchars($service->customer_name ?? 'Customer') ?> &bull; <?= htmlspecialchars($service->product_name ?? '-') ?></p>
             </div>
-        </div>
-        <div class="sv-head-actions">
-            <?php if (!$isDone): ?>
-                <a href="<?= site_url('admin/service/mark_done/' . $service->id) ?>" class="sv-btn-done-lg" onclick="return confirm('Mark this service as done?')">
-                    <i class="bi bi-check2-circle"></i> Mark Completed
-                </a>
-            <?php endif; ?>
-            <?php if (!empty($cleanMobile)): ?>
-                <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-btn-wa" title="WhatsApp Customer">
-                    <i class="bi bi-whatsapp"></i> WhatsApp
-                </a>
-                <a href="tel:<?= $cleanMobile ?>" class="sv-btn-call" title="Call Customer">
-                    <i class="bi bi-telephone"></i> Call
-                </a>
-            <?php endif; ?>
-            <a href="<?= site_url('admin/service') ?>" class="sv-btn-back">
-                <i class="bi bi-arrow-left"></i> Back to Services
-            </a>
         </div>
     </div>
 
@@ -491,6 +554,46 @@ if (strlen($cleanMobile) > 10) {
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- ═══ Bottom Service Actions Card ═══ -->
+    <div class="sv-manage-card">
+        <div class="sv-manage-header">
+            <div class="sv-manage-header-icon">
+                <i class="bi bi-wrench-adjustable"></i>
+            </div>
+            <div>
+                <div class="sv-manage-title">Service Actions</div>
+                <div class="sv-manage-sub">Manage service status and reach out to customer</div>
+            </div>
+        </div>
+
+        <div class="sv-manage-body">
+            <?php if (!$isDone): ?>
+                <a href="<?= site_url('admin/service/mark_done/' . $service->id) ?>" class="sv-btn-done" data-confirm="Are you sure you want to mark this service as completed?">
+                    <i class="bi bi-check2-circle"></i> <span>Mark Completed</span>
+                </a>
+            <?php else: ?>
+                <div class="sv-completed-banner">
+                    <i class="bi bi-patch-check-fill"></i>
+                    <div>
+                        <div class="sv-completed-banner-title">Service Completed</div>
+                        <div class="sv-completed-banner-desc">This scheduled maintenance service has already been marked as done.</div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!empty($cleanMobile)): ?>
+                <div class="sv-actions-row">
+                    <a href="https://wa.me/91<?= $cleanMobile ?>" target="_blank" class="sv-action-btn wa" title="WhatsApp Customer">
+                        <i class="bi bi-whatsapp"></i> <span>WhatsApp</span>
+                    </a>
+                    <a href="tel:<?= $cleanMobile ?>" class="sv-action-btn call" title="Call Customer">
+                        <i class="bi bi-telephone-fill"></i> <span>Call</span>
+                    </a>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

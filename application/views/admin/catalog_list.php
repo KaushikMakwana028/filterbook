@@ -502,39 +502,68 @@
         }
         .ctl-row {
             display: grid;
-            border-bottom: 1px solid var(--line);
-            padding: 16px;
-            gap: 10px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--card);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            gap: 8px;
             grid-template-columns: 1fr auto;
             grid-template-areas:
-                "prod prod"
-                "price status"
-                "desc desc";
+                "prod status"
+                "desc desc"
+                "price price";
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .ctl-row:hover,
+        .ctl-row:active {
+            background: var(--card);
+            border-color: rgba(2, 132, 199, 0.45);
+            box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+            transform: translateY(-1px);
         }
         .ctl-prod {
             grid-area: prod;
-        }
-        .ctl-price {
-            grid-area: price;
-            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         .ctl-status-cell {
             grid-area: status;
             justify-self: end;
+            align-self: center;
+        }
+        .ctl-status-cell .ctl-mob-label {
+            display: none !important;
         }
         .ctl-desc {
             grid-area: desc;
-            padding-top: 6px;
-            border-top: 1px dashed var(--line);
+            padding: 0;
+            border: none;
+            font-size: 12.5px;
+            color: var(--mut);
+        }
+        .ctl-price {
+            grid-area: price;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink);
+            padding-top: 10px;
+            margin-top: 2px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ctl-price::after {
+            content: "›";
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--mut);
         }
         .ctl-mob-label {
-            display: block;
-            font-size: 10.5px;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--mut);
-            margin-bottom: 2px;
+            display: none !important;
         }
         .ctl-footer {
             flex-direction: column;

@@ -39,6 +39,7 @@ $currentMethod     = strtolower((string) $CI->router->fetch_method());
 $isDashboardMenu = $currentController === 'dashboard';
 $isCustomerMenu  = $currentController === 'orders' && in_array($currentMethod, ['index', 'customer', 'edit_customer'], true);
 $isOrderMenu     = $currentController === 'orders' && in_array($currentMethod, ['order_list', 'new_order', 'add_order', 'save_order', 'edit', 'view', 'update_order', 'update_order_emi'], true);
+$isEmiMenu       = $currentController === 'emi';
 $isServiceMenu   = $currentController === 'service';
 $isAmcMenu       = $currentController === 'amc';
 $isComplaintMenu = $currentController === 'complaint';
@@ -52,6 +53,7 @@ $isProfileMenu   = $currentController === 'profile' || $currentMethod === 'chang
 $crumbTitle = 'Dashboard';
 if ($isCustomerMenu) $crumbTitle = 'Customers';
 elseif ($isOrderMenu) $crumbTitle = 'Orders';
+elseif ($isEmiMenu) $crumbTitle = 'EMI Schedule';
 elseif ($isServiceMenu) $crumbTitle = 'Service Schedule';
 elseif ($isAmcMenu) $crumbTitle = 'AMC Contracts';
 elseif ($isComplaintMenu) $crumbTitle = 'Complaints';
@@ -65,6 +67,7 @@ elseif ($isProfileMenu) $crumbTitle = 'Profile & Settings';
 $openComplaintsCount = 0;
 $activeAmcCount = 0;
 $pendingServicesCount = 0;
+$pendingEmiMonthCount = 0;
 $todayJobsAll = 0;
 $todayJobsDone = 0;
 $jobsPercent = 100;
@@ -74,15 +77,28 @@ if ($adminId > 0) {
         $openComplaintsCount = (int) $CI->db->where('store_id', $adminId)->where('status', 1)->count_all_results('complaint');
         $activeAmcCount = (int) $CI->db->where('store_id', $adminId)->count_all_results('amc_customer');
 
-        // Safe query for pending services using service_log and orders
+        $currentMonthNum = (int) date('n');
+
+        // Safe query for pending services of CURRENT MONTH (matching active table view)
         $pendingQuery = $CI->db->query("
             SELECT COUNT(sl.id) AS cnt 
             FROM orders o 
             JOIN service_log sl ON o.id = sl.order_id 
-            WHERE o.store_id = ? AND sl.status = 0
-        ", [$adminId]);
+            WHERE o.store_id = ? AND sl.status = 0 AND MONTH(sl.service_date) = ?
+        ", [$adminId, $currentMonthNum]);
         if ($pendingQuery && $row = $pendingQuery->row()) {
             $pendingServicesCount = (int) ($row->cnt ?? 0);
+        }
+
+        // Safe query for pending EMIs of CURRENT MONTH
+        $pendingEmiQuery = $CI->db->query("
+            SELECT COUNT(el.id) AS cnt 
+            FROM orders o 
+            JOIN emi_logs el ON o.id = el.order_id 
+            WHERE o.store_id = ? AND el.status = 0 AND MONTH(el.emi_date) = ?
+        ", [$adminId, $currentMonthNum]);
+        if ($pendingEmiQuery && $eRow = $pendingEmiQuery->row()) {
+            $pendingEmiMonthCount = (int) ($eRow->cnt ?? 0);
         }
 
         // Safe query for today's jobs
@@ -203,6 +219,12 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                     <i class="bi bi-shield-check"></i>AMC Contracts
                     <?php if ($activeAmcCount > 0): ?>
                         <span class="bd"><?= $activeAmcCount ?></span>
+                    <?php endif; ?>
+                </a>
+                <a href="<?= site_url('admin/emi') ?>" <?= $isEmiMenu ? 'aria-current="page"' : '' ?>>
+                    <i class="bi bi-credit-card"></i>EMI Schedule
+                    <?php if ($pendingEmiMonthCount > 0): ?>
+                        <span class="bd"><?= $pendingEmiMonthCount ?></span>
                     <?php endif; ?>
                 </a>
 

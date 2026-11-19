@@ -53,12 +53,16 @@ class Orders extends CI_Controller
         $admin = $this->admin;
 
         $request = $_POST;
-        $paymentType = ($request['customRadio'] === 'installment') ? 1 : 0;
-        $price = (float) $request['price'];
-        $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
-        $emiMonths = max(0, (int) $request['emi_month']);
-        $serviceInterval = max(0, (int) $request['service_interval']);
-        $totalServices = max(0, (int) $request['total_services']);
+        $paymentType = (!empty($request['customRadio']) && $request['customRadio'] === 'installment') ? 1 : 0;
+        $price = (float) ($request['price'] ?? 0);
+        $downPayment = isset($request['down_payment']) && $request['down_payment'] !== '' ? (float) $request['down_payment'] : 0;
+        $emiMonths = isset($request['emi_month']) ? max(0, (int) $request['emi_month']) : 0;
+        $serviceInterval = max(0, (int) ($request['service_interval'] ?? 0));
+        $totalServices = max(0, (int) ($request['total_services'] ?? 0));
+        $defaultEmiDate = !empty($request['purchasedate']) 
+            ? $this->addMonthsClamped($request['purchasedate'], 1) 
+            : $this->addMonthsClamped(date('Y-m-d'), 1);
+        $emiDate = !empty($request['emi_date']) ? $request['emi_date'] : $defaultEmiDate;
 
         // ── Required fields validation ────────────────────────────────
         if (
@@ -66,56 +70,61 @@ class Orders extends CI_Controller
             empty($request['purchasedate']) || empty($request['price'])
         ) {
             $this->session->set_flashdata('error', 'Customer mobile, product name, purchase date and price are required.');
-            redirect('admin/orders/add');
+            redirect('admin/orders/new_order');
             return;
         }
 
         if (!$this->isValidDate($request['purchasedate'])) {
             $this->session->set_flashdata('error', 'Purchase date must be in valid format.');
-            redirect('admin/orders/add');
+            redirect('admin/orders/new_order');
             return;
         }
 
         if (!empty($request['start_service_date']) && !$this->isValidDate($request['start_service_date'])) {
             $this->session->set_flashdata('error', 'Start service date must be in valid format.');
-            redirect('admin/orders/add');
+            redirect('admin/orders/new_order');
             return;
         }
 
         if (strlen($request['customerMobile']) < 10) {
             $this->session->set_flashdata('error', 'Please enter a valid customer mobile number.');
-            redirect('admin/orders/add');
+            redirect('admin/orders/new_order');
             return;
         }
 
         if ($price <= 0) {
             $this->session->set_flashdata('error', 'Price must be greater than 0.');
-            redirect('admin/orders/add');
+            redirect('admin/orders/new_order');
             return;
         }
 
-        if ($downPayment < 0 || $downPayment > $price) {
-            $this->session->set_flashdata('error', 'Down payment must be between 0 and order price.');
-            redirect('admin/orders/add');
-            return;
-        }
-
-        /*
-        // ── EMI validation ────────────────────────────────────────────
+        // ── EMI / Installment validation & calculation ────────────────
         if ($paymentType === 1) {
-            if ($emiMonths <= 0 || empty($request['emi_date'])) {
-                $this->session->set_flashdata('error', 'EMI month and EMI date are required for EMI orders.');
-                redirect('admin/orders/add');
+            if ($downPayment < 0 || $downPayment > $price) {
+                $this->session->set_flashdata('error', 'Down payment must be between 0 and order price.');
+                redirect('admin/orders/new_order');
                 return;
             }
 
-            if (!$this->isValidDate($request['emi_date'])) {
-                $this->session->set_flashdata('error', 'EMI date must be in valid format.');
-                redirect('admin/orders/add');
+            if ($emiMonths <= 0 || empty($request['emi_date'])) {
+                $this->session->set_flashdata('error', 'EMI duration (months) and EMI start date are required for installment orders.');
+                redirect('admin/orders/new_order');
                 return;
             }
+
+            if (!$this->isValidDate($emiDate)) {
+                $this->session->set_flashdata('error', 'EMI start date must be in valid format.');
+                redirect('admin/orders/new_order');
+                return;
+            }
+
+            $emiAmount = ($emiMonths > 0) ? round(($price - $downPayment) / $emiMonths, 0) : 0;
+        } else {
+            $downPayment = 0;
+            $emiMonths = 0;
+            $emiAmount = 0;
+            $emiDate = null;
         }
-        */
 
         // ── Customer handling ─────────────────────────────────────────
         $customerId = (int) $request['customer_id'];
@@ -161,20 +170,19 @@ class Orders extends CI_Controller
             }
         }
 
-        // ── EMI amount calculation ────────────────────────────────────
-        $emiAmount = ($paymentType === 1 && $emiMonths > 0)
-            ? round(($price - $downPayment) / $emiMonths, 2)
-            : 0;
-
         // ── Service start date ────────────────────────────────────────
+        $defaultServiceDate = !empty($request['purchasedate'])
+            ? ($serviceInterval > 0 ? $this->addMonthsClamped($request['purchasedate'], $serviceInterval) : $this->addMonthsClamped($request['purchasedate'], 1))
+            : $this->addMonthsClamped(date('Y-m-d'), 1);
+
         $startServiceDate = (!empty($request['start_service_date']))
             ? $request['start_service_date']
-            : date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($request['purchasedate'])));
+            : $defaultServiceDate;
 
         $this->db->trans_start();
 
         // ── Insert order ──────────────────────────────────────────────
-        $this->db->insert('orders', [
+        $orderData = [
             'store_id'           => $admin['id'],
             'customer_id'        => $customerId,
             'product_name'       => $request['product_name'],
@@ -187,17 +195,20 @@ class Orders extends CI_Controller
             'payment_type'       => $paymentType,
             'service_interval'   => $serviceInterval,
             'total_services'     => $totalServices,
-            'emi_date'           => !empty($request['emi_date']) ? $request['emi_date'] : null,
-        ]);
+            'emi_date'           => $emiDate,
+        ];
+
+        if ($this->db->field_exists('start_service_date', 'orders')) {
+            $orderData['start_service_date'] = $startServiceDate;
+        }
+
+        $this->db->insert('orders', $orderData);
 
         $orderId = (int) $this->db->insert_id();
 
         // ── Service log ───────────────────────────────────────────────
         for ($i = 1; $i <= $totalServices; $i++) {
-            $serviceDate = date(
-                'Y-m-d',
-                strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
-            );
+            $serviceDate = $this->addMonthsClamped($startServiceDate, $serviceInterval * ($i - 1));
 
             $this->db->insert('service_log', [
                 'order_id'        => $orderId,
@@ -211,9 +222,8 @@ class Orders extends CI_Controller
             ]);
         }
 
-        /*
         // ── EMI log ───────────────────────────────────────────────────
-        if ($paymentType === 1) {
+        if ($paymentType === 1 && $emiMonths > 0) {
             for ($i = 1; $i <= $emiMonths; $i++) {
                 $this->db->insert('emi_logs', [
                     'order_id'        => $orderId,
@@ -221,15 +231,12 @@ class Orders extends CI_Controller
                     'emi_number'      => $i,
                     'status'          => 0,
                     'status_customer' => 0,
-                    'emi_date'        => date(
-                        'Y-m-d',
-                        strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
-                    ),
+                    'emi_date'        => $this->addMonthsClamped($emiDate, $i - 1),
                     'created_at'      => date('Y-m-d H:i:s'),
+                    'update_at'       => date('Y-m-d'),
                 ]);
             }
         }
-        */
 
         $this->db->trans_complete();
 
@@ -296,7 +303,7 @@ class Orders extends CI_Controller
                 unlink($pdfPath);
                 log_message('info', '[WA] Temp PDF deleted.');
             }
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $whatsappError = $e->getMessage();
             log_message('error', '[WA] FAILED for order #' . $orderId . ': ' . $whatsappError);
         }
@@ -312,7 +319,7 @@ class Orders extends CI_Controller
             $this->session->set_flashdata('warning', $msg);
         }
 
-        redirect('admin/orders');
+        redirect('admin/orders/order_list');
     }
 
     // ── Helper method for date validation ─────────────────────────
@@ -322,10 +329,44 @@ class Orders extends CI_Controller
         return $d && $d->format($format) === $date;
     }
 
+    /**
+     * Helper method to add months to a date with day-of-month clamping (avoids leap/overflow month skips).
+     */
+    private function addMonthsClamped($startDateStr, $monthsToAdd)
+    {
+        if ((int) $monthsToAdd === 0) {
+            return $startDateStr;
+        }
+
+        try {
+            $date = new DateTime($startDateStr);
+            $day = (int) $date->format('j');
+            $date->modify('first day of +' . (int) $monthsToAdd . ' month');
+            $lastDay = (int) $date->format('t');
+            $date->setDate((int) $date->format('Y'), (int) $date->format('n'), min($day, $lastDay));
+            return $date->format('Y-m-d');
+        } catch (Exception $e) {
+            return date('Y-m-d', strtotime('+' . (int) $monthsToAdd . ' month', strtotime($startDateStr)));
+        }
+    }
+
     // ── PDF Generation (same as API) ───────────────────────────────
     private function generateBillPDF($order, $store, $customer)
     {
-        require_once APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
+        $tcpdfPath = FCPATH . 'vendor/tecnickcom/tcpdf/tcpdf.php';
+        if (!file_exists($tcpdfPath)) {
+            $tcpdfPath = APPPATH . '../vendor/tecnickcom/tcpdf/tcpdf.php';
+        }
+
+        if (file_exists($tcpdfPath)) {
+            require_once $tcpdfPath;
+        } elseif (file_exists(FCPATH . 'vendor/autoload.php')) {
+            require_once FCPATH . 'vendor/autoload.php';
+        }
+
+        if (!class_exists('TCPDF')) {
+            throw new Exception('TCPDF library not found.');
+        }
 
         $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
 
@@ -404,7 +445,7 @@ class Orders extends CI_Controller
             $pdf->Cell(55, 7, 'Rs. ' . number_format($order->down_payment, 2), 0, 1, 'R');
 
             $pdf->Cell(130, 7, 'EMI Amount (x' . $order->emi_duration . ' months):', 0, 0, 'R');
-            $pdf->Cell(55, 7, 'Rs. ' . number_format($order->emi_amount, 2) . '/mo', 0, 1, 'R');
+            $pdf->Cell(55, 7, 'Rs. ' . (floor($order->emi_amount) == $order->emi_amount ? number_format($order->emi_amount, 0) : number_format($order->emi_amount, 2)) . '/mo', 0, 1, 'R');
 
             $pdf->SetFont('helvetica', 'B', 10);
             $pdf->Cell(130, 7, 'Total Payable:', 0, 0, 'R');
@@ -539,7 +580,7 @@ class Orders extends CI_Controller
                     '*Order Summary*' . "\n" .
                     'Product  : ' . $order->product_name . "\n" .
                     'Amount   : Rs. ' . number_format($order->price, 2) . "\n" .
-                    'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . number_format($order->emi_amount, 2) . '/mo' : 'Cash') . "\n\n" .
+                    'Payment  : ' . ($order->payment_type == 1 ? 'EMI - Rs.' . (floor($order->emi_amount) == $order->emi_amount ? number_format($order->emi_amount, 0) : number_format($order->emi_amount, 2)) . '/mo' : 'Cash') . "\n\n" .
                     $store->name . ' | ' . $store->mobile,
             ],
         ];
@@ -642,12 +683,12 @@ class Orders extends CI_Controller
 
         $request = $this->getOrderRequestData();
 
-        $paymentType = $this->normalizePaymentType($request['payment_type']);
-        $price = (float) $request['price'];
-        $downPayment = (float) ($request['down_payment'] === '' ? 0 : $request['down_payment']);
-        $emiMonths = max(0, (int) $request['emi_month']);
-        $serviceInterval = max(0, (int) $request['service_interval']);
-        $totalServices = max(0, (int) $request['total_services']);
+        $paymentType = $this->normalizePaymentType($request['payment_type'] ?? null);
+        $price = (float) ($request['price'] ?? 0);
+        $downPayment = (float) (($request['down_payment'] ?? '') === '' ? 0 : $request['down_payment']);
+        $emiMonths = max(0, (int) ($request['emi_month'] ?? 0));
+        $serviceInterval = max(0, (int) ($request['service_interval'] ?? 0));
+        $totalServices = max(0, (int) ($request['total_services'] ?? 0));
 
         // ✅ Validation
         if ($request['product_name'] === '' || $request['customer_mobile'] === '' || $request['date_of_purchase'] === '' || $request['price'] === '') {
@@ -720,13 +761,13 @@ class Orders extends CI_Controller
 
         // ✅ EMI Calculation
         $emiAmount = ($paymentType === 1 && $emiMonths > 0)
-            ? round(($price - $downPayment) / $emiMonths, 2)
+            ? round(($price - $downPayment) / $emiMonths, 0)
             : 0;
 
         $this->db->trans_start();
 
         // ✅ Insert Order
-        $this->db->insert('orders', [
+        $orderData = [
             'store_id' => (int) $user->id,
             'customer_id' => $customerId,
             'product_name' => $request['product_name'],
@@ -739,23 +780,28 @@ class Orders extends CI_Controller
             'payment_type' => $paymentType,
             'service_interval' => $serviceInterval,
             'total_services' => $totalServices,
-        ]);
-
-        $orderId = (int) $this->db->insert_id();
+        ];
 
         // ✅ 🔥 EXACT WEB LOGIC FOR SERVICE START DATE
         $purchaseDate = $request['date_of_purchase'];
         $startServiceDate = $request['start_service_date'];
 
         if (empty($startServiceDate)) {
-            $startServiceDate = date('Y-m-d', strtotime('+' . $serviceInterval . ' month', strtotime($purchaseDate)));
+            $startServiceDate = ($serviceInterval > 0)
+                ? $this->addMonthsClamped($purchaseDate, $serviceInterval)
+                : $this->addMonthsClamped($purchaseDate, 1);
         }
 
+        if ($this->db->field_exists('start_service_date', 'orders')) {
+            $orderData['start_service_date'] = $startServiceDate;
+        }
+
+        $this->db->insert('orders', $orderData);
+
+        $orderId = (int) $this->db->insert_id();
+
         for ($i = 1; $i <= $totalServices; $i++) {
-            $serviceDate = date(
-                'Y-m-d',
-                strtotime('+' . ($serviceInterval * ($i - 1)) . ' month', strtotime($startServiceDate))
-            );
+            $serviceDate = $this->addMonthsClamped($startServiceDate, $serviceInterval * ($i - 1));
 
             $this->db->insert('service_log', [
                 'order_id' => $orderId,
@@ -771,6 +817,9 @@ class Orders extends CI_Controller
 
         // ✅ EMI Logic (same as before)
         if ($paymentType === 1) {
+            $defaultEmiDate = $this->addMonthsClamped($purchaseDate, 1);
+            $emiDate = !empty($request['emi_date']) ? $request['emi_date'] : $defaultEmiDate;
+
             for ($i = 1; $i <= $emiMonths; $i++) {
                 $this->db->insert('emi_logs', [
                     'order_id' => $orderId,
@@ -778,10 +827,7 @@ class Orders extends CI_Controller
                     'emi_number' => $i,
                     'status' => 0,
                     'status_customer' => 0,
-                    'emi_date' => date(
-                        'Y-m-d',
-                        strtotime('+' . ($i - 1) . ' month', strtotime($request['emi_date']))
-                    ),
+                    'emi_date' => $this->addMonthsClamped($emiDate, $i - 1),
                     'created_at' => date('Y-m-d H:i:s'),
                 ]);
             }
@@ -822,6 +868,18 @@ class Orders extends CI_Controller
     public function search_customers()
     {
         $query = trim((string) $this->input->get('q', true));
+        if ($query === '') {
+            $query = trim((string) $this->input->get('query', true));
+        }
+        if ($query === '') {
+            $query = trim((string) $this->input->post('q', true));
+        }
+        if ($query === '') {
+            $query = trim((string) $this->input->post('query', true));
+        }
+        if ($query === '') {
+            $query = trim((string) $this->input->post('mobile', true));
+        }
         header('Content-Type: application/json');
 
         if ($query === '') {
@@ -831,6 +889,11 @@ class Orders extends CI_Controller
 
         $customers = $this->Customer_model->search_customers($query, $this->store_id);
         echo json_encode($customers);
+    }
+
+    public function search_customer_orders()
+    {
+        $this->search_customers();
     }
 
     public function lookup_existing_order()
@@ -963,20 +1026,16 @@ class Orders extends CI_Controller
             ->result();
 
         $this->load->view('admin/header');
-        /*
-        if ($order->payment_type == 1) {
+        if ((int) $order->payment_type === 1) {
             $this->load->view('admin/edit_order_emi', $data);
         } else {
             $this->load->view('admin/edit_order_cash', $data);
         }
-        */
-        $this->load->view('admin/edit_order_cash', $data);
         $this->load->view('admin/footer');
     }
 
     public function update_order_emi()
     {
-        /*
         $id = $this->input->post('id');
         $order = $this->db
             ->where('id', $id)
@@ -992,7 +1051,7 @@ class Orders extends CI_Controller
         $down = (float) $this->input->post('down_payment');
         $months = (int) $this->input->post('emi_duration');
         $remaining = max(0, $price - $down);
-        $emi_amount = $months > 0 ? ($remaining / $months) : 0;
+        $emi_amount = $months > 0 ? round($remaining / $months, 0) : 0;
         $newProductName = trim((string) $this->input->post('product_name', true));
 
         if (strtolower(trim((string) $order->product_name)) !== strtolower($newProductName)) {
@@ -1018,7 +1077,9 @@ class Orders extends CI_Controller
             'payment_type' => 1
         ]);
 
-        $start_date = $order->date_of_purchase;
+        $start_date = !empty($order->emi_date) 
+            ? $order->emi_date 
+            : $this->addMonthsClamped($order->date_of_purchase, 1);
 
         $this->db->where('order_id', $id);
         $this->db->where('status', 0);
@@ -1030,16 +1091,17 @@ class Orders extends CI_Controller
                 'customer_id' => $order->customer_id,
                 'emi_number' => $i,
                 'status' => 0,
-                'emi_date' => date('Y-m-d', strtotime("+" . ($i - 1) . " month", strtotime($start_date))),
-                'created_at' => date('Y-m-d H:i:s')
+                'status_customer' => 0,
+                'emi_date' => $this->addMonthsClamped($start_date, $i - 1),
+                'created_at' => date('Y-m-d H:i:s'),
+                'update_at' => date('Y-m-d')
             ];
 
             $this->db->insert('emi_logs', $emi);
         }
 
+        $this->session->set_flashdata('success', 'EMI order updated successfully.');
         redirect(site_url('admin/orders/customer/' . $order->customer_id));
-        */
-        redirect(site_url('admin/orders/order_list'));
     }
 
     public function update_order()
@@ -1274,14 +1336,13 @@ class Orders extends CI_Controller
 
     public function update_emi($id)
     {
-        /*
-        $this->db->where('id', $id);
+        $this->db->where('id', (int) $id);
         $this->db->update('emi_logs', [
             'status' => 1,
             'update_at' => date('Y-m-d')
         ]);
-        */
 
+        $this->session->set_flashdata('success', 'EMI installment marked as paid.');
         redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : site_url('admin/orders'));
     }
 

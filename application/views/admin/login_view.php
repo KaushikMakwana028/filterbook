@@ -4,7 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="icon" href="<?= base_url('assets/images/favicon-32x32.png') ?>" type="image/png">
+	<link rel="icon" href="<?= base_url('assets/images/app icon.png') ?>" type="image/png">
 
 	<link href="<?= base_url('assets/css/bootstrap.min.css') ?>" rel="stylesheet">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,7 +12,6 @@
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link href="<?= base_url('assets/css/icons.css') ?>" rel="stylesheet">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/css/intlTelInput.css" />
 
 	<style>
 		:root {
@@ -113,15 +112,6 @@
 		.form-control:focus {
 			border-color: var(--login-primary);
 			box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
-		}
-
-		/* intl-tel-input adjustment */
-		.iti {
-			width: 100%;
-		}
-
-		.iti__selected-dial-code {
-			font-weight: 600;
 		}
 
 		.input-group-text {
@@ -243,8 +233,8 @@
 
 					<div class="col-12">
 						<label class="form-label">Mobile Number</label>
-						<input type="tel" id="inputMobile" name="mobile" class="form-control" required>
-						<div class="invalid-feedback">Please enter your mobile number.</div>
+						<input type="tel" id="inputMobile" name="mobile" class="form-control" placeholder="" maxlength="10" autocomplete="tel" required>
+						<div class="invalid-feedback">Please enter your 10-digit mobile number.</div>
 					</div>
 
 					<!-- <div class="col-12">
@@ -262,7 +252,7 @@
 					</div> -->
 
 					<div class="col-12">
-						<button type="submit" class="btn btn-primary w-100">Send OTP</button>
+						<button type="submit" id="submitBtn" class="btn btn-primary w-100">Send OTP</button>
 					</div>
 
 					<div class="login-footer-note">
@@ -274,42 +264,143 @@
 	</div>
 
 	<script src="<?= base_url('assets/js/jquery.min.js') ?>"></script>
+	<script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.6.0.min.js"><\/script>');</script>
 	<script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/intlTelInput.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 	<script>
 		$(document).ready(function() {
-			// Intl-Tel-Input
 			var input = document.querySelector("#inputMobile");
-			var iti = window.intlTelInput(input, {
-				initialCountry: "in",
-				separateDialCode: true,
-				utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/utils.js"
-			});
+			var isConfirmedSubmit = false;
+			var isChecking = false;
 
-			// Form Submit Logic
+			// Form Submit Logic with Pre-check Alert
 			$("#loginForm").on("submit", function(e) {
+				if (isConfirmedSubmit) {
+					return true;
+				}
 
-				var mobileValue =
-					(input.value || '')
-					.replace(/\D/g, '');
+				var mobileValue = (input.value || '').replace(/\D/g, '');
 
-				if (
-					mobileValue.length !== 10 ||
-					this.checkValidity() === false
-				) {
+				if (mobileValue.length !== 10) {
 					e.preventDefault();
 					e.stopPropagation();
+					$(this).addClass('was-validated');
+					input.focus();
+					return false;
 				}
 
 				input.value = mobileValue;
-
 				$(this).addClass('was-validated');
+
+				if (this.checkValidity() === false) {
+					e.preventDefault();
+					e.stopPropagation();
+					return false;
+				}
+
+				// Intercept to check registration status
+				e.preventDefault();
+
+				if (isChecking) return false;
+				isChecking = true;
+
+				var $btn = $("#submitBtn");
+				var originalBtnText = $btn.html();
+				$btn.prop("disabled", true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Checking...');
+
+				$.ajax({
+					url: "<?= site_url('admin/check-mobile') ?>",
+					type: "POST",
+					data: { mobile: mobileValue },
+					dataType: "json",
+					success: function(res) {
+						isChecking = false;
+						$btn.prop("disabled", false).html(originalBtnText);
+
+						if (res && res.registered === false) {
+							// User NOT registered: Show alert with Register and Cancel options
+							Swal.fire({
+								title: "Account Not Found",
+								text: "This mobile number (" + mobileValue + ") is not registered with us. Would you like to create an account now?",
+								icon: "warning",
+								showCancelButton: true,
+								confirmButtonColor: "#0a9bf5",
+								cancelButtonColor: "#6c757d",
+								confirmButtonText: '<i class="bi bi-person-plus me-1"></i> Register',
+								cancelButtonText: 'Cancel',
+								reverseButtons: true,
+								allowOutsideClick: false,
+								customClass: {
+									popup: "rounded-4 shadow-lg"
+								}
+							}).then((result) => {
+								if (result.isConfirmed) {
+									// User clicked Register: redirect to registration page
+									window.location.href = "<?= site_url('admin/sign_up') ?>?mobile=" + encodeURIComponent(mobileValue);
+								} else {
+									// User clicked Cancel: stay on login page, DO NOT redirect!
+									input.focus();
+								}
+							});
+						} else if (res && res.status === true) {
+							// User IS registered: proceed with submitting form to send OTP
+							isConfirmedSubmit = true;
+							$btn.prop("disabled", true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending OTP...');
+							$("#loginForm")[0].submit();
+						} else {
+							Swal.fire({
+								icon: "error",
+								title: "Error",
+								text: res.message || "An error occurred. Please try again.",
+								confirmButtonColor: "#0a9bf5",
+								customClass: { popup: "rounded-4" }
+							});
+						}
+					},
+					error: function() {
+						isChecking = false;
+						$btn.prop("disabled", false).html(originalBtnText);
+						// Fallback: submit form normally if AJAX encounters an issue
+						isConfirmedSubmit = true;
+						$("#loginForm")[0].submit();
+					}
+				});
 			});
 
 		});
 	</script>
+
+	<?php if ($notRegMobile = $this->session->flashdata('not_registered_mobile')): ?>
+	<script>
+		$(document).ready(function() {
+			var notRegNum = "<?= htmlspecialchars($notRegMobile) ?>";
+			if ($("#inputMobile").length) {
+				$("#inputMobile").val(notRegNum);
+			}
+			Swal.fire({
+				title: "Account Not Found",
+				text: "This mobile number (" + notRegNum + ") is not registered with us. Would you like to create an account now?",
+				icon: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#0a9bf5",
+				cancelButtonColor: "#6c757d",
+				confirmButtonText: '<i class="bi bi-person-plus me-1"></i> Register',
+				cancelButtonText: 'Cancel',
+				reverseButtons: true,
+				allowOutsideClick: false,
+				customClass: {
+					popup: "rounded-4 shadow-lg"
+				}
+			}).then((result) => {
+				if (result.isConfirmed) {
+					window.location.href = "<?= site_url('admin/sign_up') ?>?mobile=" + encodeURIComponent(notRegNum);
+				}
+				// If cancelled: stay on login page
+			});
+		});
+	</script>
+	<?php endif; ?>
 </body>
 
 </html>

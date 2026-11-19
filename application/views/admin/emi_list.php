@@ -1,1191 +1,997 @@
+<?php defined('BASEPATH') or exit('No direct script access allowed'); ?>
+
 <div class="page-wrapper">
     <div class="page-content">
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-            /* ──────────────────────────────────────
-               TOKENS
-               ────────────────────────────────────── */
-            .em-page {
-                --primary: #6366F1;
-                --primary-hover: #4F46E5;
-                --primary-light: #EEF2FF;
-                --text: #1F2937;
-                --text-secondary: #6B7280;
-                --text-muted: #9CA3AF;
-                --border: #E5E7EB;
-                --border-light: #F3F4F6;
-                --bg: #F9FAFB;
-                --white: #FFFFFF;
-                --success: #059669;
-                --success-bg: #ECFDF5;
-                --warning: #D97706;
-                --warning-bg: #FFFBEB;
-                --danger: #DC2626;
-                --danger-bg: #FEF2F2;
-                --info: #2563EB;
-                --info-bg: #EFF6FF;
-                --radius: 8px;
-                --radius-lg: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-                --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.08);
-                --transition: all 0.18s ease;
+            /* ══════════════════════════════════════════════════════════════
+               EMI Schedule List - Selvar Reference Design (Unified FilterBook Theme)
+               Clean, Action-column free, Clickable Rows, Unified Typography & Badges
+               ══════════════════════════════════════════════════════════════ */
+            .em-wrap {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                font-family: var(--font, 'Poppins', sans-serif);
+                color: var(--ink, #0f172a);
             }
 
-            [data-theme="dark"] .em-page {
-                --text: var(--text-primary);
-                --text-secondary: #94a3b8;
-                --text-muted: #64748b;
-                --border: var(--border-color);
-                --border-light: rgba(255, 255, 255, 0.06);
-                --bg: var(--bg-tertiary);
-                --white: var(--bg-secondary);
-            }
-
-            .em-page,
-            .em-page *,
-            .em-page *::before,
-            .em-page *::after {
-                box-sizing: border-box;
-            }
-
-            .em-page {
-                font-family: 'Inter', -apple-system, sans-serif;
-                color: var(--text);
-                line-height: 1.5;
-            }
-
-            .em-page-content {
-                background: var(--bg);
-                border-radius: 16px;
-                padding: 1.25rem 1.25rem 1.5rem;
-            }
-
-            /* ──────────────────────────────────────
-               PAGE HEADER
-               ────────────────────────────────────── */
-            .em-page-header {
+            /* Header */
+            .em-head {
                 display: flex;
-                justify-content: space-between;
-                align-items: flex-start;
-                margin-bottom: 1.25rem;
                 flex-wrap: wrap;
-                gap: 1rem;
+                gap: 16px;
+                align-items: flex-end;
+                justify-content: space-between;
+                margin-bottom: 22px;
             }
-
-            .em-page-header-left h1 {
-                font-size: 1.625rem;
+            .em-head-left h1 {
+                font-size: clamp(24px, 4vw, 30px);
                 font-weight: 700;
-                color: var(--text);
-                letter-spacing: -0.02em;
+                letter-spacing: -0.5px;
+                color: var(--ink, #0f172a);
+                margin: 0 0 4px 0;
+            }
+            .em-head-left p {
+                color: var(--mut, #64748b);
+                font-size: 13.5px;
                 margin: 0;
             }
-
-            .em-page-header-left p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0.25rem 0 0;
-            }
-
-            .em-page-header-right {
+            .em-head-actions {
                 display: flex;
-                gap: 0.75rem;
+                gap: 10px;
+                align-items: center;
+                flex-wrap: wrap;
             }
 
-            /* ──────────────────────────────────────
-               BUTTONS
-               ────────────────────────────────────── */
-            .em-btn {
+            /* Add Button */
+            .em-btn-new {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.5rem;
-                padding: 0.625rem 1.25rem;
-                border-radius: var(--radius);
-                font-size: 0.875rem;
-                font-weight: 500;
-                font-family: inherit;
-                cursor: pointer;
-                transition: var(--transition);
-                border: none;
-                white-space: nowrap;
-                text-decoration: none;
-            }
-
-            .em-btn-primary {
-                background: var(--primary);
-                color: var(--white);
-                box-shadow: 0 1px 2px rgba(99, 102, 241, 0.3);
-            }
-
-            .em-btn-primary:hover {
-                background: var(--primary-hover);
-                color: var(--white);
-                text-decoration: none;
-            }
-
-            .em-btn-secondary {
-                background: var(--white);
-                color: var(--text);
-                border: 1px solid var(--border);
-            }
-
-            .em-btn-secondary:hover {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                text-decoration: none;
-                color: var(--text);
-            }
-
-            .em-btn-sm {
-                padding: 0.4rem 0.8rem;
-                font-size: 0.8125rem;
-            }
-
-            .em-records-pill {
-                border-radius: 999px;
-                cursor: default;
+                gap: 8px;
+                background: var(--btn, #0284c7);
+                color: #fff !important;
+                border: 0;
+                border-radius: 12px;
+                padding: 9px 18px;
+                font-size: 13.5px;
                 font-weight: 600;
-                color: var(--text-secondary);
-                background: var(--white);
-                border: 1px solid var(--border);
-            }
-
-            .em-records-pill i {
-                color: var(--primary);
-            }
-
-            /* ──────────────────────────────────────
-               TOOLBAR
-               ────────────────────────────────────── */
-            .em-toolbar {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 1rem;
-                margin-bottom: 1rem;
-                flex-wrap: wrap;
-            }
-
-            .em-toolbar-left {
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                flex: 1;
-                flex-wrap: wrap;
-            }
-
-            .em-toolbar-right {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-            }
-
-            .em-search {
-                position: relative;
-                max-width: 280px;
-                flex: 1;
-                min-width: 180px;
-            }
-
-            .em-search input {
-                width: 100%;
-                padding: 0.625rem 1rem 0.625rem 2.5rem;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                font-size: 0.875rem;
                 font-family: inherit;
-                background: var(--white);
-                color: var(--text);
-                transition: var(--transition);
+                text-decoration: none !important;
+                cursor: pointer;
+                box-shadow: 0 6px 16px rgba(10, 155, 245, 0.28);
+                transition: transform 0.2s, box-shadow 0.2s;
+            }
+            .em-btn-new:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(10, 155, 245, 0.38);
+                color: #fff !important;
             }
 
-            .em-search input:focus {
-                outline: none;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
-            }
-
-            .em-search input::placeholder {
-                color: var(--text-muted);
-            }
-
-            .em-search .search-icon {
-                position: absolute;
-                left: 0.875rem;
-                top: 50%;
-                transform: translateY(-50%);
-                color: var(--text-muted);
-                font-size: 0.8125rem;
-            }
-
-            .em-per-page select,
-            #emMonthFilter {
-                padding: 0.5rem 2.25rem 0.5rem 0.875rem !important;
-                border: 1px solid var(--border) !important;
-                border-radius: 999px !important;
-                font-size: 0.8125rem !important;
-                font-weight: 600 !important;
-                font-family: inherit !important;
-                color: var(--text) !important;
-                cursor: pointer !important;
-                outline: none !important;
-                transition: var(--transition) !important;
-                appearance: none !important;
-                -webkit-appearance: none !important;
-                -moz-appearance: none !important;
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-                background-size: 12px 12px !important;
-            }
-
-            [data-theme="dark"] .em-per-page select,
-            [data-theme="dark"] #emMonthFilter {
-                background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
-            }
-
-            .em-per-page select:focus,
-            #emMonthFilter:focus {
-                border-color: var(--primary) !important;
-                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12) !important;
-            }
-
-            .em-per-page {
+            /* Alerts */
+            .em-alert {
                 display: flex;
                 align-items: center;
-                gap: 6px;
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
+                gap: 10px;
+                padding: 12px 18px;
+                border-radius: 12px;
+                margin-bottom: 18px;
+                font-size: 13px;
                 font-weight: 500;
             }
-
-            /* Filter Tabs */
-            .em-filter-tabs {
-                display: flex;
-                background: var(--white);
-                padding: 3px;
-                border-radius: var(--radius);
-                gap: 2px;
-                border: 1px solid var(--border);
+            .em-alert.success {
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.25);
+                color: #10b981;
             }
-
-            .em-filter-tab {
-                padding: 0.4rem 0.8rem;
-                border: none;
+            .em-alert.error {
+                background: rgba(239, 68, 68, 0.12);
+                border: 1px solid rgba(239, 68, 68, 0.25);
+                color: #ef4444;
+            }
+            .em-alert .close-alert {
+                margin-left: auto;
                 background: none;
-                border-radius: 6px;
-                font-size: 0.75rem;
-                font-weight: 600;
-                color: var(--text-secondary);
+                border: none;
+                color: inherit;
                 cursor: pointer;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                transition: var(--transition);
-                font-family: inherit;
+                font-size: 16px;
             }
 
-            .em-filter-tab.active {
-                background: var(--bg);
-                color: var(--primary);
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-            }
-
-            /* ──────────────────────────────────────
-               TABLE CARD
-               ────────────────────────────────────── */
-            .em-table-card {
-                background: var(--white);
-                border: 1px solid var(--border);
-                border-radius: var(--radius-lg);
-                box-shadow: var(--shadow);
+            /* Main Card Panel */
+            .em-panel {
+                background: var(--card, #ffffff);
+                border: 1px solid var(--line, #e2e8f0);
+                border-radius: 20px;
+                box-shadow: var(--sh, 0 1px 3px rgba(0, 0, 0, 0.05));
                 overflow: hidden;
             }
 
-            .em-table-wrap {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+            /* Toolbar (Search + Month filter + Show limit) */
+            .em-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 14px;
+                align-items: center;
+                padding: 14px 20px;
+                border-bottom: 1px solid var(--line, #e2e8f0);
             }
-
-            .em-table {
+            .em-search {
+                flex: 1 1 280px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border: 1px solid var(--line, #e2e8f0);
+                border-radius: 12px;
+                padding: 0 14px;
+                height: 42px;
+                background: var(--soft, #f8fafc);
+                transition: border-color 0.2s, background 0.2s;
+            }
+            .em-search:focus-within {
+                border-color: var(--brand, #0284c7);
+                background: var(--card, #ffffff);
+                box-shadow: 0 0 0 3px var(--tint, #e0f2fe);
+            }
+            .em-search i {
+                color: var(--mut, #64748b);
+                font-size: 14px;
+            }
+            .em-search input {
+                border: 0;
+                outline: 0;
+                background: transparent;
                 width: 100%;
-                border-collapse: collapse;
+                font-size: 13.5px;
+                font-family: inherit;
+                color: var(--ink, #0f172a);
+            }
+            .search-clear {
+                background: transparent;
+                border: 0;
+                color: var(--mut, #64748b);
+                cursor: pointer;
+                padding: 0;
+                display: none;
+                font-size: 12px;
+            }
+            .search-clear.show {
+                display: block;
             }
 
-            .em-table thead {
-                background: var(--bg);
-                border-bottom: 1px solid var(--border);
+            .em-month-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: var(--mut, #64748b);
             }
-
-            .em-table thead th {
-                padding: 0.75rem 1.25rem;
-                text-align: left;
-                font-size: 0.72rem;
-                font-weight: 600;
-                color: var(--text-secondary);
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
-                white-space: nowrap;
-                transition: var(--transition);
-                border: none;
-            }
-
-            .em-table tbody tr {
-                border-bottom: 1px solid var(--border-light);
-                transition: var(--transition);
-                background: var(--white);
-            }
-
-            .em-table tbody tr.em-data-row {
+            .em-select {
+                height: 42px;
+                border: 1px solid var(--line, #e2e8f0);
+                border-radius: 10px;
+                padding: 0 12px;
+                font-size: 13px;
+                font-family: inherit;
+                background: var(--card, #ffffff);
+                color: var(--ink, #0f172a);
+                outline: none;
                 cursor: pointer;
             }
-
-            .em-table tbody tr:last-child {
-                border-bottom: none;
+            .em-select:focus {
+                border-color: var(--brand, #0284c7);
             }
 
-            .em-table tbody tr:hover {
-                background: var(--bg);
+            .em-show-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 13px;
+                color: var(--mut, #64748b);
+                margin-left: auto;
             }
 
-            .em-table tbody td {
-                padding: 1rem 1.25rem;
-                font-size: 0.875rem;
-                vertical-align: middle;
-                color: var(--text);
-                border: none;
+            /* Column Headers (Desktop) */
+            .em-cols {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 0 20px;
+                height: 42px;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                color: var(--mut, #64748b);
+                text-transform: uppercase;
+                background: var(--soft, #f8fafc);
+                border-bottom: 1px solid var(--line, #e2e8f0);
+            }
+            .em-grid {
+                grid-template-columns: 2fr 1.3fr 1.5fr 110px 1.2fr 1.3fr 1.1fr;
+            }
+
+            /* Table Rows (Clickable) */
+            .em-row {
+                display: grid;
+                gap: 16px;
+                align-items: center;
+                padding: 10px 20px;
+                min-height: 56px;
+                border-bottom: 1px solid var(--line, #e2e8f0);
+                transition: all 0.15s ease;
+                cursor: pointer;
+            }
+            .em-row:hover {
+                background: var(--soft, #f8fafc);
+                transform: translateY(-1px);
+            }
+            .em-row:last-child {
+                border-bottom: 0;
             }
 
             /* Customer Cell */
-            .em-customer-cell {
+            .em-who {
                 display: flex;
                 align-items: center;
-                gap: 0.875rem;
+                gap: 12px;
+                min-width: 0;
             }
-
             .em-avatar {
-                width: 2.625rem;
-                height: 2.625rem;
-                border-radius: 10px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+                color: #fff;
                 font-weight: 700;
+                font-size: 13px;
                 flex-shrink: 0;
-                color: var(--white);
-                text-transform: uppercase;
-                letter-spacing: 0.03em;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
             }
-
-            .em-customer-name {
+            .em-who-text {
+                min-width: 0;
+            }
+            .em-who-name {
+                display: block;
                 font-weight: 600;
-                color: var(--text);
+                font-size: 14px;
+                color: var(--ink, #0f172a);
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                max-width: 200px;
-                display: block;
-                font-size: 0.9375rem;
             }
 
-            .em-customer-mobile {
-                font-size: 0.75rem;
-                color: var(--text-secondary);
-                margin-top: 0.125rem;
+            /* Mobile Cell */
+            .em-mob {
                 display: flex;
                 align-items: center;
-                gap: 0.25rem;
+                gap: 7px;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--ink, #0f172a);
             }
-
-            .em-customer-mobile i {
-                color: var(--text-muted);
+            .em-mob i {
+                color: var(--brand, #0284c7);
+                font-size: 13px;
+            }
+            .em-mob a {
+                color: var(--ink, #0f172a);
+                text-decoration: none;
+            }
+            .em-mob a:hover {
+                color: var(--brand, #0284c7);
+                text-decoration: underline;
             }
 
             /* Product Cell */
-            .em-product-cell {
+            .em-prod {
                 display: flex;
                 align-items: center;
-                gap: 0.5rem;
-            }
-
-            .em-product-ico {
-                font-size: 1.15rem;
-                color: var(--text-muted);
-            }
-
-            .em-product-name {
+                gap: 7px;
+                font-size: 13px;
                 font-weight: 500;
-                color: var(--text);
+                color: var(--ink, #0f172a);
+                min-width: 0;
+            }
+            .em-prod i {
+                color: var(--mut, #64748b);
+                font-size: 13.5px;
+                flex-shrink: 0;
+            }
+            .em-prod span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
-            /* EMI Number & Amount */
-            .em-emi-num {
-                font-weight: 600;
-                color: var(--text-secondary);
+            /* EMI Number Badge */
+            .em-num-pill {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.2rem;
+                gap: 4px;
+                background: var(--soft, #f8fafc);
+                border: 1px solid var(--line, #e2e8f0);
+                color: var(--ink, #0f172a);
+                font-size: 12px;
+                font-weight: 600;
+                padding: 3px 8px;
+                border-radius: 8px;
+                width: fit-content;
             }
 
-            .em-amount {
+            /* Amount */
+            .em-amt {
+                font-size: 13.5px;
                 font-weight: 700;
-                color: var(--text);
-            }
-
-            .em-currency {
-                font-size: 0.85rem;
-                color: var(--text-secondary);
-                margin-right: 0.1rem;
+                color: var(--ink, #0f172a);
+                letter-spacing: -0.2px;
             }
 
             /* Due Date */
             .em-date {
-                font-size: 0.875rem;
-                color: var(--text-secondary);
-                display: inline-flex;
+                display: flex;
                 align-items: center;
-                gap: 0.35rem;
+                gap: 6px;
+                font-size: 13px;
+                color: var(--ink, #0f172a);
+                white-space: nowrap;
             }
-
             .em-date i {
-                color: var(--text-muted);
+                color: var(--mut, #64748b);
+                font-size: 13px;
             }
 
-            /* Status Badges */
+            /* Status Pill */
             .em-badge {
                 display: inline-flex;
                 align-items: center;
-                gap: 0.375rem;
-                padding: 0.3rem 0.7rem;
+                gap: 6px;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 4px 10px;
                 border-radius: 999px;
-                font-size: 0.75rem;
-                font-weight: 600;
                 white-space: nowrap;
+                width: fit-content;
             }
-
             .em-badge.paid {
-                background: var(--success-bg);
-                color: var(--success);
+                background: rgba(16, 185, 129, 0.12);
+                color: #10b981;
             }
-
             .em-badge.pending {
-                background: var(--warning-bg);
-                color: var(--warning);
+                background: rgba(245, 158, 11, 0.12);
+                color: #f59e0b;
+            }
+            .em-badge-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: currentColor;
             }
 
-            [data-theme="dark"] .em-badge.paid {
-                background: rgba(5, 150, 105, 0.16);
-                color: #34d399;
+            /* Empty state */
+            .em-empty {
+                padding: 60px 20px;
+                text-align: center;
+                display: none;
+            }
+            .em-empty-icon {
+                width: 72px;
+                height: 72px;
+                border-radius: 50%;
+                background: var(--tint, #e0f2fe);
+                color: var(--brand, #0284c7);
+                display: grid;
+                place-content: center;
+                font-size: 30px;
+                margin: 0 auto 16px;
+            }
+            .em-empty h4 {
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--ink, #0f172a);
+                margin: 0 0 6px 0;
+            }
+            .em-empty p {
+                font-size: 13px;
+                color: var(--mut, #64748b);
+                margin: 0 0 16px 0;
             }
 
-            [data-theme="dark"] .em-badge.pending {
-                background: rgba(217, 119, 6, 0.16);
-                color: #fbbf24;
-            }
-
-            /* Action Buttons */
-            .em-act-btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.35rem;
-                padding: 0.4rem 0.8rem;
-                border-radius: var(--radius);
-                font-size: 0.8125rem;
-                font-weight: 500;
-                border: 1px solid var(--border);
-                background: var(--white);
-                color: var(--text-secondary);
-                transition: var(--transition);
-                cursor: pointer;
-                text-decoration: none;
-            }
-
-            .em-act-btn:hover {
-                border-color: var(--primary);
-                color: var(--primary);
-                background: var(--primary-light);
-            }
-
-            /* ──────────────────────────────────────
-               FOOTER / PAGINATION
-               ────────────────────────────────────── */
-            .em-pagination-wrap {
+            /* Footer / Pagination */
+            .em-foot {
                 display: flex;
-                justify-content: space-between;
                 align-items: center;
-                padding: 0.875rem 1.25rem;
-                border-top: 1px solid var(--border);
+                justify-content: space-between;
+                padding: 14px 20px;
+                border-top: 1px solid var(--line, #e2e8f0);
+                font-size: 13px;
+                color: var(--mut, #64748b);
                 flex-wrap: wrap;
-                gap: 0.75rem;
+                gap: 12px;
             }
-
-            .em-pagination-info {
-                font-size: 0.8125rem;
-                color: var(--text-secondary);
-            }
-
-            .em-pagination-info strong {
-                color: var(--text);
-                font-weight: 600;
-            }
-
             .em-pagination {
                 display: flex;
+                gap: 6px;
                 align-items: center;
-                gap: 0.25rem;
             }
-
             .em-page-btn {
-                min-width: 2rem;
-                height: 2rem;
-                padding: 0 0.4rem;
-                border: 1px solid var(--border);
-                background: var(--white);
-                border-radius: var(--radius);
-                color: var(--text-secondary);
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 0.8125rem;
+                min-width: 32px;
+                height: 32px;
+                padding: 0 8px;
+                border-radius: 8px;
+                border: 1px solid var(--line, #e2e8f0);
+                background: var(--card, #ffffff);
+                color: var(--ink, #0f172a);
+                font-size: 12.5px;
                 font-weight: 500;
-                transition: var(--transition);
-                font-family: inherit;
-                text-decoration: none;
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                transition: all 0.15s ease;
             }
-
-            .em-page-btn:hover:not(.active):not(.disabled) {
-                background: var(--bg);
-                border-color: #D1D5DB;
-                color: var(--text);
+            .em-page-btn:hover:not(.disabled) {
+                border-color: var(--brand, #0284c7);
+                color: var(--brand, #0284c7);
             }
-
             .em-page-btn.active {
-                background: var(--primary);
-                border-color: var(--primary);
-                color: var(--white);
+                background: var(--brand, #0284c7);
+                color: #fff;
+                border-color: var(--brand, #0284c7);
             }
-
             .em-page-btn.disabled {
                 opacity: 0.4;
                 cursor: not-allowed;
-                pointer-events: none;
             }
 
-            .em-page-ellipsis {
-                color: var(--text-muted);
-                font-size: 0.75rem;
-                padding: 0 0.25rem;
+            /* Hide mobile labels on Desktop view */
+            .em-mob-label {
+                display: none !important;
             }
 
-            /* Empty / No Results */
-            .em-empty {
-                text-align: center;
-                padding: 4rem 2rem;
-            }
-
-            .em-empty i {
-                font-size: 2.5rem;
-                color: var(--text-muted);
-                display: block;
-                margin-bottom: 1rem;
-            }
-
-            .em-empty h4 {
-                font-size: 1rem;
-                font-weight: 600;
-                color: var(--text);
-                margin: 0 0 0.25rem 0;
-            }
-
-            .em-empty p {
-                color: var(--text-secondary);
-                font-size: 0.875rem;
-                margin: 0;
-            }
-
-            .em-no-results {
-                text-align: center;
-                padding: 3rem 2rem;
-                color: var(--text-muted);
-                font-size: 0.875rem;
-                font-weight: 500;
-            }
-
-            .em-no-results i {
-                font-size: 1.75rem;
-                display: block;
-                margin-bottom: 0.5rem;
-                color: var(--border);
-            }
-
-            /* ══════════════════════════════════════════
-               MOBILE — TABLE BECOMES CARDS
-               ══════════════════════════════════════════ */
-            @media (max-width: 768px) {
-                .em-page-content {
-                    padding: 0.875rem 0.75rem 1.25rem;
+            /* Responsive / Mobile Cards (< 992px) */
+            @media (max-width: 991.98px) {
+                .em-cols {
+                    display: none;
                 }
-
-                .em-page-header {
-                    flex-direction: column;
-                    gap: 0.75rem;
-                    margin-bottom: 1rem;
-                }
-
-                .em-page-header-left h1 {
-                    font-size: 1.3rem;
-                }
-
-                .em-page-header-right {
-                    width: 100%;
-                }
-
-                .em-page-header-right .em-btn {
-                    width: 100%;
-                    justify-content: center;
-                }
-
                 .em-toolbar {
                     flex-direction: column;
                     align-items: stretch;
-                    gap: 0.75rem;
-                    margin-bottom: 0.875rem;
+                    gap: 12px;
+                    padding: 14px;
                 }
-
-                .em-toolbar-left {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
                 .em-search {
-                    max-width: 100%;
+                    width: 100%;
+                    flex: 1 1 100%;
                 }
-
-                .em-per-page {
+                .em-month-wrap, .em-show-wrap {
+                    margin-left: 0;
                     width: 100%;
                     justify-content: space-between;
                 }
-
-                .em-toolbar-right {
+                .em-head {
                     flex-direction: column;
-                    align-items: stretch;
-                    gap: 0.75rem;
-                }
-
-                .em-filter-tabs {
-                    width: 100%;
-                    display: flex;
-                }
-
-                .em-filter-tab {
-                    flex: 1;
-                    justify-content: center;
-                    text-align: center;
-                    font-size: 0.72rem;
-                    padding: 0.4rem 0.5rem;
-                }
-
-                .em-table-card {
-                    background: transparent;
-                    border: none;
-                    box-shadow: none;
-                    border-radius: 0;
-                }
-
-                .em-table-wrap {
-                    overflow: visible;
-                }
-
-                .em-table thead {
-                    display: none;
-                }
-
-                .em-table,
-                .em-table tbody {
-                    display: block;
-                    width: 100%;
-                }
-
-                .em-table tbody tr.em-data-row {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                    padding: 0.875rem 1rem;
-                    margin-bottom: 0.625rem;
-                    position: relative;
-                }
-
-                .em-table tbody tr.em-data-row td {
-                    display: none;
-                    padding: 0;
-                    border: none;
-                    font-size: 0.875rem;
-                }
-
-                /* Show customer name at top of mobile card */
-                .em-table tbody tr.em-data-row td:nth-child(1) {
-                    display: none;
-                    /* Hide # */
-                }
-
-                .em-table tbody tr.em-data-row td:nth-child(2) {
-                    display: block;
-                    padding-bottom: 0.75rem;
-                    border-bottom: 1px solid var(--border-light);
-                    margin-bottom: 0.625rem;
-                }
-
-                .em-table tbody tr.em-data-row td:nth-child(2) .em-customer-name {
-                    max-width: 100%;
-                }
-
-                /* Show product, emi no, amount, due date, status as flex rows */
-                .em-table tbody tr.em-data-row td:nth-child(3),
-                .em-table tbody tr.em-data-row td:nth-child(4),
-                .em-table tbody tr.em-data-row td:nth-child(5),
-                .em-table tbody tr.em-data-row td:nth-child(6),
-                .em-table tbody tr.em-data-row td:nth-child(7) {
-                    display: flex;
                     align-items: flex-start;
-                    gap: 0.5rem;
-                    padding: 0.25rem 0;
+                    gap: 12px;
                 }
-
-                .em-table tbody tr.em-data-row td:nth-child(3)::before,
-                .em-table tbody tr.em-data-row td:nth-child(4)::before,
-                .em-table tbody tr.em-data-row td:nth-child(5)::before,
-                .em-table tbody tr.em-data-row td:nth-child(6)::before,
-                .em-table tbody tr.em-data-row td:nth-child(7)::before {
-                    font-size: 0.7rem;
-                    font-weight: 600;
-                    color: var(--text-muted);
-                    text-transform: uppercase;
-                    letter-spacing: 0.04em;
-                    white-space: nowrap;
-                    min-width: 80px;
-                    margin-top: 2px;
+                .em-head-actions {
+                    width: 100%;
+                    justify-content: space-between;
                 }
-
-                .em-table tbody tr.em-data-row td:nth-child(3)::before {
-                    content: "Product:";
+                .em-list-container {
+                    padding: 12px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                    background: var(--soft, #f8fafc);
                 }
-
-                .em-table tbody tr.em-data-row td:nth-child(4)::before {
-                    content: "EMI No.:";
+                .em-row {
+                    border: 1px solid var(--line, #e2e8f0);
+                    border-radius: 16px;
+                    background: var(--card, #ffffff);
+                    padding: 14px 16px;
+                    min-height: 0;
+                    gap: 8px;
+                    display: grid;
+                    grid-template-columns: 1fr auto;
+                    grid-template-areas:
+                        "who status"
+                        "mob prod"
+                        "date svc"
+                        "amt amt";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-
-                .em-table tbody tr.em-data-row td:nth-child(5)::before {
-                    content: "Amount:";
+                .em-row:hover,
+                .em-row:active {
+                    background: var(--card, #ffffff);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
-
-                .em-table tbody tr.em-data-row td:nth-child(6)::before {
-                    content: "Due Date:";
-                }
-
-                .em-table tbody tr.em-data-row td:nth-child(7)::before {
-                    content: "Status:";
-                }
-
-                .em-table tbody tr:not(.em-data-row) {
-                    display: block;
-                    background: var(--white);
-                    border: 1px solid var(--border);
-                    border-radius: 12px;
-                }
-
-                .em-table tbody tr:not(.em-data-row) td {
-                    display: block;
+                .em-who {
+                    grid-area: who;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
                     border: none;
                     padding: 0;
                 }
-
-                .em-pagination-wrap {
-                    flex-direction: column;
+                .em-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
+                }
+                .em-who-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink, #0f172a);
+                }
+                .em-grid-status {
+                    grid-area: status;
+                    justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding: 0;
+                }
+                .em-mob {
+                    grid-area: mob;
+                    padding: 0;
+                    border: none;
+                    display: flex;
                     align-items: center;
-                    gap: 0.625rem;
-                    padding: 0.75rem 0;
-                    border-top: none;
-                    background: transparent;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink, #0f172a);
                 }
-
-                .em-pagination-info {
-                    font-size: 0.75rem;
-                    text-align: center;
+                .em-prod {
+                    grid-area: prod;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink, #0f172a);
+                    min-width: 0;
                 }
-            }
-
-            @media (max-width: 480px) {
-                .em-page-content {
-                    padding: 0.75rem 0.5rem 1rem;
+                .em-date {
+                    grid-area: date;
+                    border: none;
+                    padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line, #e2e8f0);
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12px;
+                    color: var(--mut, #64748b);
                 }
-
-                .em-page-btn {
-                    min-width: 1.75rem;
-                    height: 1.75rem;
-                    font-size: 0.75rem;
+                .em-grid-svc {
+                    grid-area: svc;
+                    justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line, #e2e8f0);
+                }
+                .em-amt {
+                    grid-area: amt;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px dashed var(--line, #e2e8f0);
+                    font-size: 14px;
+                }
+                .em-amt .em-mob-label {
+                    display: inline-block !important;
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: var(--mut, #64748b);
+                }
+                .em-mob-label {
+                    display: none !important;
                 }
             }
         </style>
 
         <?php
-        $totalRows = !empty($emis) ? count($emis) : 0;
-        $totalPaid = 0;
-        $totalPending = 0;
+        $totalRows    = !empty($emis) ? count($emis) : 0;
         $currentMonth = (int) date('n');
+        $currentMonthEmiCount = 0;
+        if (!empty($emis)) {
+            foreach ($emis as $e) {
+                $dueDate = !empty($e->emi_date) ? $e->emi_date : (!empty($e->due_date) ? $e->due_date : '');
+                $m = !empty($dueDate) ? (int) date('n', strtotime($dueDate)) : 0;
+                if ($m === $currentMonth) {
+                    $currentMonthEmiCount++;
+                }
+            }
+        }
         $monthOptions = [
-            1 => 'January',
-            2 => 'February',
-            3 => 'March',
-            4 => 'April',
-            5 => 'May',
-            6 => 'June',
-            7 => 'July',
-            8 => 'August',
-            9 => 'September',
+            0  => 'All Months',
+            1  => 'January',
+            2  => 'February',
+            3  => 'March',
+            4  => 'April',
+            5  => 'May',
+            6  => 'June',
+            7  => 'July',
+            8  => 'August',
+            9  => 'September',
             10 => 'October',
             11 => 'November',
             12 => 'December',
         ];
-        if (!empty($emis)) {
-            foreach ($emis as $emi) {
-                $s = (string) ($emi->status ?? 0);
-                if ($s === '1' || strtolower($s) === 'paid') {
-                    $totalPaid++;
-                } else {
-                    $totalPending++;
-                }
-            }
-        }
-        $avatarColors = ['#6366f1', '#0d9488', '#e11d48', '#d97706', '#2563eb', '#059669', '#0284c7', '#db2777'];
+        $pastelColors = ['#6366f1', '#14b8a6', '#f43f5e', '#f59e0b', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
         ?>
 
-        <div class="em-page">
-            <div class="em-page-content">
+        <div class="em-wrap">
 
-                <!-- Page Header -->
-                <div class="em-page-header">
-                    <div class="em-page-header-left">
-                        <h1>EMI Records</h1>
-                        <p>Track and manage customer EMI schedules and payment collections</p>
-                    </div>
+            <!-- Flash Messages -->
+            <?php if ($this->session->flashdata('success')): ?>
+                <div class="em-alert success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('success')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Toolbar -->
-                <div class="em-toolbar">
-                    <div class="em-toolbar-left">
-                        <div class="em-search">
-                            <input type="text" id="emSearchInput" placeholder="Search name, product, amount...">
-                            <i class="bx bx-search search-icon"></i>
-                        </div>
-                        <div class="em-per-page">
-                            <span>Month</span>
-                            <select id="emMonthFilter">
-                                <?php foreach ($monthOptions as $monthNumber => $monthLabel): ?>
-                                    <option value="<?= $monthNumber ?>" <?= $monthNumber === $currentMonth ? 'selected' : '' ?>>
-                                        <?= $monthLabel ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="em-per-page">
-                            <span>Show</span>
-                            <select id="emPerPage">
-                                <option value="10" selected>10</option>
-                                <option value="15">15</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="all">All</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="em-toolbar-right">
-                        <div class="em-filter-tabs" id="emFilterTabs">
-                            <button class="em-filter-tab active" data-filter="all">All (<?= $totalRows ?>)</button>
-                            <button class="em-filter-tab" data-filter="pending">Pending (<?= $totalPending ?>)</button>
-                            <button class="em-filter-tab" data-filter="paid">Paid (<?= $totalPaid ?>)</button>
-                        </div>
-                        <span class="em-btn em-btn-secondary em-btn-sm em-records-pill">
-                            <i class="bx bx-list-ul"></i>
-                            <span id="emToolbarCount"><?= $totalRows ?></span> records
-                        </span>
-                    </div>
+            <?php if ($this->session->flashdata('error')): ?>
+                <div class="em-alert error">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span><?= htmlspecialchars($this->session->flashdata('error')) ?></span>
+                    <button class="close-alert" onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Table Card -->
-                <div class="em-table-card">
-                    <div class="em-table-wrap" id="emTableView">
-                        <table class="em-table" id="emTable">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>EMI No.</th>
-                                    <th>Amount</th>
-                                    <th>Due Date</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="emTableBody">
-                                <?php if (!empty($emis)): ?>
-                                    <?php foreach ($emis as $index => $e):
-                                        $amount = isset($e->emi_amount) && $e->emi_amount !== null && $e->emi_amount !== ''
-                                            ? (float) $e->emi_amount
-                                            : ((isset($e->amount) && $e->amount !== null && $e->amount !== '') ? (float) $e->amount : 0);
-                                        $status = ((string) ($e->status ?? 0) === '1' || strtolower((string) ($e->status ?? '')) === 'paid') ? 'paid' : 'pending';
-                                        $statusLabel = $status === 'paid' ? 'Paid' : 'Pending';
-                                        $dateValue = !empty($e->emi_date) ? $e->emi_date : (!empty($e->due_date) ? $e->due_date : '');
-                                        $monthValue = !empty($dateValue) ? (int) date('n', strtotime($dateValue)) : 0;
-                                        $customerName = $e->customer_name ?? ('Customer #' . ($e->customer_id ?? ''));
-                                        $initials = strtoupper(substr(trim($customerName), 0, 2));
-                                        $bgColor = $avatarColors[$index % count($avatarColors)];
-                                    ?>
-                                        <tr class="em-data-row" data-status="<?= $status ?>" data-month="<?= $monthValue ?>" onclick="window.location='<?= site_url('admin/emi/view/' . $e->id) ?>'">
-                                            <td><span class="em-row-num"></span></td>
-                                            <td>
-                                                <div class="em-customer-cell">
-                                                    <div class="em-avatar" style="background:<?= $bgColor ?>">
-                                                        <?= htmlspecialchars($initials) ?>
-                                                    </div>
-                                                    <div>
-                                                        <span class="em-customer-name">
-                                                            <?= htmlspecialchars($customerName) ?>
-                                                        </span>
-                                                        <span class="em-customer-mobile">
-                                                            <i class="bx bx-phone"></i>
-                                                            <?= htmlspecialchars($e->customer_mobile ?? '-') ?>
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="em-product-cell">
-                                                    <div class="em-product-ico"><i class="bx bx-package"></i></div>
-                                                    <span class="em-product-name">
-                                                        <?= htmlspecialchars($e->product_name ?? '-') ?>
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span class="em-emi-num">
-                                                    <i class="bx bx-hash"></i>
-                                                    <?= isset($e->emi_number) ? (int) $e->emi_number : '-' ?>
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span class="em-amount">
-                                                    <span class="em-currency">₹</span>
-                                                    <?= number_format($amount, 2) ?>
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div class="em-date">
-                                                    <i class="bx bx-calendar"></i>
-                                                    <?= !empty($dateValue) ? date('d M Y', strtotime($dateValue)) : '—' ?>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span class="em-badge <?= $status ?>">
-                                                    <i
-                                                        class="bx <?= $status === 'paid' ? 'bx-check-circle' : 'bx-time-five' ?>"></i>
-                                                    <?= $statusLabel ?>
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="7">
-                                            <div class="em-empty">
-                                                <i class="bx bx-credit-card"></i>
-                                                <h4>No EMI Records Found</h4>
-                                                <p>There are no installment records to display at the moment.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="em-no-results" id="emNoResults">
-                        <i class="bx bx-search-alt"></i>
-                        No records match your search or filter.
-                    </div>
-
-                    <div class="em-pagination-wrap" id="emPaginationWrap" style="display:none;">
-                        <div class="em-pagination-info" id="emPaginationInfo"></div>
-                        <div class="em-pagination" id="emPagination"></div>
-                    </div>
+            <!-- Page Header -->
+            <div class="em-head">
+                <div class="em-head-left">
+                    <h1><span id="emTotalCount"><?= $currentMonthEmiCount ?></span> installments</h1>
+                    <p>Track customer installment schedules, due dates and collections</p>
+                </div>
+                <div class="em-head-actions">
+                    <a href="<?= site_url('admin/orders/new_order') ?>" class="em-btn-new">
+                        <i class="bi bi-plus-lg"></i> New Order
+                    </a>
                 </div>
             </div>
+
+            <!-- Main Panel -->
+            <div class="em-panel">
+
+                <!-- Toolbar: Search + Month Filter (Auto-selected to current month) + Limit -->
+                <div class="em-toolbar">
+                    <div class="em-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" id="emSearchInput" placeholder="Search customer, mobile, product..." autocomplete="off">
+                        <button type="button" class="search-clear" id="emSearchClear"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <!-- Month Filter: Auto selects current month -->
+                    <div class="em-month-wrap">
+                        <span>Month</span>
+                        <select id="emMonthFilter" class="em-select">
+                            <?php foreach ($monthOptions as $mNum => $mLabel): ?>
+                                <option value="<?= $mNum ?>" <?= $mNum === $currentMonth ? 'selected' : '' ?>>
+                                    <?= $mLabel ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <!-- Show Limit -->
+                    <div class="em-show-wrap">
+                        <span>Show</span>
+                        <select id="emLimit" class="em-select">
+                            <option value="10">10</option>
+                            <option value="15" selected>15</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Column Headers (Desktop) - No Action column -->
+                <div class="em-cols em-grid">
+                    <div>Customer</div>
+                    <div>Mobile</div>
+                    <div>Product</div>
+                    <div>EMI #</div>
+                    <div>Amount</div>
+                    <div>Due Date</div>
+                    <div>Status</div>
+                </div>
+
+                <!-- List Container (Rows clickable) -->
+                <div class="em-list-container" id="emListContainer">
+                    <?php if (!empty($emis)): ?>
+                        <?php foreach ($emis as $index => $e):
+                            $amt = isset($e->emi_amount) && $e->emi_amount !== null && $e->emi_amount !== ''
+                                ? (float) $e->emi_amount
+                                : ((isset($e->amount) && $e->amount !== null && $e->amount !== '') ? (float) $e->amount : 0);
+                            $isPaid = ((string) ($e->status ?? 0) === '1' || strtolower((string) ($e->status ?? '')) === 'paid');
+                            $statusKey = $isPaid ? 'paid' : 'pending';
+                            $statusLabel = $isPaid ? 'Paid' : 'Pending';
+                            $dueDate = !empty($e->emi_date) ? $e->emi_date : (!empty($e->due_date) ? $e->due_date : '');
+                            $dueDateTs = !empty($dueDate) ? strtotime($dueDate) : 0;
+                            $monthVal = $dueDateTs > 0 ? (int) date('n', $dueDateTs) : 0;
+                            $custName = !empty($e->customer_name) ? trim($e->customer_name) : ('Customer #' . ($e->customer_id ?? ''));
+                            $initials = strtoupper(substr($custName, 0, 2)) ?: 'CU';
+                            $color = $pastelColors[($e->customer_id ?? $e->id) % count($pastelColors)];
+                            $cleanMobile = preg_replace('/[^0-9]/', '', (string)($e->customer_mobile ?? ''));
+                            if (strlen($cleanMobile) > 10) $cleanMobile = substr($cleanMobile, -10);
+                            $emiNumber = isset($e->emi_number) ? (int) $e->emi_number : 1;
+                            $orderCode = !empty($e->order_id) ? ('ORD-' . str_pad((string) $e->order_id, 5, '0', STR_PAD_LEFT)) : '';
+                            $emiViewUrl = site_url('admin/emi/view/' . (int) $e->id);
+                            $isCurrentMonth = ($monthVal === $currentMonth);
+                        ?>
+                            <div class="em-row em-grid em-item"
+                                 data-id="<?= $e->id ?>"
+                                 data-href="<?= $emiViewUrl ?>"
+                                 data-name="<?= htmlspecialchars(strtolower($custName)) ?>"
+                                 data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
+                                 data-product="<?= htmlspecialchars(strtolower((string)($e->product_name ?? ''))) ?>"
+                                 data-date="<?= $dueDateTs ?>"
+                                 data-month="<?= $monthVal ?>"
+                                 data-status="<?= $statusKey ?>"
+                                 style="<?= $isCurrentMonth ? '' : 'display: none;' ?>"
+                                 onclick="window.location='<?= $emiViewUrl ?>'">
+
+                                <!-- Customer Cell -->
+                                <div class="em-who">
+                                    <div class="em-avatar" style="background: <?= $color ?>;">
+                                        <?= htmlspecialchars($initials) ?>
+                                    </div>
+                                    <div class="em-who-text">
+                                        <b class="em-who-name"><?= htmlspecialchars($custName) ?></b>
+                                    </div>
+                                </div>
+
+                                <!-- Mobile Cell -->
+                                <div class="em-mob">
+                                    <span class="em-mob-label">Mobile</span>
+                                    <i class="bi bi-telephone"></i>
+                                    <?php if (!empty($cleanMobile)): ?>
+                                        <a href="tel:<?= htmlspecialchars($cleanMobile) ?>" title="Call Customer" onclick="event.stopPropagation()">
+                                            <?= htmlspecialchars($cleanMobile) ?>
+                                        </a>
+                                    <?php else: ?>
+                                        <span style="color: var(--mut);">—</span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- Product Cell -->
+                                <div class="em-prod">
+                                    <span class="em-mob-label">Product</span>
+                                    <i class="bi bi-box-seam"></i>
+                                    <span><?= htmlspecialchars($e->product_name ?? '—') ?></span>
+                                </div>
+
+                                <!-- EMI Number -->
+                                <div class="em-grid-svc">
+                                    <span class="em-mob-label">EMI</span>
+                                    <span class="em-num-pill">
+                                        <i class="bi bi-hash"></i> EMI <?= $emiNumber ?>
+                                    </span>
+                                </div>
+
+                                <!-- Amount -->
+                                <div class="em-amt">
+                                    <span class="em-mob-label">Amount:</span>
+                                    <span class="em-amt-val">₹<?= (floor($amt) == $amt ? number_format($amt, 0) : number_format($amt, 2)) ?></span>
+                                </div>
+
+                                <!-- Due Date -->
+                                <div class="em-date">
+                                    <span class="em-mob-label">Due Date</span>
+                                    <i class="bi bi-calendar3"></i>
+                                    <span><?= $dueDateTs > 0 ? date('d M Y', $dueDateTs) : '—' ?></span>
+                                </div>
+
+                                <!-- Status Badge -->
+                                <div class="em-grid-status">
+                                    <span class="em-mob-label">Status</span>
+                                    <span class="em-badge <?= $statusKey ?>">
+                                        <span class="em-badge-dot"></span>
+                                        <?= $statusLabel ?>
+                                    </span>
+                                </div>
+
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Empty State -->
+                <div class="em-empty" id="emEmptyState" style="<?= $currentMonthEmiCount === 0 ? 'display: block;' : 'display: none;' ?>">
+                    <div class="em-empty-icon"><i class="bi bi-credit-card"></i></div>
+                    <h4>No EMI Installments Found</h4>
+                    <p>No installments match your search or selected month.</p>
+                    <a href="<?= site_url('admin/orders/new_order') ?>" class="em-btn-new" style="display: inline-flex;">
+                        <i class="bi bi-plus-lg"></i> New Order
+                    </a>
+                </div>
+
+                <!-- Foot / Pagination -->
+                <div class="em-foot" id="emFoot">
+                    <div class="em-foot-info" id="emFootInfo">
+                        Showing <b><?= $currentMonthEmiCount > 0 ? 1 : 0 ?></b> to <b><?= min(15, $currentMonthEmiCount) ?></b> of <b><?= $currentMonthEmiCount ?></b> installments
+                    </div>
+                    <div class="em-pagination" id="emPagination"></div>
+                </div>
+
+            </div>
+
         </div>
 
+        <!-- Client-Side Instant Search, Month Filter (Defaults to Current Month), and Pagination -->
         <script>
-            (function() {
-                let currentPage = 1;
-                let currentFilter = 'all';
-                let searchQuery = '';
-
-                const allRows = Array.from(document.querySelectorAll('.em-data-row'));
-                const perPageSelect = document.getElementById('emPerPage');
-                const monthFilterSelect = document.getElementById('emMonthFilter');
+            document.addEventListener('DOMContentLoaded', function () {
                 const searchInput = document.getElementById('emSearchInput');
-                const filterTabs = document.getElementById('emFilterTabs');
-                const noResults = document.getElementById('emNoResults');
-                const toolbarCount = document.getElementById('emToolbarCount');
-                const paginationWrap = document.getElementById('emPaginationWrap');
-                const paginationInfo = document.getElementById('emPaginationInfo');
+                const searchClear = document.getElementById('emSearchClear');
+                const monthSelect = document.getElementById('emMonthFilter');
+                const limitSelect = document.getElementById('emLimit');
+                const listContainer = document.getElementById('emListContainer');
+                const emptyState = document.getElementById('emEmptyState');
+                const footInfo = document.getElementById('emFootInfo');
                 const paginationDiv = document.getElementById('emPagination');
-                const tableView = document.getElementById('emTableView');
+                const totalCountSpan = document.getElementById('emTotalCount');
 
-                if (allRows.length === 0) return;
+                let allItems = Array.from(document.querySelectorAll('.em-item'));
+                let currentQuery = '';
+                // Auto-select current month by default
+                let currentMonth = monthSelect ? parseInt(monthSelect.value, 10) : <?= $currentMonth ?>;
+                let currentPage = 1;
 
-                function getPerPage() {
-                    const val = perPageSelect.value;
-                    return val === 'all' ? 99999 : parseInt(val);
+                function getLimit() {
+                    return limitSelect ? parseInt(limitSelect.value, 10) || 15 : 15;
                 }
 
-                function getFilteredRows() {
-                    return allRows.filter(row => {
-                        const status = row.getAttribute('data-status');
-                        const rowMonth = row.getAttribute('data-month');
-                        const text = row.textContent.toLowerCase();
-                        const matchFilter = currentFilter === 'all' || status === currentFilter;
-                        const matchMonth = !monthFilterSelect.value || rowMonth === monthFilterSelect.value;
-                        const matchSearch = !searchQuery || text.includes(searchQuery);
-                        return matchFilter && matchMonth && matchSearch;
+                function applyFilterAndSort() {
+                    let filtered = allItems.filter(item => {
+                        // Month filter
+                        if (currentMonth > 0) {
+                            const itemMonth = parseInt(item.dataset.month, 10) || 0;
+                            if (itemMonth !== currentMonth) return false;
+                        }
+
+                        // Search filter
+                        if (currentQuery) {
+                            const name = item.dataset.name || '';
+                            const mobile = item.dataset.mobile || '';
+                            const prod = item.dataset.product || '';
+                            if (!name.includes(currentQuery) &&
+                                !mobile.includes(currentQuery) &&
+                                !prod.includes(currentQuery)) {
+                                return false;
+                            }
+                        }
+
+                        return true;
                     });
-                }
 
-                function render() {
-                    const filtered = getFilteredRows();
-                    const perPage = getPerPage();
+                    // Sort by Due Date ascending
+                    filtered.sort((a, b) => (parseInt(a.dataset.date, 10) || 0) - (parseInt(b.dataset.date, 10) || 0));
+
                     const total = filtered.length;
-                    const totalPages = Math.max(1, Math.ceil(total / perPage));
+                    const limit = getLimit();
+                    const totalPages = Math.max(1, Math.ceil(total / limit));
 
                     if (currentPage > totalPages) currentPage = totalPages;
                     if (currentPage < 1) currentPage = 1;
 
-                    const start = (currentPage - 1) * perPage;
-                    const end = Math.min(start + perPage, total);
-                    const pageRows = filtered.slice(start, end);
+                    const start = (currentPage - 1) * limit;
+                    const end = start + limit;
 
-                    allRows.forEach(r => r.style.display = 'none');
+                    allItems.forEach(item => item.style.display = 'none');
 
-                    pageRows.forEach((row, i) => {
-                        row.style.display = '';
-                        row.querySelector('.em-row-num').textContent = start + i + 1;
+                    filtered.slice(start, end).forEach(item => {
+                        // Desktop uses grid, mobile will inherit from CSS media queries
+                        item.style.display = (window.innerWidth <= 991) ? 'grid' : 'grid';
+                        listContainer.appendChild(item);
                     });
 
-                    toolbarCount.textContent = total + ' records';
-                    noResults.style.display = total === 0 ? 'block' : 'none';
-                    tableView.style.display = total === 0 ? 'none' : '';
-
-                    if (total > 0) {
-                        paginationWrap.style.display = '';
-                    } else {
-                        paginationWrap.style.display = 'none';
+                    if (emptyState) {
+                        emptyState.style.display = (total === 0) ? 'block' : 'none';
                     }
 
-                    const showStart = total > 0 ? start + 1 : 0;
-                    paginationInfo.innerHTML = 'Showing <strong>' + showStart + '</strong> to <strong>' + end + '</strong> of <strong>' + total + '</strong> EMIs';
+                    if (totalCountSpan) {
+                        totalCountSpan.textContent = total;
+                    }
 
+                    if (footInfo) {
+                        const showStart = total > 0 ? start + 1 : 0;
+                        const showEnd = Math.min(end, total);
+                        footInfo.innerHTML = `Showing <b>${showStart}</b> to <b>${showEnd}</b> of <b>${total}</b> installments`;
+                    }
+
+                    renderPagination(totalPages);
+                }
+
+                function renderPagination(totalPages) {
+                    if (!paginationDiv) return;
                     paginationDiv.innerHTML = '';
                     if (totalPages <= 1) return;
 
-                    addBtn('<i class="bx bx-chevron-left"></i>', currentPage > 1 ? currentPage - 1 : null, 'nav-btn');
-
-                    let pages = [];
-                    if (totalPages <= 7) {
-                        for (let i = 1; i <= totalPages; i++) pages.push(i);
-                    } else if (currentPage <= 3) {
-                        pages = [1, 2, 3, 4, '...', totalPages];
-                    } else if (currentPage >= totalPages - 2) {
-                        pages = [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-                    } else {
-                        pages = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
-                    }
-
-                    pages.forEach(p => {
-                        if (p === '...') {
-                            const dots = document.createElement('span');
-                            dots.className = 'em-page-btn disabled';
-                            dots.textContent = '...';
-                            paginationDiv.appendChild(dots);
-                        } else {
-                            addBtn(p, p, p === currentPage ? 'active' : '');
-                        }
-                    });
-
-                    addBtn('<i class="bx bx-chevron-right"></i>', currentPage < totalPages ? currentPage + 1 : null, 'nav-btn');
-                }
-
-                function addBtn(label, page, extraClass) {
-                    const btn = document.createElement('button');
-                    btn.className = 'em-page-btn' + (extraClass ? ' ' + extraClass : '') + (!page ? ' disabled' : '');
-                    btn.innerHTML = label;
-                    if (page && extraClass !== 'active') {
-                        btn.onclick = function() {
-                            currentPage = page;
-                            render();
-                            document.querySelector('.em-table-card').scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start'
+                    const makeBtn = (html, page, disabled, active) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'em-page-btn' + (active ? ' active' : '') + (disabled ? ' disabled' : '');
+                        btn.innerHTML = html;
+                        if (!disabled && !active) {
+                            btn.addEventListener('click', () => {
+                                currentPage = page;
+                                applyFilterAndSort();
+                                listContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                             });
-                        };
+                        }
+                        return btn;
+                    };
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-left"></i>', currentPage - 1, currentPage === 1, false));
+
+                    for (let p = 1; p <= totalPages; p++) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                            if (p === 3 || p === totalPages - 2) {
+                                const ell = document.createElement('span');
+                                ell.className = 'em-page-btn disabled';
+                                ell.textContent = '…';
+                                paginationDiv.appendChild(ell);
+                            }
+                            continue;
+                        }
+                        paginationDiv.appendChild(makeBtn(String(p), p, false, p === currentPage));
                     }
-                    paginationDiv.appendChild(btn);
+
+                    paginationDiv.appendChild(makeBtn('<i class="bi bi-chevron-right"></i>', currentPage + 1, currentPage === totalPages, false));
                 }
 
-                // Search
-                searchInput.addEventListener('input', function() {
-                    searchQuery = this.value.toLowerCase().trim();
-                    currentPage = 1;
-                    render();
-                });
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        currentQuery = this.value.trim().toLowerCase();
+                        if (searchClear) searchClear.classList.toggle('show', !!currentQuery);
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
 
-                // Per page
-                perPageSelect.addEventListener('change', function() {
-                    currentPage = 1;
-                    render();
-                });
+                if (searchClear) {
+                    searchClear.addEventListener('click', function () {
+                        if (searchInput) {
+                            searchInput.value = '';
+                            searchInput.focus();
+                        }
+                        currentQuery = '';
+                        this.classList.remove('show');
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
 
-                monthFilterSelect.addEventListener('change', function() {
-                    currentPage = 1;
-                    render();
-                });
+                if (monthSelect) {
+                    monthSelect.addEventListener('change', function () {
+                        currentMonth = parseInt(this.value, 10) || 0;
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
 
-                // Filters
-                filterTabs.addEventListener('click', function(e) {
-                    const tab = e.target.closest('.em-filter-tab');
-                    if (!tab) return;
-                    filterTabs.querySelectorAll('.em-filter-tab').forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-                    currentFilter = tab.getAttribute('data-filter');
-                    currentPage = 1;
-                    render();
-                });
+                if (limitSelect) {
+                    limitSelect.addEventListener('change', function () {
+                        currentPage = 1;
+                        applyFilterAndSort();
+                    });
+                }
 
-                // Keyboard nav
-                document.addEventListener('keydown', function(e) {
-                    if (document.activeElement === searchInput) return;
-                    const filtered = getFilteredRows();
-                    const perPage = getPerPage();
-                    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
-                    if (e.key === 'ArrowLeft' && currentPage > 1) {
-                        currentPage--;
-                        render();
-                    } else if (e.key === 'ArrowRight' && currentPage < totalPages) {
-                        currentPage++;
-                        render();
-                    }
-                });
-
-                render();
-            })();
+                // Initial run on page load
+                applyFilterAndSort();
+            });
         </script>
     </div>
 </div>

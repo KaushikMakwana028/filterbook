@@ -490,7 +490,8 @@
                 }
                 .pl-list-container {
                     padding: 12px;
-                    display: grid;
+                    display: flex;
+                    flex-direction: column;
                     gap: 12px;
                     background: var(--soft);
                 }
@@ -498,56 +499,102 @@
                     border: 1px solid var(--line);
                     border-radius: 16px;
                     background: var(--card);
-                    padding: 16px;
+                    padding: 14px 16px;
                     min-height: 0;
-                    gap: 12px;
-                    grid-template-columns: 1fr;
+                    gap: 8px;
+                    display: grid;
+                    grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who"
-                        "cat"
-                        "brand"
-                        "unit"
-                        "qty"
-                        "price";
+                        "who who"
+                        "cat brand"
+                        "unit qty"
+                        "price price";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-                .pl-row:hover {
-                    background: var(--soft);
+                .pl-row:hover,
+                .pl-row:active {
+                    background: var(--card);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
                 .pl-who {
                     grid-area: who;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    border: none;
+                    padding: 0;
+                }
+                .pl-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
+                }
+                .pl-who-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
                 }
                 .pl-cat {
                     grid-area: cat;
-                    padding-top: 10px;
-                    border-top: 1px dashed var(--line);
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                }
+                .pl-cat i {
+                    color: var(--brand);
+                    font-size: 13px;
                 }
                 .pl-brand {
                     grid-area: brand;
                     justify-self: end;
-                    padding-top: 10px;
-                    border-top: 1px dashed var(--line);
+                    padding: 0;
+                    border: none;
+                    font-size: 12.5px;
+                    color: var(--mut);
                 }
                 .pl-unit {
                     grid-area: unit;
+                    padding: 0;
+                    border: none;
+                    font-size: 12px;
+                    color: var(--mut);
                 }
                 .pl-qty {
                     grid-area: qty;
                     justify-self: end;
+                    padding: 0;
+                    border: none;
+                    font-size: 12.5px;
+                    font-weight: 600;
                 }
                 .pl-price {
                     grid-area: price;
-                    font-size: 17px;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: var(--ink);
                     padding-top: 10px;
-                    border-top: 1px dashed var(--line);
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .pl-price::after {
+                    content: "›";
+                    font-size: 18px;
+                    font-weight: 400;
+                    color: var(--mut);
                 }
                 .pl-mob-label {
-                    display: block;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: var(--mut);
-                    margin-bottom: 2px;
+                    display: none !important;
                 }
             }
         </style>
@@ -638,16 +685,16 @@
                             $initials = strtoupper(substr($trimmedName, 0, 2)) ?: 'PR';
                             $color = $pastelColors[$row->id % count($pastelColors)];
                             $displayPrice = ($row->sell_price !== null && $row->sell_price > 0) ? (float) $row->sell_price : (float) ($row->purchase_price ?? 0);
-                            $productEditUrl = site_url('admin/product/edit/' . (int) $row->id);
+                            $productViewUrl = site_url('admin/product/view/' . (int) $row->id);
                         ?>
                             <div class="pl-row pl-grid pl-item"
                                  data-id="<?= $row->id ?>"
-                                 data-href="<?= $productEditUrl ?>"
+                                 data-href="<?= $productViewUrl ?>"
                                  data-name="<?= htmlspecialchars(strtolower($trimmedName)) ?>"
                                  data-category="<?= htmlspecialchars(strtolower((string)$row->category_name)) ?>"
                                  data-brand="<?= htmlspecialchars(strtolower((string)$row->brand)) ?>"
                                  data-price="<?= $displayPrice ?>"
-                                 onclick="window.location='<?= $productEditUrl ?>'">
+                                 onclick="window.location='<?= $productViewUrl ?>'">
 
                                 <!-- Product Cell -->
                                 <div class="pl-who">

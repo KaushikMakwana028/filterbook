@@ -546,7 +546,8 @@
                 }
                 .sv-list-container {
                     padding: 12px;
-                    display: grid;
+                    display: flex;
+                    flex-direction: column;
                     gap: 12px;
                     background: var(--soft);
                 }
@@ -554,49 +555,125 @@
                     border: 1px solid var(--line);
                     border-radius: 16px;
                     background: var(--card);
-                    padding: 16px;
+                    padding: 14px 16px;
                     min-height: 0;
-                    gap: 12px;
+                    gap: 8px;
+                    display: grid;
                     grid-template-columns: 1fr auto;
                     grid-template-areas:
-                        "who who"
-                        "mob mob"
-                        "prod svc"
-                        "date status";
+                        "who status"
+                        "mob prod"
+                        "date svc";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-                .sv-row:hover {
-                    background: var(--soft);
+                .sv-row:hover,
+                .sv-row:active {
+                    background: var(--card);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
                 .sv-who {
                     grid-area: who;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    border: none;
+                    padding: 0;
                 }
-                .sv-mob {
-                    grid-area: mob;
-                    padding-top: 10px;
-                    border-top: 1px dashed var(--line);
+                .sv-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
                 }
-                .sv-prod {
-                    grid-area: prod;
-                }
-                .sv-grid-svc {
-                    grid-area: svc;
-                    justify-self: end;
-                }
-                .sv-date {
-                    grid-area: date;
+                .sv-who-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
                 }
                 .sv-grid-status {
                     grid-area: status;
                     justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding: 0;
+                }
+                .sv-grid-status .sv-mob-label {
+                    display: none !important;
+                }
+                .sv-mob {
+                    grid-area: mob;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                }
+                .sv-mob i {
+                    color: var(--brand);
+                    font-size: 13px;
+                }
+                .sv-mob a {
+                    color: var(--ink);
+                    text-decoration: none;
+                    font-weight: 500;
+                }
+                .sv-prod {
+                    grid-area: prod;
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                    min-width: 0;
+                }
+                .sv-prod i {
+                    color: var(--brand);
+                    font-size: 13px;
+                    flex-shrink: 0;
+                }
+                .sv-prod span {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    font-weight: 500;
+                }
+                .sv-date {
+                    grid-area: date;
+                    border: none;
+                    padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12px;
+                    color: var(--mut);
+                }
+                .sv-date i {
+                    color: var(--mut);
+                    font-size: 13px;
+                }
+                .sv-grid-svc {
+                    grid-area: svc;
+                    justify-self: end;
+                    align-self: center;
+                    border: none;
+                    padding-top: 8px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                }
+                .sv-grid-svc .sv-mob-label {
+                    display: none !important;
                 }
                 .sv-mob-label {
-                    display: block;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: var(--mut);
-                    margin-bottom: 2px;
+                    display: none !important;
                 }
             }
         </style>
@@ -604,6 +681,15 @@
         <?php
         $totalServices = !empty($services) ? count($services) : 0;
         $currentMonth  = (int) date('n');
+        $currentMonthServicesCount = 0;
+        if (!empty($services)) {
+            foreach ($services as $s) {
+                $m = !empty($s->service_date) ? (int) date('n', strtotime($s->service_date)) : 0;
+                if ($m === $currentMonth) {
+                    $currentMonthServicesCount++;
+                }
+            }
+        }
         $monthOptions  = [
             0  => 'All Months',
             1  => 'January',
@@ -644,7 +730,7 @@
             <!-- Page Header -->
             <div class="sv-head">
                 <div class="sv-head-left">
-                    <h1><span id="svTotalCount"><?= $totalServices ?></span> services</h1>
+                    <h1><span id="svTotalCount"><?= $currentMonthServicesCount ?></span> services</h1>
                     <p>Track and manage customer service schedules and history</p>
                 </div>
                 <div class="sv-head-actions">
@@ -722,6 +808,7 @@
                             $cleanMobile = preg_replace('/[^0-9]/', '', (string)$s->customer_mobile);
                             $svcNumber = isset($s->service_number) ? (int) $s->service_number : 1;
                             $serviceViewUrl = site_url('admin/service/view/' . (int) $s->id);
+                            $isCurrentMonth = ($monthVal === $currentMonth);
                         ?>
                             <div class="sv-row sv-grid sv-item"
                                  data-id="<?= $s->id ?>"
@@ -732,6 +819,7 @@
                                  data-date="<?= $serviceDateTs ?>"
                                  data-month="<?= $monthVal ?>"
                                  data-status="<?= $statusKey ?>"
+                                 style="<?= $isCurrentMonth ? '' : 'display: none;' ?>"
                                  onclick="window.location='<?= $serviceViewUrl ?>'">
 
                                 <!-- Customer Cell -->
@@ -794,7 +882,7 @@
                 </div>
 
                 <!-- Empty State -->
-                <div class="sv-empty" id="svEmptyState">
+                <div class="sv-empty" id="svEmptyState" style="<?= $currentMonthServicesCount === 0 ? 'display: block;' : 'display: none;' ?>">
                     <div class="sv-empty-icon"><i class="bi bi-wrench-adjustable-circle"></i></div>
                     <h4>No Services Scheduled</h4>
                     <p>No services match your search or selected month.</p>
@@ -806,7 +894,7 @@
                 <!-- Foot / Pagination -->
                 <div class="sv-foot" id="svFoot">
                     <div class="sv-foot-info" id="svFootInfo">
-                        Showing <b>1</b> to <b>10</b> of <b><?= $totalServices ?></b> services
+                        Showing <b><?= $currentMonthServicesCount > 0 ? 1 : 0 ?></b> to <b><?= min(15, $currentMonthServicesCount) ?></b> of <b><?= $currentMonthServicesCount ?></b> services
                     </div>
                     <div class="sv-pagination" id="svPagination"></div>
                 </div>

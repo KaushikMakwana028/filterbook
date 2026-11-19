@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="<?= base_url('assets/images/favicon-32x32.png') ?>" type="image/png">
+    <link rel="icon" href="<?= base_url('assets/images/app icon.png') ?>" type="image/png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,7 +179,7 @@
                                 <label class="form-label">Mobile Number</label>
                                 <input type="tel" id="inputMobile" name="mobile"
                                     class="form-control <?= $mobileError !== '' ? 'is-invalid' : '' ?>"
-                                    value="<?= html_escape(set_value('mobile')); ?>" required>
+                                    value="<?= html_escape(set_value('mobile') ?: preg_replace('/\D/', '', (string) $this->input->get('mobile'))); ?>" required>
                                 <div class="invalid-feedback">
                                     <?= $mobileError !== '' ? strip_tags($mobileError) : 'Please enter a valid mobile number.'; ?>
                                 </div>
@@ -230,6 +230,7 @@
     </div>
 
     <script src="<?= base_url('assets/js/jquery.min.js') ?>"></script>
+    <script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-3.6.0.min.js"><\/script>');</script>
     <script src="<?= base_url('assets/js/bootstrap.bundle.min.js') ?>"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.13/js/intlTelInput.min.js"></script>
 

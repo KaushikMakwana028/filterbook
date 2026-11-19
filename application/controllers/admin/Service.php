@@ -141,9 +141,10 @@ class Service extends CI_Controller
     {
         if ($id) {
             $this->Service_model->mark_done((int) $id, $this->store_id);
+            $this->session->set_flashdata('success', 'Service marked as completed successfully.');
         }
 
-        redirect(site_url('admin/service'));
+        redirect(isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : site_url('admin/service'));
     }
 
     public function search_customers()

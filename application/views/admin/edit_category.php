@@ -783,7 +783,7 @@
                             <span class="btn-loader"></span>
                         </button>
 
-                        <a href="<?php echo site_url('admin/category/delete/' . (int) $category->id); ?>" class="btn-enhanced" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); text-decoration: none;" onclick="return confirm('Are you sure you want to delete this category?')">
+                        <a href="<?php echo site_url('admin/category/delete/' . (int) $category->id); ?>" class="btn-enhanced" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.25); text-decoration: none;" data-confirm="Are you sure you want to delete this category?">
                             <i class="bx bx-trash"></i> Delete Category
                         </a>
                         <a href="<?php echo base_url('index.php/admin/category'); ?>" class="btn-enhanced btn-secondary-enhanced">

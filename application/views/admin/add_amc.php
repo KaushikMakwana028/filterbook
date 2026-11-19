@@ -288,6 +288,119 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
         gap: 5px;
     }
 
+    /* ══════ Customer Suggestions Dropdown ══════ */
+    .amc-cust-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        margin-top: 6px;
+        background: var(--card, #ffffff);
+        border: 1px solid var(--line, #e2e8f0);
+        border-radius: 14px;
+        box-shadow: 0 14px 35px -5px rgba(15, 23, 42, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+        z-index: 1050;
+        max-height: 290px;
+        overflow-y: auto;
+        padding: 6px;
+    }
+    [data-theme="dark"] .amc-cust-dropdown {
+        background: #1e293b;
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 14px 35px -5px rgba(0, 0, 0, 0.5);
+    }
+    .amc-cust-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.4);
+    }
+    .amc-cust-item:last-child {
+        border-bottom: none;
+    }
+    .amc-cust-item:hover,
+    .amc-cust-item.active {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+    }
+    [data-theme="dark"] .amc-cust-item:hover,
+    [data-theme="dark"] .amc-cust-item.active {
+        background: rgba(2, 132, 199, 0.2);
+        border-color: rgba(2, 132, 199, 0.4);
+    }
+    .amc-cust-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+        color: #0284c7;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] .amc-cust-avatar {
+        background: linear-gradient(135deg, #0c4a6e 0%, #075985 100%);
+        color: #38bdf8;
+    }
+    .amc-cust-info {
+        flex: 1;
+        min-width: 0;
+    }
+    .amc-cust-name {
+        font-weight: 600;
+        font-size: 13.5px;
+        color: var(--ink, #0f172a);
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .amc-cust-meta {
+        font-size: 12px;
+        color: var(--mut, #64748b);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .amc-cust-badge {
+        padding: 3px 10px;
+        border-radius: 20px;
+        background: rgba(10, 155, 245, 0.1);
+        color: var(--brand, #0a9bf5);
+        font-size: 11.5px;
+        font-weight: 600;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+    }
+    .amc-cust-item:hover .amc-cust-badge,
+    .amc-cust-item.active .amc-cust-badge {
+        background: var(--brand, #0a9bf5);
+        color: #ffffff;
+    }
+    .amc-cust-empty {
+        padding: 16px;
+        text-align: center;
+        color: var(--mut);
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+    .amc-cust-empty i {
+        font-size: 24px;
+        opacity: 0.6;
+    }
+
     /* Customer Selected Badge */
     .customer-selected-badge {
         display: none;
@@ -555,16 +668,12 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
                             </label>
                             <div class="amc-input-wrap">
                                 <i class="bi bi-search field-icon"></i>
-                                <input type="text" id="amcCustomer" list="amcCustomerList" class="amc-input"
+                                <input type="text" id="amcCustomer" class="amc-input"
                                     placeholder="Type customer name or mobile number..." autocomplete="off"
                                     value="<?= htmlspecialchars($selectedCustomerLabel) ?>" required>
                                 <input type="hidden" name="customer_id" id="amcCustomerId"
                                     value="<?= $selectedCustomerId ?>" required>
-                                <datalist id="amcCustomerList">
-                                    <?php foreach ($customers as $customer): ?>
-                                        <option value="<?= htmlspecialchars((string) $customer->name . ' - ' . (string) $customer->mobile) ?>"></option>
-                                    <?php endforeach; ?>
-                                </datalist>
+                                <div id="amcCustomerSuggestions" class="amc-cust-dropdown" style="display: none;"></div>
                             </div>
                             <div class="amc-hint">
                                 <i class="bi bi-info-circle"></i> Type name or mobile number to search existing customers
@@ -711,6 +820,7 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
     document.addEventListener('DOMContentLoaded', function() {
         const customerInput = document.getElementById('amcCustomer');
         const customerIdInput = document.getElementById('amcCustomerId');
+        const suggBox = document.getElementById('amcCustomerSuggestions');
         const productSelect = document.getElementById('amcProduct');
         const endDateInput = document.getElementById('amcEndDate');
         const statusPreviewDisplay = document.getElementById('statusPreviewDisplay');
@@ -730,6 +840,136 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
                 'label' => (string) $customer->name . ' - ' . (string) $customer->mobile
             ];
         }, $customers)) ?>;
+
+        let currentSuggestions = [];
+        let activeCustIndex = -1;
+        let isSelectingCustomer = false;
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderSuggestions(list) {
+            currentSuggestions = list || [];
+            activeCustIndex = -1;
+
+            if (!currentSuggestions.length) {
+                suggBox.innerHTML = `
+                    <div class="amc-cust-empty">
+                        <i class="bi bi-person-x"></i>
+                        <span>No customer found matching your search</span>
+                    </div>
+                `;
+                suggBox.style.display = 'block';
+                return;
+            }
+
+            let html = '';
+            currentSuggestions.forEach(function(cust, idx) {
+                const initials = ((cust.name || 'CU').substring(0, 2)).toUpperCase();
+                const safeName = escapeHtml(cust.name || 'Unnamed Customer');
+                const safeMobile = escapeHtml(cust.mobile || '');
+                const safeAddress = escapeHtml(cust.address || 'No address saved');
+
+                html += `
+                    <div class="amc-cust-item" data-index="${idx}">
+                        <div class="amc-cust-avatar">${initials}</div>
+                        <div class="amc-cust-info">
+                            <div class="amc-cust-name">${safeName}</div>
+                            <div class="amc-cust-meta">
+                                <span><i class="bi bi-telephone"></i> ${safeMobile}</span>
+                                <span><i class="bi bi-geo-alt"></i> ${safeAddress}</span>
+                            </div>
+                        </div>
+                        <span class="amc-cust-badge">Select</span>
+                    </div>
+                `;
+            });
+
+            suggBox.innerHTML = html;
+            suggBox.style.display = 'block';
+
+            suggBox.querySelectorAll('.amc-cust-item').forEach(function(item) {
+                item.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    const idx = parseInt(this.getAttribute('data-index'), 10);
+                    if (!isNaN(idx) && currentSuggestions[idx]) {
+                        selectCustomer(currentSuggestions[idx]);
+                    }
+                });
+            });
+        }
+
+        function highlightCustItem(index) {
+            const items = suggBox.querySelectorAll('.amc-cust-item');
+            if (!items.length) return;
+
+            if (index >= items.length) index = 0;
+            if (index < 0) index = items.length - 1;
+
+            activeCustIndex = index;
+            items.forEach(function(el, i) {
+                if (i === activeCustIndex) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            const activeEl = items[activeCustIndex];
+            if (activeEl) {
+                const cTop = suggBox.scrollTop;
+                const cBottom = cTop + suggBox.clientHeight;
+                const eTop = activeEl.offsetTop;
+                const eBottom = eTop + activeEl.offsetHeight;
+
+                if (eTop < cTop) {
+                    suggBox.scrollTop = eTop;
+                } else if (eBottom > cBottom) {
+                    suggBox.scrollTop = eBottom - suggBox.clientHeight;
+                }
+            }
+        }
+
+        function hideSuggestions() {
+            suggBox.style.display = 'none';
+            suggBox.innerHTML = '';
+            activeCustIndex = -1;
+        }
+
+        function selectCustomer(customer) {
+            if (!customer) return;
+            isSelectingCustomer = true;
+
+            customerIdInput.value = customer.id;
+            customerInput.value = customer.label;
+            setPreview(customer);
+            loadProducts(customer.id, null);
+            hideSuggestions();
+
+            setTimeout(function() {
+                isSelectingCustomer = false;
+            }, 200);
+        }
+
+        function filterCustomers(query) {
+            const q = (query || '').trim().toLowerCase();
+            if (!q) {
+                return customers.slice(0, 10);
+            }
+            return customers.filter(function(c) {
+                return (c.name && c.name.toLowerCase().includes(q)) ||
+                    (c.mobile && c.mobile.includes(q)) ||
+                    (c.address && c.address.toLowerCase().includes(q)) ||
+                    (c.label && c.label.toLowerCase().includes(q));
+            }).slice(0, 15);
+        }
 
         function setPreview(customer) {
             const nameEl = document.getElementById('previewCustomerName');
@@ -857,20 +1097,61 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
                 });
         }
 
-        function handleCustomerSelection() {
-            const customer = findCustomer(customerInput.value);
+        // Suggestions Event Listeners
+        customerInput.addEventListener('focus', function() {
+            if (isSelectingCustomer) return;
+            const matches = filterCustomers(customerInput.value);
+            renderSuggestions(matches);
+        });
 
-            if (!customer) {
+        customerInput.addEventListener('input', function() {
+            if (isSelectingCustomer) return;
+            const matches = filterCustomers(customerInput.value);
+            renderSuggestions(matches);
+
+            const exactMatch = findCustomer(customerInput.value);
+            if (!exactMatch) {
                 customerIdInput.value = '';
                 setPreview(null);
                 resetProducts('Select customer first');
+            }
+        });
+
+        customerInput.addEventListener('keydown', function(e) {
+            if (suggBox.style.display === 'none') {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    const matches = filterCustomers(customerInput.value);
+                    renderSuggestions(matches);
+                    highlightCustItem(0);
+                    e.preventDefault();
+                }
                 return;
             }
 
-            customerIdInput.value = customer.id;
-            setPreview(customer);
-            loadProducts(customer.id, null);
-        }
+            const items = suggBox.querySelectorAll('.amc-cust-item');
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                highlightCustItem(activeCustIndex + 1);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                highlightCustItem(activeCustIndex - 1);
+            } else if (e.key === 'Enter') {
+                if (activeCustIndex >= 0 && activeCustIndex < currentSuggestions.length) {
+                    e.preventDefault();
+                    selectCustomer(currentSuggestions[activeCustIndex]);
+                }
+            } else if (e.key === 'Escape') {
+                hideSuggestions();
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!customerInput.contains(e.target) && !suggBox.contains(e.target)) {
+                hideSuggestions();
+            }
+        });
 
         resetProducts('Select customer first');
         updateStatusPreview();
@@ -888,8 +1169,6 @@ $selectedAmount = $isEdit ? (string) $amc->amc_amount : '';
             }
         }
 
-        customerInput.addEventListener('change', handleCustomerSelection);
-        customerInput.addEventListener('blur', handleCustomerSelection);
         endDateInput.addEventListener('change', updateStatusPreview);
     });
 </script>

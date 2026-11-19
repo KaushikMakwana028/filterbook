@@ -638,11 +638,18 @@
             .data-table tbody tr {
                 background: var(--white) !important;
                 border: 1px solid var(--border) !important;
-                border-radius: 12px !important;
-                padding: 0.875rem 1rem !important;
-                margin-bottom: 0.625rem !important;
-                box-shadow: var(--shadow) !important;
+                border-radius: 16px !important;
+                padding: 1rem 1.1rem !important;
+                margin-bottom: 0.75rem !important;
+                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02) !important;
+                transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
                 position: relative !important;
+            }
+            .data-table tbody tr:hover,
+            .data-table tbody tr:active {
+                border-color: rgba(2, 132, 199, 0.45) !important;
+                box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1) !important;
+                transform: translateY(-1px) !important;
             }
 
             .data-table tbody tr td {

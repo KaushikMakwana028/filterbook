@@ -370,6 +370,10 @@
                 border-radius: 999px;
                 white-space: nowrap;
             }
+            .ol-pay-pill.emi {
+                background: rgba(245, 158, 11, 0.12);
+                color: #f59e0b;
+            }
             .ol-pay-dot {
                 width: 6px;
                 height: 6px;
@@ -523,7 +527,20 @@
                 .ol-head {
                     flex-direction: column;
                     align-items: flex-start;
-                    gap: 12px;
+                    gap: 10px;
+                }
+                .ol-head-left h1 {
+                    font-size: 20px !important;
+                    line-height: 1.25 !important;
+                    margin: 0 0 2px 0 !important;
+                    word-break: normal !important;
+                    white-space: normal !important;
+                }
+                .ol-head-left p {
+                    font-size: 12.5px !important;
+                    line-height: 1.35 !important;
+                    color: var(--mut) !important;
+                    white-space: normal !important;
                 }
                 .ol-head-actions {
                     width: 100%;
@@ -535,12 +552,17 @@
                 .ol-sort-btn {
                     flex: 1;
                     text-align: center;
-                    padding: 7px 6px;
+                    padding: 6px 6px;
+                    font-size: 12px;
                 }
-
+                .ol-btn-new {
+                    padding: 8px 14px;
+                    font-size: 12.5px;
+                }
                 .ol-list-container {
                     padding: 12px;
-                    display: grid;
+                    display: flex;
+                    flex-direction: column;
                     gap: 12px;
                     background: var(--soft);
                 }
@@ -548,52 +570,147 @@
                     border: 1px solid var(--line);
                     border-radius: 16px;
                     background: var(--card);
-                    padding: 16px;
+                    padding: 14px 16px;
                     min-height: 0;
-                    gap: 12px;
+                    gap: 10px;
+                    display: grid;
                     grid-template-columns: 1fr auto;
                     grid-template-areas:
                         "id pay"
                         "cust cust"
-                        "prod date"
+                        "mob prod"
+                        "date date"
                         "price price";
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+                    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
                 }
-                .ol-row:hover {
-                    background: var(--soft);
+                .ol-row:hover,
+                .ol-row:active {
+                    background: var(--card);
+                    border-color: rgba(2, 132, 199, 0.45);
+                    box-shadow: 0 4px 18px rgba(2, 132, 199, 0.1);
+                    transform: translateY(-1px);
                 }
                 .ol-grid-id {
                     grid-area: id;
+                    display: flex;
+                    align-items: center;
+                }
+                .ol-oid {
+                    display: inline-flex;
+                    align-items: center;
+                    font-size: 12.5px;
+                    font-weight: 700;
+                    color: var(--brand);
+                    background: rgba(2, 132, 199, 0.08);
+                    padding: 3px 8px;
+                    border-radius: 6px;
                 }
                 .ol-grid-pay {
                     grid-area: pay;
                     justify-self: end;
+                    align-self: center;
+                    display: flex;
+                    align-items: center;
+                }
+                .ol-grid-pay .ol-mob-label {
+                    display: none !important;
                 }
                 .ol-cust-cell {
                     grid-area: cust;
-                    padding: 10px 0;
-                    border-top: 1px dashed var(--line);
-                    border-bottom: 1px dashed var(--line);
+                    padding: 0;
+                    border: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                }
+                .ol-avatar {
+                    width: 38px;
+                    height: 38px;
+                    min-width: 38px;
+                    font-size: 13px;
+                }
+                .ol-cust-name {
+                    font-size: 14.5px;
+                    font-weight: 600;
+                    color: var(--ink);
+                }
+                .ol-mob {
+                    grid-area: mob;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                    padding: 0;
+                    border: none;
+                }
+                .ol-mob i {
+                    color: var(--brand);
+                    font-size: 13px;
+                }
+                .ol-mob a {
+                    color: var(--ink);
+                    text-decoration: none;
+                    font-weight: 500;
                 }
                 .ol-prod {
                     grid-area: prod;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12.5px;
+                    color: var(--ink);
+                    min-width: 0;
+                    padding: 0;
+                    border: none;
+                }
+                .ol-prod i {
+                    color: var(--brand);
+                    font-size: 13px;
+                    flex-shrink: 0;
+                }
+                .ol-prod span {
+                    max-width: 100%;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                    font-weight: 500;
                 }
                 .ol-date {
                     grid-area: date;
-                    justify-self: end;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 12px;
+                    color: var(--mut);
+                    padding: 0;
+                    border: none;
+                }
+                .ol-date i {
+                    color: var(--mut);
+                    font-size: 13px;
                 }
                 .ol-price {
                     grid-area: price;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: var(--ink);
+                    padding-top: 10px;
+                    margin-top: 2px;
+                    border-top: 1px solid var(--line);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .ol-price::after {
+                    content: "›";
                     font-size: 18px;
-                    align-self: center;
+                    font-weight: 400;
+                    color: var(--mut);
                 }
                 .ol-mob-label {
-                    display: block;
-                    font-size: 10px;
-                    font-weight: 600;
-                    letter-spacing: 0.08em;
-                    text-transform: uppercase;
-                    color: var(--mut);
-                    margin-bottom: 2px;
+                    display: none !important;
                 }
             }
         </style>
@@ -694,6 +811,7 @@
                             $formattedCode = 'ORD-' . str_pad($o->id, 5, '0', STR_PAD_LEFT);
                             $orderPrice = (float) ($o->price ?? 0);
                             $orderViewUrl = site_url('admin/orders/view/' . $o->id);
+                            $isEmi = (int) ($o->payment_type ?? 0) === 1;
                         ?>
                             <div class="ol-row ol-grid ol-item"
                                  data-id="<?= $o->id ?>"
@@ -703,7 +821,7 @@
                                  data-mobile="<?= htmlspecialchars($cleanMobile) ?>"
                                  data-product="<?= htmlspecialchars(strtolower((string)$o->product_name)) ?>"
                                  data-price="<?= $orderPrice ?>"
-                                 data-payment="cash"
+                                 data-payment="<?= $isEmi ? 'emi' : 'cash' ?>"
                                  onclick="window.location='<?= $orderViewUrl ?>'">
 
                                 <!-- Order ID Cell -->
@@ -759,8 +877,8 @@
                                 <!-- Payment Cell -->
                                 <div class="ol-grid-pay">
                                     <span class="ol-mob-label">Payment</span>
-                                    <span class="ol-pay-pill">
-                                        <span class="ol-pay-dot"></span> Cash
+                                    <span class="ol-pay-pill <?= $isEmi ? 'emi' : '' ?>">
+                                        <span class="ol-pay-dot"></span> <?= $isEmi ? 'EMI' : 'Cash' ?>
                                     </span>
                                 </div>
 

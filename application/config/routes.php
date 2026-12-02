@@ -183,6 +183,7 @@ $route['api'] = 'api/api/index';
 $route['api/register/send-otp']   = 'api/auth/register_send_otp';
 $route['api/register/verify-otp'] = 'api/auth/verify_register_otp';
 
+$route['api/login']               = 'api/auth/login';
 $route['api/login/send-otp']      = 'api/auth/login_send_otp';
 $route['api/login/verify-otp']    = 'api/auth/verify_login_otp';
 $route['api/forgot-password'] = 'api/auth/forgot_password';
@@ -192,12 +193,14 @@ $route['api/change-password'] = 'api/auth/change_password';
 $route['api/category/list'] = 'api/auth/category_list';
 $route['api/category/add'] = 'api/auth/add_category';
 $route['api/category/edit'] = 'api/auth/edit_category';
+$route['api/category/edit/(:num)'] = 'api/auth/edit_category/$1';
 $route['api/category/delete'] = 'api/auth/delete_category';
 $route['api/category/delete/(:num)'] = 'api/auth/delete_category/$1';
 $route['api/product/list'] = 'api/auth/product_list';
 $route['api/product/details/(:num)'] = 'api/auth/product_details/$1';
 $route['api/product/add'] = 'api/auth/add_product';
 $route['api/product/edit'] = 'api/auth/edit_product';
+$route['api/product/edit/(:num)'] = 'api/auth/edit_product/$1';
 $route['api/product/delete'] = 'api/auth/delete_product';
 $route['api/product/delete/(:num)'] = 'api/auth/delete_product/$1';
 $route['api/catalog/list'] = 'api/auth/catalog_list';
@@ -209,6 +212,7 @@ $route['api/catalog/delete/(:num)'] = 'api/auth/delete_catalog/$1';
 $route['api/profile/details'] = 'api/auth/profile_details';
 $route['api/profile/edit'] = 'api/auth/edit_profile';
 $route['api/complaint/list'] = 'api/auth/complaint_list';
+$route['api/complaint/details/(:num)'] = 'api/auth/complaint_details/$1';
 $route['api/complaint-details/(:num)'] = 'api/auth/complaint_details/$1';
 $route['api/complaint/add'] = 'api/auth/add_complaint';
 $route['api/complaint/status'] = 'api/auth/update_complaint_status';
@@ -219,11 +223,13 @@ $route['api/amc/list'] = 'api/auth/amc_list';
 $route['api/amc/details/(:num)'] = 'api/auth/amc_details/$1';
 $route['api/amc/add'] = 'api/auth/add_amc';
 $route['api/amc/update'] = 'api/auth/update_amc';
-$route['api/amc/delete/(:num)'] = 'api/auth/delete_amc/$1';
-$route['api/amc/edit'] = 'api/auth/edit_amc';
+$route['api/amc/update/(:num)'] = 'api/auth/update_amc/$1';
+$route['api/amc/edit'] = 'api/auth/update_amc';
+$route['api/amc/edit/(:num)'] = 'api/auth/update_amc/$1';
 $route['api/amc/delete'] = 'api/auth/delete_amc';
 $route['api/amc/delete/(:num)'] = 'api/auth/delete_amc/$1';
 $route['api/customer/list'] = 'api/auth/customer_list';
+$route['api/customer/add'] = 'api/auth/add_customer';
 $route['api/customer/details/(:num)'] = 'api/auth/customer_details/$1';
 $route['api/customer/edit'] = 'api/auth/edit_customer';
 $route['api/customer/edit/(:num)'] = 'api/auth/edit_customer/$1';
@@ -231,16 +237,34 @@ $route['api/customer/delete'] = 'api/auth/delete_customer';
 $route['api/customer/delete/(:num)'] = 'api/auth/delete_customer/$1';
 $route['api/service/list'] = 'api/auth/service_list';
 $route['api/service/details/(:num)'] = 'api/auth/service_details/$1';
+$route['api/service/add'] = 'api/auth/add_custom_service';
+$route['api/service/edit'] = 'api/auth/edit_custom_service';
+$route['api/service/edit/(:num)'] = 'api/auth/edit_custom_service/$1';
 $route['api/service/update'] = 'api/auth/update_service';
 $route['api/service/update/(:num)'] = 'api/auth/update_service/$1';
-// $route['api/emi/list'] = 'api/auth/emi_list';
-// $route['api/emi/details/(:num)'] = 'api/auth/emi_details/$1';
-// $route['api/emi/update'] = 'api/auth/update_emi';
-// $route['api/emi/update/(:num)'] = 'api/auth/update_emi/$1';
-$route['api/dashboard'] = 'api/dashboard/index';
+$route['api/emi/list'] = 'api/auth/emi_list';
+$route['api/emi/details/(:num)'] = 'api/auth/emi_details/$1';
+$route['api/emi/update'] = 'api/auth/update_emi';
+$route['api/emi/update/(:num)'] = 'api/auth/update_emi/$1';
+$route['api/dashboard'] = 'api/auth/dashboard';
 // $route['api/plan/save'] = 'api/auth/save_plan';
 $route['api/profile'] = 'api/api/profile';
+$route['api/orders'] = 'api/auth/order_list';
+$route['api/order/list'] = 'api/auth/order_list';
+$route['api/order_list'] = 'api/auth/order_list';
+$route['api/order/add'] = 'api/auth/add_order';
 $route['api/add_order'] = 'api/auth/add_order';
+$route['api/order/details/(:num)'] = 'api/auth/order_details/$1';
+$route['api/order_details/(:num)'] = 'api/auth/order_details/$1';
+$route['api/order/edit'] = 'api/auth/edit_order';
+$route['api/order/edit/(:num)'] = 'api/auth/edit_order/$1';
+$route['api/edit_order'] = 'api/auth/edit_order';
+$route['api/edit_order/(:num)'] = 'api/auth/edit_order/$1';
+$route['api/order/delete'] = 'api/auth/delete_order';
+$route['api/order/delete/(:num)'] = 'api/auth/delete_order/$1';
+$route['api/delete_order'] = 'api/auth/delete_order';
+$route['api/delete_order/(:num)'] = 'api/auth/delete_order/$1';
+$route['api/order/whatsapp/(:num)'] = 'api/auth/send_order_whatsapp/$1';
 // $route['api/get_plan'] = 'api/auth/get_plans';
 // $route['api/buy_plan'] = 'api/auth/buy_plan';
 // $route['api/callback_plan'] = 'api/auth/verify_payment';
@@ -248,6 +272,7 @@ $route['api/add_order'] = 'api/auth/add_order';
 $route['api/save_device_token'] = 'api/auth/save_device_token';
 $route['api/get_notification'] = 'api/auth/get_notification';
 $route['api/read_notification/(:num)']   = 'api/auth/read_notification/$1';
+$route['api/read_all_notifications']     = 'api/auth/read_all_notifications';
 $route['api/delete_notification/(:num)'] = 'api/auth/delete_notification/$1';
 $route['api/get_customer'] = 'api/auth/get_customer';
 $route['api/terms_condition'] = 'api/auth/terms_condition';
@@ -258,19 +283,8 @@ $route['api/get_profile'] = 'api/auth/get_profile';
 $route['api/update_profile'] = 'api/auth/update_profile';
 $route['api/forgot_password'] = 'api/auth/forgot_password';
 $route['api/test_notification'] = 'api/auth/test_notification';
-
-
-
-
-
-
-
-
-
-
-
-
-$route['api/order_details/(:num)'] = 'api/auth/order_details/$1';
+$route['api/cron/service-notifications'] = 'api/auth/service_notification_cron';
+$route['api/cron/expire-plan-tokens'] = 'api/auth/expire_plan_tokens';
 
 
 
@@ -279,3 +293,4 @@ $route['api/order_details/(:num)'] = 'api/auth/order_details/$1';
 
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
+ 

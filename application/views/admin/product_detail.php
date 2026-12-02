@@ -385,9 +385,9 @@ $isOutOfStock  = $quantity <= 0;
                     </div>
                 </div>
                 <div class="pd-head-actions">
-                    <a href="<?= site_url('admin/product') ?>" class="pd-btn-back">
+                    <!-- <a href="<?= site_url('admin/product') ?>" class="pd-btn-back">
                         <i class="bi bi-arrow-left"></i> Back to Products
-                    </a>
+                    </a> -->
                     <a href="<?= site_url('admin/product/edit/' . (int) $product->id) ?>" class="pd-btn-edit">
                         <i class="bi bi-pencil-square"></i> Edit Product
                     </a>

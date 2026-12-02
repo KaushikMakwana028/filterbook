@@ -82,6 +82,13 @@ class Dashboard extends CI_Controller
             ], 404)];
         }
 
+        if (isset($user->isActive) && (string) $user->isActive === '0') {
+            return [null, $this->respond([
+                'status' => false,
+                'message' => 'Your account is inactive. Please contact administrator.',
+            ], 403)];
+        }
+
         return [$user, null];
     }
 
@@ -131,7 +138,7 @@ class Dashboard extends CI_Controller
                 'product_name' => (string) ($item->product_name ?? ''),
                 'start_date' => (string) ($item->start_date ?? ''),
                 'end_date' => (string) ($item->end_date ?? ''),
-                'amount' => isset($item->amount) ? (float) $item->amount : 0,
+                'amount' => isset($item->amc_amount) ? (float) $item->amc_amount : (isset($item->amount) ? (float) $item->amount : 0),
             ];
         }, $items);
     }
@@ -274,15 +281,74 @@ class Dashboard extends CI_Controller
     // $emiCounts     = $this->general_model->getEmiStatusCountsThisMonth($storeId);
     $emiCounts     = ['emi_customers' => 0, 'pending_emis' => 0, 'paid_emis' => 0];
 
+    $todayDate = date('Y-m-d');
+    $todayQuery = $this->db->query("
+        SELECT 
+            COUNT(sl.id) AS total_jobs,
+            SUM(CASE WHEN sl.status != 0 THEN 1 ELSE 0 END) AS done_jobs
+        FROM orders o 
+        JOIN service_log sl ON o.id = sl.order_id 
+        WHERE o.store_id = ? AND sl.service_date = ?
+    ", [$storeId, $todayDate]);
+    $todayRow = $todayQuery ? $todayQuery->row() : null;
+    $todayServices = (int) ($todayRow->total_jobs ?? 0);
+    $todayDoneServices = (int) ($todayRow->done_jobs ?? 0);
+
+    $unreadNotifications = (int) $this->db
+        ->where('store_id', $storeId)
+        ->where('is_read', 0)
+        ->count_all_results('notifications');
+
+    $complaintStats = $this->db
+        ->select('
+            COUNT(*) AS total_complaints,
+            SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) AS open_complaints,
+            SUM(CASE WHEN status IN (0, 2) THEN 1 ELSE 0 END) AS resolved_complaints,
+            SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END) AS rejected_complaints
+        ', false)
+        ->from('complaint')
+        ->where('store_id', $storeId)
+        ->get()
+        ->row();
+
+    $amcStats = $this->db
+        ->select("
+            COUNT(*) AS total_amc,
+            SUM(CASE WHEN status = 1 AND end_date >= '$todayDate' THEN 1 ELSE 0 END) AS active_amc,
+            SUM(CASE WHEN status = 0 OR end_date < '$todayDate' THEN 1 ELSE 0 END) AS expired_amc
+        ", false)
+        ->from('amc_customer')
+        ->where('store_id', $storeId)
+        ->get()
+        ->row();
+
+    $totalAmcCount = (int) ($amcStats->total_amc ?? 0);
+    $activeAmcCount = (int) ($amcStats->active_amc ?? 0);
+    $expiredAmcCount = (int) ($amcStats->expired_amc ?? 0);
+    $amcActiveRate = $totalAmcCount > 0 ? (int) round(($activeAmcCount / $totalAmcCount) * 100) : 0;
+
+    $currentYear = date('Y');
+    $salesSummary = $this->dashboard_model->get_sales_summary($storeId);
+    $monthlySalesSummary = $this->dashboard_model->get_sales_summary($storeId, $startDate, $endDate);
+    $inventorySummary = $this->dashboard_model->get_inventory_summary($storeId);
+    $monthlyMetrics = $this->dashboard_model->get_monthly_sales_metrics($storeId, $currentYear);
+
+    $monthlyChart = [];
+    for ($month = 1; $month <= 12; $month++) {
+        $yearMonth = $currentYear . '-' . str_pad($month, 2, '0', STR_PAD_LEFT);
+        $monthlyChart[] = [
+            'month' => date('M', strtotime($yearMonth . '-01')),
+            'year_month' => $yearMonth,
+            'orders' => (int) ($monthlyMetrics[$yearMonth]['orders'] ?? 0),
+            'revenue' => (float) ($monthlyMetrics[$yearMonth]['sales'] ?? 0),
+            'profit' => (float) ($monthlyMetrics[$yearMonth]['profit'] ?? 0),
+        ];
+    }
+
     return $this->respond([
         'code'   => 200,
         'status' => true,
         'message' => 'Dashboard data fetched successfully.',
-
-        // ✅ Plan expiry warning
-        // 'plan_expire_warning' => [
-        //     'message' => $expireMessage,
-        // ],
 
         'data' => [
 
@@ -304,21 +370,35 @@ class Dashboard extends CI_Controller
                 'orders'                        => $orders,
                 'customers'                     => $customers,
                 'complaints'                    => $complaints,
+                'total_complaints'              => (int) ($complaintStats->total_complaints ?? 0),
+                'resolved_complaints'           => (int) ($complaintStats->resolved_complaints ?? 0),
+                'rejected_complaints'           => (int) ($complaintStats->rejected_complaints ?? 0),
                 'amc'                           => $totalAmc,
+                'active_amc'                    => $activeAmcCount,
+                'expired_amc'                   => $expiredAmcCount,
+                'amc_renewals_due'              => count($upcomingAmcExpiry),
+                'amc_active_rate'               => $amcActiveRate,
                 'this_month_orders'             => $thisMonthOrders,
                 'this_month_customers'          => $thisMonthCustomers,
                 'this_month_complaints'         => $thisMonthComplaints,
                 'this_month_amc'                => $thisMonthAmc,
+                'today_services'                => $todayServices,
+                'today_done_services'           => $todayDoneServices,
                 'this_month_services'           => (int) $this->general_model->getServiceCountThisMonth($storeId),
                 'this_month_pending_services'   => (int) $serviceCounts['pending_services'],
                 'this_month_fulfilled_services' => (int) $serviceCounts['fulfilled_services'],
-                // 'this_month_emi_customers'      => (int) $emiCounts['emi_customers'],
-                // 'this_month_pending_emis'       => (int) $emiCounts['pending_emis'],
-                // 'this_month_paid_emis'          => (int) $emiCounts['paid_emis'],
+                'unread_notifications'          => $unreadNotifications,
+                'total_sales'                   => (float) ($salesSummary['total_sales'] ?? 0),
+                'this_month_sales'              => (float) ($monthlySalesSummary['total_sales'] ?? 0),
+                'total_profit'                  => (float) ($salesSummary['total_profit'] ?? 0),
+                'this_month_profit'             => (float) ($monthlySalesSummary['total_profit'] ?? 0),
+                'active_products'               => (int) ($inventorySummary['total_products'] ?? 0),
+                'low_stock_items'               => (int) ($inventorySummary['low_stock_items'] ?? 0),
             ],
 
+            'monthly_chart' => $monthlyChart,
+
             'upcoming' => [
-                // 'emi'        => $this->mapUpcomingEmi($upcomingEmi),
                 'services'   => $this->mapUpcomingServices($upcomingServices),
                 'amc_expiry' => $this->mapUpcomingAmc($upcomingAmcExpiry),
             ],

@@ -381,6 +381,8 @@ class Login extends CI_Controller
 				'store_name' => $storeName,
 				'email' => $email,
 				'mobile' => $mobile,
+				'password' => '',
+				'profile_image' => '',
 				'role' => 2,
 				'isActive' => 1,
 				'created_on' => date('Y-m-d H:i:s'),
@@ -689,8 +691,11 @@ class Login extends CI_Controller
 		/* -------------------------
        UPDATE PASSWORD (MD5)
     ------------------------- */
-		$this->db->where('id', $decoded['user_id']);
-		if ($this->db->affected_rows() < 1) {
+		$updated = $this->db
+			->where('id', $decoded['user_id'])
+			->update('users', ['password' => md5($password)]);
+
+		if (!$updated) {
 			return $this->output->set_output(json_encode([
 				'code'    => 500,
 				'status'  => false,
@@ -734,7 +739,22 @@ class Login extends CI_Controller
 			redirect(site_url('admin/login'));
 		}
 
-		$this->db->where('id', (int) $user->id);
+		$password = (string) $this->input->post('password');
+		$confirm  = (string) $this->input->post('confirm_password');
+
+		if (strlen($password) < 6) {
+			$this->session->set_flashdata('error', 'Password must be at least 6 characters.');
+			redirect(site_url('change_password'));
+		}
+
+		if ($password !== $confirm) {
+			$this->session->set_flashdata('error', 'Password and confirm password do not match.');
+			redirect(site_url('change_password'));
+		}
+
+		$updated = $this->db
+			->where('id', (int) $user->id)
+			->update('users', ['password' => md5($password)]);
 
 		if ($updated) {
 			$this->session->set_flashdata('success', 'Password changed successfully.');
@@ -749,7 +769,12 @@ class Login extends CI_Controller
 
 	public function update_password()
 	{
-		$store_id = $this->input->post('store_id');
+		$store_id = (int) $this->input->post('store_id');
+		$password = (string) $this->input->post('password');
+		if ($store_id <= 0 || strlen($password) < 6) {
+			echo json_encode(['status' => 'error', 'message' => 'Valid store_id and password (min 6 chars) are required']);
+			return;
+		}
 		$hashed_password = md5($password);
 		$this->db->where('id', $store_id);
 		$updated = $this->db->update('users', ['password' => $hashed_password]);

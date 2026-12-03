@@ -534,7 +534,7 @@ class Auth extends CI_Controller
 
         if ($status === 1) {
             $statusLabel = 'Pending';
-        } elseif ($status === 2) {
+        } elseif ($status === 0 || $status === 2) {
             $statusLabel = 'Approved';
         } elseif ($status === 3) {
             $statusLabel = 'Reject';
@@ -1506,6 +1506,10 @@ class Auth extends CI_Controller
 
         $this->db->where('mobile', $mobile)->delete('user_register_otps');
 
+        if ($user && isset($user->id)) {
+            $this->save_login_device_token((int) $user->id);
+        }
+
         $userPayload = $this->buildUserPayload($user);
 
         $userPayload['has_plan'] = true;
@@ -1752,6 +1756,10 @@ class Auth extends CI_Controller
             ->where('mobile', $mobile)
             ->delete('user_login_otps');
 
+        if ($user && isset($user->id)) {
+            $this->save_login_device_token((int) $user->id);
+        }
+
         // =========================
         // BUILD USER PAYLOAD
         // =========================
@@ -1884,6 +1892,10 @@ if ($plan) {
                     'status' => false,
                     'message' => 'Invalid password.',
                 ]));
+        }
+
+        if ($user && isset($user->id)) {
+            $this->save_login_device_token((int) $user->id);
         }
 
         // ✅ User Payload
@@ -2062,6 +2074,8 @@ if ($plan) {
         if ($errorResponse !== null) {
             return $errorResponse;
         }
+
+        $this->remove_logout_device_token((int) $user->id);
 
         return $this->respond([
             'code' => 200,
@@ -3485,28 +3499,48 @@ if ($plan) {
             'complain_details' => $details,
         ];
 
-        $this->db->insert('complaint', $insertData);
+        $inserted    = $this->db->insert('complaint', $insertData);
         $complaintId = (int) $this->db->insert_id();
+
+        if (!$inserted || $complaintId <= 0) {
+            return $this->errorResponse('Failed to save complaint.');
+        }
 
         $notifTitle   = 'New Complaint Received';
         $notifMessage = $name . ' raised a complaint for ' . $productName;
 
-        $this->db->insert('notifications', [
-            'store_id'     => $store_id,
-            'type'         => 'complaint',
-            'title'        => $notifTitle,
-            'message'      => $notifMessage,
-            'reference_id' => $complaintId,
-            'is_read'      => 0,
-            'created_at'   => date('Y-m-d H:i:s'),
-        ]);
-        $notificationId = (int) $this->db->insert_id();
+        try {
+            $prevDbDebug = $this->db->db_debug;
+            $this->db->db_debug = false;
+            $notificationId = 0;
 
-        $this->send_expo_push($store_id, $notifTitle, $notifMessage, [
-            'type'            => 'complaint',
-            'complaint_id'    => $complaintId,
-            'notification_id' => $notificationId,
-        ]);
+            $notifInserted = $this->db->insert('notifications', [
+                'store_id'     => $store_id,
+                'type'         => 'complaint',
+                'title'        => $notifTitle,
+                'message'      => $notifMessage,
+                'reference_id' => $complaintId,
+                'is_read'      => 0,
+                'created_at'   => date('Y-m-d H:i:s'),
+            ]);
+            if ($notifInserted) {
+                $notificationId = (int) $this->db->insert_id();
+            } else {
+                log_message('error', 'Complaint notification insert failed for complaint_id ' . $complaintId . ', store_id ' . $store_id);
+            }
+            $this->db->db_debug = $prevDbDebug;
+
+            $this->send_expo_push($store_id, $notifTitle, $notifMessage, [
+                'type'            => 'complaint',
+                'complaint_id'    => $complaintId,
+                'notification_id' => $notificationId,
+            ]);
+        } catch (\Throwable $e) {
+            if (isset($prevDbDebug)) {
+                $this->db->db_debug = $prevDbDebug;
+            }
+            log_message('error', 'Complaint push notification error for complaint_id ' . $complaintId . ': ' . $e->getMessage());
+        }
 
         $complaint = $this->getComplaintById($complaintId, $store_id);
 
@@ -7386,67 +7420,53 @@ if (!empty($plans)) {
         $store_id = (int) $user->id;
 
         $input_data = $this->getRequestPayload();
-
-        $device_id   = trim((string) ($input_data['device_id'] ?? ''));
-        $fcm_token   = trim((string) ($input_data['fcm_token'] ?? $input_data['token'] ?? ''));
-        $device_type = trim((string) ($input_data['device_type'] ?? 'android'));
-        $device_name = $input_data['device_name'] ?? null;
-        $app_version = $input_data['app_version'] ?? null;
+        $fcm_token  = trim((string) ($input_data['fcm_token'] ?? $input_data['token'] ?? ''));
 
         if ($fcm_token === '') {
             return $this->output
                 ->set_status_header(400)
+                ->set_content_type('application/json')
                 ->set_output(json_encode([
-                    'status' => false,
-                    'code' => 400,
+                    'status'  => false,
+                    'code'    => 400,
                     'message' => 'FCM token required',
-                    'data' => null
+                    'data'    => null
                 ]));
         }
 
-        if ($device_id !== '') {
-            $device = $this->db
-                ->where('device_id', $device_id)
-                ->where('store_id', $store_id)
-                ->get('user_devices')
-                ->row();
-        } else {
-            $device = $this->db
-                ->where('fcm_token', $fcm_token)
-                ->where('store_id', $store_id)
-                ->get('user_devices')
-                ->row();
+        if (!$this->is_valid_expo_token($fcm_token)) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'status'  => false,
+                    'code'    => 400,
+                    'message' => 'Invalid Expo push token format. Expected ExponentPushToken[...] or ExpoPushToken[...].',
+                    'data'    => null
+                ]));
         }
 
-        if ($device) {
-            $this->db->where('id', $device->id)
-                ->update('user_devices', [
-                    'device_id'   => $device_id !== '' ? $device_id : $device->device_id,
-                    'fcm_token'   => $fcm_token,
-                    'device_type' => $device_type,
-                    'device_name' => $device_name,
-                    'app_version' => $app_version,
-                    'updated_at'  => date('Y-m-d H:i:s')
-                ]);
-        } else {
-            $this->db->insert('user_devices', [
-                'store_id'    => $store_id,
-                'device_id'   => $device_id,
-                'fcm_token'   => $fcm_token,
-                'device_type' => $device_type,
-                'device_name' => $device_name,
-                'app_version' => $app_version,
-                'created_at'  => date('Y-m-d H:i:s')
-            ]);
+        $result = $this->upsert_expo_device_token($store_id, $input_data, $fcm_token, false);
+        if (empty($result['saved'])) {
+            return $this->output
+                ->set_status_header(500)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'status'  => false,
+                    'code'    => 500,
+                    'message' => 'Unable to save device token.',
+                    'data'    => null
+                ]));
         }
 
         return $this->output
             ->set_status_header(200)
+            ->set_content_type('application/json')
             ->set_output(json_encode([
-                'status' => true,
-                'code' => 200,
+                'status'  => true,
+                'code'    => 200,
                 'message' => 'Device token saved successfully',
-                'data' => null
+                'data'    => null
             ]));
     }
 
@@ -7469,7 +7489,7 @@ if (!empty($plans)) {
         $user_id = (int) $user->id;
 
         // =========================
-        // ✅ DUMMY NOTIFICATION
+        // ✅ TEST NOTIFICATION PAYLOAD
         // =========================
         $title   = 'Test Notification';
         $message = 'This is dummy push notification from Postman test';
@@ -7490,13 +7510,56 @@ if (!empty($plans)) {
         );
 
         // =========================
-        // ✅ RESPONSE
+        // ✅ REAL RESPONSE
         // =========================
-        echo json_encode([
-            'status' => true,
-            'message' => 'Notification sent successfully',
-            'response' => json_decode($result, true)
-        ]);
+        if ($result === false) {
+            return $this->output
+                ->set_status_header(400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'     => 400,
+                    'status'   => false,
+                    'message'  => 'No valid Expo device tokens registered for this store.',
+                    'response' => null
+                ]));
+        }
+
+        $sentCount   = (int) ($result['sent_count'] ?? 0);
+        $failedCount = (int) ($result['failed_count'] ?? 0);
+
+        if ($sentCount > 0 && $failedCount === 0) {
+            return $this->output
+                ->set_status_header(200)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'     => 200,
+                    'status'   => true,
+                    'message'  => 'Notification sent successfully',
+                    'response' => $result
+                ]));
+        }
+
+        if ($sentCount > 0) {
+            return $this->output
+                ->set_status_header(200)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'code'     => 200,
+                    'status'   => true,
+                    'message'  => 'Notification partially sent; some devices failed.',
+                    'response' => $result
+                ]));
+        }
+
+        return $this->output
+            ->set_status_header(502)
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'code'     => 502,
+                'status'   => false,
+                'message'  => 'Failed to deliver push notification.',
+                'response' => $result
+            ]));
     }
     private function jsonApiResponse($status, $message, $data = [])
     {
@@ -7739,46 +7802,452 @@ if (!empty($plans)) {
                 'data' => null
             ]));
     }
-    private function send_expo_push($user_id, $title, $message, $data = [])
+    private function is_valid_expo_token($token)
     {
-
-        $tokenRow = $this->db
-            ->where('store_id', $user_id)
-            ->get('user_devices')
-            ->row();
-
-        if (!$tokenRow) {
+        $token = trim((string) $token);
+        if ($token === '') {
             return false;
         }
 
-        $expo_token = $tokenRow->fcm_token;
+        return preg_match('/^(ExponentPushToken|ExpoPushToken)\[[^\s\[\]]+\]$/', $token) === 1;
+    }
 
-        $payload = [
-            'to' => $expo_token,
-            'title' => $title,
-            'body' => $message,
-            'sound' => 'default',
-            'priority' => 'high',
-            'data' => $data
+    private function mask_expo_token($token)
+    {
+        $token = trim((string) $token);
+        if ($token === '') {
+            return '[empty]';
+        }
+
+        if (preg_match('/^(ExponentPushToken|ExpoPushToken)\[([^\]]+)\]$/', $token, $matches)) {
+            $tail = strlen($matches[2]) > 4 ? substr($matches[2], -4) : '****';
+            return $matches[1] . '[***' . $tail . ']';
+        }
+
+        return strlen($token) > 4 ? '[invalid:***' . substr($token, -4) . ']' : '[invalid]';
+    }
+
+    private function save_login_device_token($store_id)
+    {
+        $storeId = (int) $store_id;
+        if ($storeId <= 0) {
+            return false;
+        }
+
+        try {
+            $inputData = $this->getRequestPayload();
+            $fcmToken  = trim((string) ($inputData['fcm_token'] ?? ''));
+
+            if ($fcmToken === '') {
+                return false;
+            }
+
+            if (!$this->is_valid_expo_token($fcmToken)) {
+                log_message(
+                    'info',
+                    'Skipped invalid Expo push token on login/register for store_id ' . $storeId . ' (' . $this->mask_expo_token($fcmToken) . ')'
+                );
+                return false;
+            }
+
+            $result = $this->upsert_expo_device_token($storeId, $inputData, $fcmToken, true);
+            return !empty($result['saved']);
+        } catch (\Throwable $e) {
+            log_message('error', 'save_login_device_token failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function upsert_expo_device_token($store_id, $input_data, $fcm_token, $silent = true)
+    {
+        $storeId = (int) $store_id;
+        if ($storeId <= 0 || !$this->is_valid_expo_token($fcm_token)) {
+            return ['saved' => false];
+        }
+
+        $deviceId   = substr(trim((string) ($input_data['device_id'] ?? '')), 0, 255);
+        $deviceType = strtolower(trim((string) ($input_data['device_type'] ?? 'android')));
+        if ($deviceType === '') {
+            $deviceType = 'android';
+        }
+        $deviceType = substr($deviceType, 0, 20);
+
+        $rawDeviceName = isset($input_data['device_name']) ? trim((string) $input_data['device_name']) : '';
+        $deviceName    = $rawDeviceName !== '' ? substr($rawDeviceName, 0, 255) : null;
+
+        $rawAppVersion = isset($input_data['app_version']) ? trim((string) $input_data['app_version']) : '';
+        $appVersion    = $rawAppVersion !== '' ? substr($rawAppVersion, 0, 50) : null;
+
+        $prevDbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+
+        try {
+            $device = null;
+            if ($deviceId !== '') {
+                $device = $this->db
+                    ->where('store_id', $storeId)
+                    ->where('device_id', $deviceId)
+                    ->get('user_devices')
+                    ->row();
+            } else {
+                $device = $this->db
+                    ->where('store_id', $storeId)
+                    ->where('fcm_token', $fcm_token)
+                    ->get('user_devices')
+                    ->row();
+            }
+
+            // Remove the same Expo token from any other device/store row to prevent duplicates or cross-account leakage.
+            $this->db->where('fcm_token', $fcm_token);
+            if ($device) {
+                $this->db->where('id !=', (int) $device->id);
+            }
+            $this->db->delete('user_devices');
+
+            $now = date('Y-m-d H:i:s');
+            if ($device) {
+                $ok = $this->db
+                    ->where('id', (int) $device->id)
+                    ->update('user_devices', [
+                        'device_id'   => $deviceId !== '' ? $deviceId : (string) $device->device_id,
+                        'fcm_token'   => $fcm_token,
+                        'device_type' => $deviceType,
+                        'device_name' => $deviceName !== null ? $deviceName : $device->device_name,
+                        'app_version' => $appVersion !== null ? $appVersion : $device->app_version,
+                        'updated_at'  => $now,
+                    ]);
+            } else {
+                // Respect UNIQUE (device_id, store_id) when client omits device_id across multiple devices.
+                $effectiveDeviceId = $deviceId !== '' ? $deviceId : ('expo_' . substr(hash('sha256', $fcm_token), 0, 24));
+                $ok = $this->db->insert('user_devices', [
+                    'store_id'    => $storeId,
+                    'device_id'   => $effectiveDeviceId,
+                    'fcm_token'   => $fcm_token,
+                    'device_type' => $deviceType,
+                    'device_name' => $deviceName,
+                    'app_version' => $appVersion,
+                    'created_at'  => $now,
+                    'updated_at'  => $now,
+                ]);
+            }
+
+            if (!$ok) {
+                $dbError = $this->db->error();
+                log_message(
+                    'error',
+                    'Device token DB save failed for store_id ' . $storeId . ': ' . ($dbError['message'] ?? 'unknown DB error')
+                );
+                return ['saved' => false];
+            }
+
+            return ['saved' => true];
+        } catch (\Throwable $e) {
+            log_message('error', 'upsert_expo_device_token exception for store_id ' . $storeId . ': ' . $e->getMessage());
+            if (!$silent) {
+                log_message('error', 'save_device_token failure (' . $this->mask_expo_token($fcm_token) . ')');
+            }
+            return ['saved' => false];
+        } finally {
+            $this->db->db_debug = $prevDbDebug;
+        }
+    }
+
+    private function remove_logout_device_token($store_id)
+    {
+        $storeId = (int) $store_id;
+        if ($storeId <= 0) {
+            return 0;
+        }
+
+        $prevDbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+
+        try {
+            $inputData = $this->getRequestPayload();
+            $deviceId  = trim((string) ($inputData['device_id'] ?? ''));
+            $fcmToken  = trim((string) ($inputData['fcm_token'] ?? ''));
+
+            if ($deviceId === '' && $fcmToken === '') {
+                return 0;
+            }
+
+            $this->db->where('store_id', $storeId);
+            if ($deviceId !== '' && $fcmToken !== '') {
+                $this->db->group_start()
+                    ->where('device_id', $deviceId)
+                    ->or_where('fcm_token', $fcmToken)
+                    ->group_end();
+            } elseif ($deviceId !== '') {
+                $this->db->where('device_id', $deviceId);
+            } else {
+                $this->db->where('fcm_token', $fcmToken);
+            }
+
+            $this->db->delete('user_devices');
+            return (int) $this->db->affected_rows();
+        } catch (\Throwable $e) {
+            log_message('error', 'remove_logout_device_token failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            return 0;
+        } finally {
+            $this->db->db_debug = $prevDbDebug;
+        }
+    }
+
+    private function get_valid_expo_tokens($store_id)
+    {
+        $storeId = (int) $store_id;
+        if ($storeId <= 0) {
+            return [];
+        }
+
+        $prevDbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+
+        try {
+            $rows = $this->db
+                ->select('fcm_token')
+                ->where('store_id', $storeId)
+                ->order_by('id', 'DESC')
+                ->get('user_devices')
+                ->result();
+        } catch (\Throwable $e) {
+            log_message('error', 'get_valid_expo_tokens failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            return [];
+        } finally {
+            $this->db->db_debug = $prevDbDebug;
+        }
+
+        $validTokens = [];
+        $seen = [];
+
+        foreach ($rows as $row) {
+            $token = isset($row->fcm_token) ? trim((string) $row->fcm_token) : '';
+            if (!$this->is_valid_expo_token($token)) {
+                continue;
+            }
+            if (!isset($seen[$token])) {
+                $seen[$token] = true;
+                $validTokens[] = $token;
+            }
+        }
+
+        return $validTokens;
+    }
+
+    private function delete_expo_tokens($tokens)
+    {
+        if (!is_array($tokens) || empty($tokens)) {
+            return 0;
+        }
+
+        $uniqueTokens = array_values(array_unique(array_filter(array_map(function ($t) {
+            return trim((string) $t);
+        }, $tokens))));
+
+        if (empty($uniqueTokens)) {
+            return 0;
+        }
+
+        $prevDbDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+
+        try {
+            $this->db->where_in('fcm_token', $uniqueTokens)->delete('user_devices');
+            return (int) $this->db->affected_rows();
+        } catch (\Throwable $e) {
+            log_message('error', 'Failed to delete unregistered Expo tokens: ' . $e->getMessage());
+            return 0;
+        } finally {
+            $this->db->db_debug = $prevDbDebug;
+        }
+    }
+
+    private function send_expo_push($user_id, $title, $message, $data = [])
+    {
+        $storeId = (int) $user_id;
+        if ($storeId <= 0) {
+            log_message('info', 'Expo push skipped: invalid store_id.');
+            return false;
+        }
+
+        $tokens = $this->get_valid_expo_tokens($storeId);
+        if (empty($tokens)) {
+            log_message('info', 'Expo push skipped: no valid Expo tokens registered for store_id ' . $storeId . '.');
+            return false;
+        }
+
+        if (!function_exists('curl_init')) {
+            log_message('error', 'Expo push failed: PHP cURL extension is not available.');
+            return [
+                'success'        => false,
+                'partial'        => false,
+                'total_tokens'   => count($tokens),
+                'sent_count'     => 0,
+                'failed_count'   => count($tokens),
+                'removed_tokens' => 0,
+                'tickets'        => [],
+                'errors'         => ['cURL extension is not enabled on the server.'],
+            ];
+        }
+
+        $payloadData     = (is_array($data) && !empty($data)) ? (object) $data : (object) [];
+        $batches         = array_chunk($tokens, 100);
+        $sentCount       = 0;
+        $failedCount     = 0;
+        $ticketSummaries = [];
+        $errors          = [];
+        $tokensToDelete  = [];
+
+        foreach ($batches as $batchIndex => $batchTokens) {
+            $messages = [];
+            foreach ($batchTokens as $expoToken) {
+                $messages[] = [
+                    'to'       => $expoToken,
+                    'title'    => (string) $title,
+                    'body'     => (string) $message,
+                    'sound'    => 'default',
+                    'priority' => 'high',
+                    'data'     => $payloadData,
+                ];
+            }
+
+            $encodedBody = json_encode($messages);
+            if ($encodedBody === false) {
+                log_message('error', 'Expo push JSON encode failed for store_id ' . $storeId . ' (batch ' . $batchIndex . ').');
+                $failedCount += count($batchTokens);
+                $errors[] = 'Failed to encode push notification payload.';
+                continue;
+            }
+
+            $ch = curl_init('https://exp.host/--/api/v2/push/send');
+            if ($ch === false) {
+                log_message('error', 'Expo push curl_init failed for store_id ' . $storeId . '.');
+                $failedCount += count($batchTokens);
+                $errors[] = 'Failed to initialize HTTP client for Expo push.';
+                continue;
+            }
+
+            curl_setopt_array($ch, [
+                CURLOPT_POST           => true,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT        => 15,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+                CURLOPT_HTTPHEADER     => [
+                    'Accept: application/json',
+                    'Accept-Encoding: gzip, deflate',
+                    'Content-Type: application/json',
+                ],
+                CURLOPT_POSTFIELDS     => $encodedBody,
+            ]);
+
+            $rawResponse = curl_exec($ch);
+            $curlErrno   = curl_errno($ch);
+            $curlError   = curl_error($ch);
+            $httpCode    = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($curlErrno !== 0 || $rawResponse === false) {
+                log_message(
+                    'error',
+                    'Expo push cURL error (store_id ' . $storeId . ', batch ' . $batchIndex . '): [' . $curlErrno . '] ' . $curlError
+                );
+                $failedCount += count($batchTokens);
+                $errors[] = 'cURL error [' . $curlErrno . ']: ' . $curlError;
+                continue;
+            }
+
+            $decoded = is_string($rawResponse) ? json_decode($rawResponse, true) : null;
+
+            if ($httpCode < 200 || $httpCode >= 300) {
+                $httpMsg = 'HTTP ' . $httpCode;
+                if (is_array($decoded) && !empty($decoded['errors'][0]['message'])) {
+                    $httpMsg .= ' - ' . (string) $decoded['errors'][0]['message'];
+                }
+                log_message('error', 'Expo push HTTP error (store_id ' . $storeId . ', batch ' . $batchIndex . '): ' . $httpMsg);
+                $failedCount += count($batchTokens);
+                $errors[] = $httpMsg;
+                continue;
+            }
+
+            if (!is_array($decoded) || !isset($decoded['data']) || !is_array($decoded['data'])) {
+                log_message('error', 'Expo push unexpected response structure (store_id ' . $storeId . ', batch ' . $batchIndex . ').');
+                $failedCount += count($batchTokens);
+                $errors[] = 'Unexpected response format from Expo push service.';
+                continue;
+            }
+
+            $tickets = array_values($decoded['data']);
+            foreach ($batchTokens as $idx => $expoToken) {
+                $maskedToken = $this->mask_expo_token($expoToken);
+                $ticket      = (isset($tickets[$idx]) && is_array($tickets[$idx])) ? $tickets[$idx] : null;
+
+                if ($ticket === null) {
+                    $failedCount++;
+                    $errors[] = ['device' => $maskedToken, 'error' => 'MissingTicket', 'message' => 'No ticket returned by Expo'];
+                    log_message('error', 'Expo push missing ticket for ' . $maskedToken . ' (store_id ' . $storeId . ').');
+                    continue;
+                }
+
+                $ticketStatus = isset($ticket['status']) ? (string) $ticket['status'] : '';
+                if ($ticketStatus === 'ok') {
+                    $sentCount++;
+                    $ticketSummaries[] = [
+                        'device' => $maskedToken,
+                        'status' => 'ok',
+                        'id'     => $ticket['id'] ?? null,
+                    ];
+                    continue;
+                }
+
+                $failedCount++;
+                $ticketErrorCode = isset($ticket['details']['error']) ? (string) $ticket['details']['error'] : 'UnknownError';
+                $ticketMessage   = isset($ticket['message']) ? (string) $ticket['message'] : 'Expo push ticket error';
+
+                log_message(
+                    'error',
+                    'Expo push ticket error [' . $ticketErrorCode . '] for ' . $maskedToken . ' (store_id ' . $storeId . '): ' . $ticketMessage
+                );
+
+                $ticketEntry = [
+                    'device'  => $maskedToken,
+                    'status'  => 'error',
+                    'error'   => $ticketErrorCode,
+                    'message' => $ticketMessage,
+                ];
+                $ticketSummaries[] = $ticketEntry;
+                $errors[] = [
+                    'device'  => $maskedToken,
+                    'error'   => $ticketErrorCode,
+                    'message' => $ticketMessage,
+                ];
+
+                if ($ticketErrorCode === 'DeviceNotRegistered') {
+                    $tokensToDelete[] = $expoToken;
+                }
+            }
+        }
+
+        $removedTokens = 0;
+        if (!empty($tokensToDelete)) {
+            $removedTokens = $this->delete_expo_tokens($tokensToDelete);
+            log_message(
+                'info',
+                'Expo push deleted ' . $removedTokens . ' DeviceNotRegistered token(s) for store_id ' . $storeId . '.'
+            );
+        }
+
+        return [
+            'success'        => $sentCount > 0 && $failedCount === 0,
+            'partial'        => $sentCount > 0 && $failedCount > 0,
+            'total_tokens'   => count($tokens),
+            'sent_count'     => $sentCount,
+            'failed_count'   => $failedCount,
+            'removed_tokens' => $removedTokens,
+            'tickets'        => $ticketSummaries,
+            'errors'         => $errors,
         ];
-
-        $ch = curl_init('https://exp.host/--/api/v2/push/send');
-
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => [
-                'Accept: application/json',
-                'Content-Type: application/json'
-            ],
-            CURLOPT_POSTFIELDS => json_encode($payload)
-        ]);
-
-        $result = curl_exec($ch);
-
-        curl_close($ch);
-
-        return $result;
     }
 
     public function get_profile()

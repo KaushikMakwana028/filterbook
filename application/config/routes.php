@@ -265,9 +265,14 @@ $route['api/order/delete/(:num)'] = 'api/auth/delete_order/$1';
 $route['api/delete_order'] = 'api/auth/delete_order';
 $route['api/delete_order/(:num)'] = 'api/auth/delete_order/$1';
 $route['api/order/whatsapp/(:num)'] = 'api/auth/send_order_whatsapp/$1';
-// $route['api/get_plan'] = 'api/auth/get_plans';
-// $route['api/buy_plan'] = 'api/auth/buy_plan';
-// $route['api/callback_plan'] = 'api/auth/verify_payment';
+$route['api/get_plan'] = 'api/auth/get_plans';
+$route['api/plans'] = 'api/auth/get_plans';
+$route['api/buy_plan'] = 'api/auth/buy_plan';
+$route['api/plan/create-order'] = 'api/auth/buy_plan';
+$route['api/callback_plan'] = 'api/auth/verify_payment';
+$route['api/plan/verify-payment'] = 'api/auth/verify_payment';
+$route['api/plan/failed'] = 'api/auth/payment_failed';
+$route['api/check_plan'] = 'api/auth/check_plan';
 
 $route['api/save_device_token'] = 'api/auth/save_device_token';
 $route['api/get_notification'] = 'api/auth/get_notification';
@@ -284,6 +289,9 @@ $route['api/update_profile'] = 'api/auth/update_profile';
 $route['api/forgot_password'] = 'api/auth/forgot_password';
 $route['api/test_notification'] = 'api/auth/test_notification';
 $route['api/cron/service-notifications'] = 'api/auth/service_notification_cron';
+$route['api/cron/emi-notifications'] = 'api/auth/emi_notification_cron';
+$route['api/cron/amc-notifications'] = 'api/auth/amc_notification_cron';
+$route['api/cron/daily-notifications'] = 'api/auth/daily_notification_cron';
 $route['api/cron/expire-plan-tokens'] = 'api/auth/expire_plan_tokens';
 
 

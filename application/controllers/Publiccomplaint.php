@@ -65,6 +65,12 @@ class Publiccomplaint extends CI_Controller
             show_404();
         }
 
+        $store_id = (int) ($customer->store_id ?? 0);
+        $vendor = $store_id > 0 ? $this->db->get_where('users', ['id' => $store_id])->row() : null;
+        if (!$vendor) {
+            show_404();
+        }
+
         $order_id = (int) $this->input->post('order_id', true);
         $issue = trim((string) $this->input->post('issue', true));
         $details = trim((string) $this->input->post('complain_details', true));
@@ -73,7 +79,7 @@ class Publiccomplaint extends CI_Controller
             ->from('orders')
             ->where('id', $order_id)
             ->where('customer_id', $customer_id)
-            ->where('store_id', (int) $customer->store_id)
+            ->where('store_id', $store_id)
             ->get()
             ->row();
 
@@ -221,7 +227,7 @@ class Publiccomplaint extends CI_Controller
         return $validTokens;
     }
 
-    private function delete_expo_tokens($tokens)
+    private function delete_expo_tokens($tokens, $store_id = 0)
     {
         if (!is_array($tokens) || empty($tokens)) {
             return 0;
@@ -234,6 +240,9 @@ class Publiccomplaint extends CI_Controller
         $prevDbDebug = $this->db->db_debug;
         $this->db->db_debug = false;
         try {
+            if ((int) $store_id > 0) {
+                $this->db->where('store_id', (int) $store_id);
+            }
             $this->db->where_in('fcm_token', $uniqueTokens)->delete('user_devices');
             return (int) $this->db->affected_rows();
         } catch (\Throwable $e) {
@@ -257,7 +266,11 @@ class Publiccomplaint extends CI_Controller
             return false;
         }
 
-        $payloadData    = (is_array($data) && !empty($data)) ? (object) $data : (object) [];
+        $dataArray = is_array($data) ? $data : [];
+        if (!isset($dataArray['store_id'])) {
+            $dataArray['store_id'] = $storeId;
+        }
+        $payloadData    = !empty($dataArray) ? (object) $dataArray : (object) [];
         $batches        = array_chunk($tokens, 100);
         $sentCount      = 0;
         $failedCount    = 0;
@@ -267,12 +280,13 @@ class Publiccomplaint extends CI_Controller
             $messages = [];
             foreach ($batchTokens as $expoToken) {
                 $messages[] = [
-                    'to'       => $expoToken,
-                    'title'    => (string) $title,
-                    'body'     => (string) $message,
-                    'sound'    => 'default',
-                    'priority' => 'high',
-                    'data'     => $payloadData,
+                    'to'        => $expoToken,
+                    'title'     => (string) $title,
+                    'body'      => (string) $message,
+                    'sound'     => 'default',
+                    'priority'  => 'high',
+                    'channelId' => 'default',
+                    'data'      => $payloadData,
                 ];
             }
 
@@ -339,7 +353,7 @@ class Publiccomplaint extends CI_Controller
         }
 
         if (!empty($tokensToDelete)) {
-            $this->delete_expo_tokens($tokensToDelete);
+            $this->delete_expo_tokens($tokensToDelete, $storeId);
         }
 
         return [

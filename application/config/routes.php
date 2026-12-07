@@ -271,6 +271,7 @@ $route['api/buy_plan'] = 'api/auth/buy_plan';
 $route['api/plan/create-order'] = 'api/auth/buy_plan';
 $route['api/callback_plan'] = 'api/auth/verify_payment';
 $route['api/plan/verify-payment'] = 'api/auth/verify_payment';
+$route['api/plan/sync-payment'] = 'api/auth/sync_payment';
 $route['api/plan/failed'] = 'api/auth/payment_failed';
 $route['api/check_plan'] = 'api/auth/check_plan';
 
@@ -288,9 +289,12 @@ $route['api/get_profile'] = 'api/auth/get_profile';
 $route['api/update_profile'] = 'api/auth/update_profile';
 $route['api/forgot_password'] = 'api/auth/forgot_password';
 $route['api/test_notification'] = 'api/auth/test_notification';
+$route['api/check_push_receipts'] = 'api/auth/check_push_receipts';
+$route['api/notification_diagnostics'] = 'api/auth/notification_diagnostics';
 $route['api/cron/service-notifications'] = 'api/auth/service_notification_cron';
 $route['api/cron/emi-notifications'] = 'api/auth/emi_notification_cron';
 $route['api/cron/amc-notifications'] = 'api/auth/amc_notification_cron';
+$route['api/cron/plan-notifications'] = 'api/auth/plan_notification_cron';
 $route['api/cron/daily-notifications'] = 'api/auth/daily_notification_cron';
 $route['api/cron/expire-plan-tokens'] = 'api/auth/expire_plan_tokens';
 

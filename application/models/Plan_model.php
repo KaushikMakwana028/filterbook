@@ -7,6 +7,50 @@ class Plan_model extends CI_Model
     private $catalogTable = 'plan_catalog';
     private $paymentTable = 'plan_payment_orders';
     private $tableColumns = [];
+    private $lastError = '';
+
+    public function get_last_error()
+    {
+        return $this->lastError;
+    }
+
+    private function logPlanFlow($stage, $message, array $context = [], $level = 'info')
+    {
+        $stage = strtoupper(trim((string) $stage));
+        $line = '[' . date('Y-m-d H:i:s') . '] [' . $stage . '] ' . $message;
+        if (!empty($context)) {
+            $encoded = json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($encoded !== false) {
+                $line .= ' | ' . $encoded;
+            }
+        }
+        log_message($level === 'error' ? 'error' : 'info', '[PLAN_FLOW] [' . $stage . '] ' . $message);
+
+        try {
+            $logDir = APPPATH . 'logs/';
+            if (!is_dir($logDir)) {
+                @mkdir($logDir, 0755, true);
+            }
+            $logFile = $logDir . 'plan_payment_flow-' . date('Y-m-d') . '.php';
+            $prefix = !file_exists($logFile)
+                ? "<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>\n\n"
+                : '';
+            @file_put_contents($logFile, $prefix . $line . "\n", FILE_APPEND | LOCK_EX);
+        } catch (\Throwable $e) {
+            // Never fail payment flow on log write error
+        }
+    }
+
+    private function filterPayloadForTable($table, array $data)
+    {
+        $filtered = [];
+        foreach ($data as $key => $value) {
+            if ($this->tableHasColumn($table, $key)) {
+                $filtered[$key] = $value;
+            }
+        }
+        return !empty($filtered) ? $filtered : $data;
+    }
 
     public function __construct()
     {
@@ -908,8 +952,9 @@ class Plan_model extends CI_Model
 
     public function create_payment_order($userId, array $plan, array $razorpayOrder)
     {
+        $this->lastError = '';
         $now = date('Y-m-d H:i:s');
-        $data = [
+        $data = $this->filterPayloadForTable($this->paymentTable, [
             'user_id' => (int) $userId,
             'plan_code' => (string) ($plan['code'] ?? ''),
             'plan_name' => (string) ($plan['name'] ?? ''),
@@ -921,13 +966,34 @@ class Plan_model extends CI_Model
             'gateway_response' => json_encode($razorpayOrder),
             'created_at' => $now,
             'updated_at' => $now,
-        ];
+        ]);
 
-        $this->db->insert($this->paymentTable, $data);
+        $prevDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $ok = $this->db->insert($this->paymentTable, $data);
+        $insertId = $ok ? (int) $this->db->insert_id() : 0;
+        $dbError = $this->db->error();
+        $this->db->db_debug = $prevDebug;
 
-        return $this->db->insert_id() > 0
-            ? $this->db->where('id', (int) $this->db->insert_id())->get($this->paymentTable)->row()
-            : null;
+        if (!$ok || $insertId <= 0) {
+            $this->lastError = !empty($dbError['message']) ? (string) $dbError['message'] : 'Unable to insert payment order.';
+            $this->logPlanFlow('MODEL_CREATE_ORDER_ERR', 'Insert into plan_payment_orders failed', [
+                'user_id' => (int) $userId,
+                'razorpay_order_id' => (string) ($razorpayOrder['id'] ?? ''),
+                'db_error' => $dbError,
+            ], 'error');
+            return null;
+        }
+
+        $this->logPlanFlow('MODEL_CREATE_ORDER_OK', 'Saved payment order in DB', [
+            'payment_order_db_id' => $insertId,
+            'user_id' => (int) $userId,
+            'plan_code' => (string) ($plan['code'] ?? ''),
+            'razorpay_order_id' => (string) ($razorpayOrder['id'] ?? ''),
+            'amount' => (float) ($plan['price'] ?? 0),
+        ]);
+
+        return $this->db->where('id', $insertId)->get($this->paymentTable)->row();
     }
 
     public function get_payment_order($userId, $razorpayOrderId)
@@ -941,21 +1007,39 @@ class Plan_model extends CI_Model
             ->row();
     }
 
+    public function get_recent_pending_payment_orders($userId, $hours = 48, $limit = 5)
+    {
+        $cutoff = date('Y-m-d H:i:s', time() - (max(1, (int) $hours) * 3600));
+        return $this->db
+            ->from($this->paymentTable)
+            ->where('user_id', (int) $userId)
+            ->where_in('status', ['created', 'failed'])
+            ->where('razorpay_order_id !=', '')
+            ->where('created_at >=', $cutoff)
+            ->order_by('id', 'DESC')
+            ->limit(max(1, (int) $limit))
+            ->get()
+            ->result();
+    }
+
     public function mark_payment_failed($paymentOrderId, array $payload = [])
     {
+        $updateData = $this->filterPayloadForTable($this->paymentTable, [
+            'status' => 'failed',
+            'gateway_response' => json_encode($payload),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
         $this->db
             ->where('id', (int) $paymentOrderId)
-            ->update($this->paymentTable, [
-                'status' => 'failed',
-                'gateway_response' => json_encode($payload),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
+            ->where('status !=', 'paid')
+            ->update($this->paymentTable, $updateData);
 
         return $this->db->affected_rows() >= 0;
     }
 
     public function complete_payment_and_activate_plan($userId, $paymentOrderId, array $paymentPayload)
     {
+        $this->lastError = '';
         $paymentOrder = $this->db
             ->from($this->paymentTable)
             ->where('id', (int) $paymentOrderId)
@@ -963,17 +1047,41 @@ class Plan_model extends CI_Model
             ->get()
             ->row();
 
-        if (!$paymentOrder || $paymentOrder->status === 'paid') {
+        if (!$paymentOrder) {
+            $this->lastError = 'Payment order record not found for user.';
+            $this->logPlanFlow('MODEL_ACTIVATE_ERR', $this->lastError, [
+                'user_id' => (int) $userId,
+                'payment_order_id' => (int) $paymentOrderId,
+            ], 'error');
             return false;
+        }
+
+        if ($paymentOrder->status === 'paid') {
+            $this->logPlanFlow('MODEL_ACTIVATE_SKIP', 'Payment order is already marked paid', [
+                'user_id' => (int) $userId,
+                'payment_order_id' => (int) $paymentOrderId,
+                'razorpay_order_id' => (string) ($paymentOrder->razorpay_order_id ?? ''),
+            ]);
+            return true;
         }
 
         $plan = $this->get_checkout_plan((string) $paymentOrder->plan_code);
 
         if (!$plan) {
+            $this->lastError = 'Selected plan is no longer active or missing in plan_catalog: ' . (string) $paymentOrder->plan_code;
+            $this->logPlanFlow('MODEL_ACTIVATE_ERR', $this->lastError, [
+                'user_id' => (int) $userId,
+                'plan_code' => (string) $paymentOrder->plan_code,
+            ], 'error');
             return false;
         }
 
         if (!$this->can_activate_plan($userId)) {
+            $this->lastError = $this->get_plan_change_block_message($userId) ?: 'User already has an active paid subscription.';
+            $this->logPlanFlow('MODEL_ACTIVATE_BLOCKED', $this->lastError, [
+                'user_id' => (int) $userId,
+                'razorpay_order_id' => (string) ($paymentOrder->razorpay_order_id ?? ''),
+            ], 'error');
             return false;
         }
 
@@ -981,32 +1089,20 @@ class Plan_model extends CI_Model
         $startAt = $now;
         $endAt = $this->calculatePlanEndAt($startAt, (int) $plan['duration_days'], (string) $plan['code']);
 
-        $this->db->trans_start();
+        $paymentUpdateData = $this->filterPayloadForTable($this->paymentTable, [
+            'razorpay_payment_id' => (string) ($paymentPayload['razorpay_payment_id'] ?? ''),
+            'razorpay_signature' => (string) ($paymentPayload['razorpay_signature'] ?? ''),
+            'status' => 'paid',
+            'gateway_response' => json_encode($paymentPayload),
+            'updated_at' => $now,
+        ]);
 
-        $this->db
-            ->where('id', (int) $paymentOrder->id)
-            ->update($this->paymentTable, [
-                'razorpay_payment_id' => (string) ($paymentPayload['razorpay_payment_id'] ?? ''),
-                'razorpay_signature' => (string) ($paymentPayload['razorpay_signature'] ?? ''),
-                'status' => 'paid',
-                'gateway_response' => json_encode($paymentPayload),
-                'updated_at' => $now,
-            ]);
-
-        $this->db
-            ->where('user_id', (int) $userId)
-            ->where_in('status', ['active', 'trial'])
-            ->update($this->table, [
-                'status' => 'completed',
-                'updated_at' => $now,
-            ]);
-
-        $this->db->insert($this->table, [
+        $subInsertData = $this->filterPayloadForTable($this->table, [
             'user_id' => (int) $userId,
             'plan_code' => $plan['code'],
             'plan_name' => $plan['name'],
             'duration_days' => (int) $plan['duration_days'],
-            'amount' => (float) $plan['price'],
+            'amount' => (float) ($paymentOrder->amount > 0 ? $paymentOrder->amount : $plan['price']),
             'is_trial' => 0,
             'status' => 'active',
             'start_date' => date('Y-m-d', strtotime($startAt)),
@@ -1017,9 +1113,55 @@ class Plan_model extends CI_Model
             'updated_at' => $now,
         ]);
 
-        $this->db->trans_complete();
+        $prevDebug = $this->db->db_debug;
+        $this->db->db_debug = false;
+        $this->db->trans_start();
 
-        return $this->db->trans_status();
+        $this->db
+            ->where('id', (int) $paymentOrder->id)
+            ->update($this->paymentTable, $paymentUpdateData);
+
+        $this->db
+            ->where('user_id', (int) $userId)
+            ->where_in('status', ['active', 'trial'])
+            ->update($this->table, [
+                'status' => 'completed',
+                'updated_at' => $now,
+            ]);
+
+        $this->db->insert($this->table, $subInsertData);
+        $newSubId = (int) $this->db->insert_id();
+        $dbError = $this->db->error();
+
+        $this->db->trans_complete();
+        $txStatus = $this->db->trans_status();
+        $this->db->db_debug = $prevDebug;
+
+        if (!$txStatus || $newSubId <= 0) {
+            $this->lastError = !empty($dbError['message']) ? (string) $dbError['message'] : 'Database transaction failed during plan activation.';
+            $this->logPlanFlow('MODEL_ACTIVATE_DB_ERR', 'Transaction failed activating plan', [
+                'user_id' => (int) $userId,
+                'payment_order_id' => (int) $paymentOrder->id,
+                'razorpay_order_id' => (string) ($paymentOrder->razorpay_order_id ?? ''),
+                'tx_status' => $txStatus,
+                'new_sub_id' => $newSubId,
+                'db_error' => $dbError,
+            ], 'error');
+            return false;
+        }
+
+        $this->logPlanFlow('MODEL_ACTIVATE_OK', 'Payment marked paid and subscription activated', [
+            'user_id' => (int) $userId,
+            'payment_order_id' => (int) $paymentOrder->id,
+            'subscription_id' => $newSubId,
+            'plan_code' => $plan['code'],
+            'razorpay_order_id' => (string) ($paymentOrder->razorpay_order_id ?? ''),
+            'razorpay_payment_id' => (string) ($paymentPayload['razorpay_payment_id'] ?? ''),
+            'start_at' => $startAt,
+            'end_at' => $endAt,
+        ]);
+
+        return true;
     }
 
     public function activate_plan($userId, $planCode)

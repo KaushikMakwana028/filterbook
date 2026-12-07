@@ -9,6 +9,102 @@ class Auth extends CI_Controller
     private $tokenTtl = 86400;
     private $requestPayloadCache = null;
     private $customerMobileIndexChecked = false;
+    private $userDevicesFieldsCache = null;
+    private $tableColumnCache = [];
+
+    private function writeFlowLog($channel, $filePrefix, $stage, $message, $context = [], $level = 'info')
+    {
+        $stage = strtoupper(trim((string) $stage));
+        $line = '[' . date('Y-m-d H:i:s') . '] [' . $stage . '] ' . $message;
+
+        if (!empty($context) && is_array($context)) {
+            $encoded = json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($encoded !== false) {
+                $line .= ' | ' . $encoded;
+            }
+        }
+
+        log_message($level === 'error' ? 'error' : 'info', '[' . $channel . '] [' . $stage . '] ' . $message);
+
+        try {
+            $logDir = APPPATH . 'logs/';
+            if (!is_dir($logDir)) {
+                @mkdir($logDir, 0755, true);
+            }
+            $logFile = $logDir . $filePrefix . '-' . date('Y-m-d') . '.php';
+            $prefix = !file_exists($logFile)
+                ? "<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>\n\n"
+                : '';
+            @file_put_contents($logFile, $prefix . $line . "\n", FILE_APPEND | LOCK_EX);
+        } catch (\Throwable $e) {
+            log_message('error', 'Failed to write ' . $filePrefix . ' log: ' . $e->getMessage());
+        }
+    }
+
+    private function writeNotificationLog($stage, $message, $context = [], $level = 'info')
+    {
+        $this->writeFlowLog('NOTIF_FLOW', 'notification_flow', $stage, $message, $context, $level);
+    }
+
+    private function writePlanFlowLog($stage, $message, $context = [], $level = 'info')
+    {
+        $this->writeFlowLog('PLAN_FLOW', 'plan_payment_flow', $stage, $message, $context, $level);
+    }
+
+    private function tableHasColumnCached($table, $column)
+    {
+        $table = (string) $table;
+        $column = strtolower((string) $column);
+        if (!isset($this->tableColumnCache[$table])) {
+            $this->tableColumnCache[$table] = [];
+            $prevDbDebug = $this->db->db_debug;
+            $this->db->db_debug = false;
+            try {
+                if ($this->db->table_exists($table)) {
+                    foreach ($this->db->list_fields($table) as $field) {
+                        $this->tableColumnCache[$table][strtolower((string) $field)] = true;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $this->writeNotificationLog('SCHEMA_ERR', 'Failed to inspect columns for table ' . $table, ['error' => $e->getMessage()], 'error');
+            } finally {
+                $this->db->db_debug = $prevDbDebug;
+            }
+        }
+        return isset($this->tableColumnCache[$table][$column]);
+    }
+
+    private function filterUserDevicesPayload(array $data)
+    {
+        if ($this->userDevicesFieldsCache === null) {
+            $this->userDevicesFieldsCache = [];
+            $prevDbDebug = $this->db->db_debug;
+            $this->db->db_debug = false;
+            try {
+                if ($this->db->table_exists('user_devices')) {
+                    foreach ($this->db->list_fields('user_devices') as $field) {
+                        $this->userDevicesFieldsCache[strtolower((string) $field)] = true;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $this->writeNotificationLog('TOKEN_SCHEMA_ERR', 'Failed to list user_devices columns', ['error' => $e->getMessage()], 'error');
+            } finally {
+                $this->db->db_debug = $prevDbDebug;
+            }
+        }
+
+        if (empty($this->userDevicesFieldsCache)) {
+            return $data;
+        }
+
+        $filtered = [];
+        foreach ($data as $key => $val) {
+            if (isset($this->userDevicesFieldsCache[strtolower((string) $key)])) {
+                $filtered[$key] = $val;
+            }
+        }
+        return $filtered;
+    }
 
     public function __construct()
     {
@@ -343,7 +439,88 @@ class Auth extends CI_Controller
             ];
         }
 
+        $methodName = strtolower((string) $this->router->fetch_method());
+        $planExemptMethods = [
+            'me',
+            'logout',
+            'get_profile',
+            'profile_details',
+            'delete_account',
+            'get_plans',
+            'buy_plan',
+            'verify_payment',
+            'sync_payment',
+            'payment_failed',
+            'check_plan',
+            'save_plan',
+            'save_device_token',
+            'get_notification',
+            'read_notification',
+            'read_all_notifications',
+            'delete_notification',
+            'test_notification',
+            'check_push_receipts',
+            'notification_diagnostics',
+        ];
+        if (!in_array($methodName, $planExemptMethods, true)) {
+            $planError = $this->ensureActiveSubscriptionOrRespond((int) $user->id);
+            if ($planError !== null) {
+                return [null, null, $planError];
+            }
+        }
+
         return [$user, $payload, null];
+    }
+
+    private function ensureActiveSubscriptionOrRespond($userId)
+    {
+        $userId = (int) $userId;
+        $summary = $this->Plan_model->get_plan_summary($userId);
+
+        if ($summary && !empty($summary['is_expired'])) {
+            // If user just paid on low-RAM phone and returned without verify_payment finishing, reconcile once
+            $reconcile = $this->reconcileUserPendingPlanPayments($userId);
+            if (!empty($reconcile['activated'])) {
+                $summary = $this->Plan_model->get_plan_summary($userId);
+            }
+        }
+
+        if ($summary && !empty($summary['is_expired'])) {
+            $planPayload = $this->buildPlanSummaryPayload($summary);
+            return $this->respond([
+                'code'         => 403,
+                'status'       => false,
+                'plan_expired' => true,
+                'action'       => 'buy_plan',
+                'message'      => !empty($summary['message'])
+                    ? (string) $summary['message']
+                    : 'Your plan has expired. Please purchase a plan to continue.',
+                'plan_status'  => $planPayload,
+            ], 403);
+        }
+
+        return null;
+    }
+
+    private function attachPlanSummaryToUserPayload(array $userPayload, $userId)
+    {
+        if (isset($userPayload['subscription'])) {
+            unset($userPayload['subscription']);
+        }
+        $planSummary = $this->getPlanStatusPayload((int) $userId);
+        $planExpired = !empty($planSummary['is_expired']);
+        $userPayload['has_plan']     = $planSummary ? !$planExpired : false;
+        $userPayload['plan_expired'] = $planExpired;
+        $userPayload['plan_details'] = [
+            'plan_name'  => (string) ($planSummary['plan_name'] ?? ''),
+            'start_date' => (string) ($planSummary['start_date'] ?? ''),
+            'end_date'   => (string) ($planSummary['end_date'] ?? ''),
+            'is_expired' => $planExpired,
+            'is_trial'   => !empty($planSummary['is_trial']),
+            'days_left'  => (int) ($planSummary['days_left'] ?? 0),
+        ];
+        $userPayload['plan_status']  = $planSummary;
+        return $userPayload;
     }
 
     private function findUserForLogin($identifier)
@@ -863,11 +1040,12 @@ class Auth extends CI_Controller
     private function replaceServiceSchedule($orderId, $customerId, $startServiceDate, $serviceInterval, $totalServices)
     {
         $this->db->where('order_id', (int) $orderId)->delete('service_log');
+        $hasNotifyToday = $this->tableHasColumnCached('service_log', 'notify_today');
+        $hasNotifyTomorrow = $this->tableHasColumnCached('service_log', 'notify_tomorrow');
 
         for ($i = 1; $i <= $totalServices; $i++) {
             $serviceDate = $this->addMonthsClamped($startServiceDate, $serviceInterval * ($i - 1));
-
-            $this->db->insert('service_log', [
+            $row = [
                 'order_id' => (int) $orderId,
                 'customer_id' => (int) $customerId,
                 'service_number' => $i,
@@ -877,7 +1055,14 @@ class Auth extends CI_Controller
                 'service_date' => $serviceDate,
                 'created_at' => date('Y-m-d H:i:s'),
                 'update_at' => date('Y-m-d'),
-            ]);
+            ];
+            if ($hasNotifyToday) {
+                $row['notify_today'] = 0;
+            }
+            if ($hasNotifyTomorrow) {
+                $row['notify_tomorrow'] = 0;
+            }
+            $this->db->insert('service_log', $row);
         }
     }
 
@@ -1543,14 +1728,7 @@ class Auth extends CI_Controller
             $this->save_login_device_token((int) $user->id);
         }
 
-        $userPayload = $this->buildUserPayload($user);
-
-        $userPayload['has_plan'] = true;
-        $userPayload['plan_details'] = [
-            'plan_name' => 'Free Trial',
-            'start_date' => $start_date,
-            'end_date' => $end_date
-        ];
+        $userPayload = $this->attachPlanSummaryToUserPayload($this->buildUserPayload($user), (int) $user->id);
 
         return $this->output
             ->set_status_header(200)
@@ -1796,46 +1974,7 @@ class Auth extends CI_Controller
         // =========================
         // BUILD USER PAYLOAD
         // =========================
-        $userPayload = $this->buildUserPayload($user);
-
-        if (isset($userPayload['subscription'])) {
-            unset($userPayload['subscription']);
-        }
-
-        $userPayload['has_plan'] = true;
-        $userPayload['plan_details'] = [
-            'plan_name' => 'Unlimited',
-            'start_date' => date('Y-01-01'),
-            'end_date' => date('Y-12-31'),
-        ];
-
-        /*
-// =========================
-// ACTIVE/TRIAL PLAN CHECK
-// =========================
-$plan = $this->db
-    ->from('user_subscriptions')
-    ->where('user_id', (int)$user->id)
-    ->group_start()
-        ->where('status', 'active')
-        ->or_where('status', 'trial')
-    ->group_end()
-    ->where('end_date >=', date('Y-m-d'))
-    ->order_by('id', 'DESC')
-    ->get()
-    ->row();
-
-if ($plan) {
-
-    $userPayload['has_plan'] = true;
-
-    $userPayload['plan_details'] = [
-        'plan_name' => (string)$plan->plan_name,
-        'start_date' => (string)$plan->start_date,
-        'end_date' => (string)$plan->end_date,
-    ];
-}
-*/
+        $userPayload = $this->attachPlanSummaryToUserPayload($this->buildUserPayload($user), (int) $user->id);
 
         // =========================
         // SUCCESS RESPONSE
@@ -1932,50 +2071,7 @@ if ($plan) {
         }
 
         // ✅ User Payload
-        $userPayload = $this->buildUserPayload($user);
-
-        // ✅ Remove old subscription object if exists
-        if (isset($userPayload['subscription'])) {
-            unset($userPayload['subscription']);
-        }
-
-        $userPayload['has_plan'] = true;
-        $userPayload['plan_details'] = [
-            'plan_name' => 'Unlimited',
-            'start_date' => date('Y-01-01'),
-            'end_date' => date('Y-12-31'),
-        ];
-
-        /*
-    // ✅ Default plan status
-    $userPayload['has_plan'] = false;
-    $userPayload['plan_details'] = null;
-
-    // ✅ Get active/trial plan
-    $plan = $this->db
-    ->from('user_subscriptions')
-    ->where('user_id', (int)$user->id)
-    ->group_start()
-        ->where('status', 'active')
-        ->or_where('status', 'trial')
-    ->group_end()
-    ->where('end_date >=', date('Y-m-d'))
-    ->order_by('id', 'DESC')
-    ->get()
-    ->row();
-
-    // ✅ If plan exists
-    if ($plan) {
-
-        $userPayload['has_plan'] = true;
-
-        $userPayload['plan_details'] = [
-            'plan_name' => (string) $plan->plan_name,
-            'start_date'  => (string) $plan->start_date,
-            'end_date'  => (string) $plan->end_date,
-        ];
-    }
-    */
+        $userPayload = $this->attachPlanSummaryToUserPayload($this->buildUserPayload($user), (int) $user->id);
 
         // ✅ Final response
         return $this->output
@@ -3562,21 +3658,43 @@ if ($plan) {
             ]);
             if ($notifInserted) {
                 $notificationId = (int) $this->db->insert_id();
+                $this->writeNotificationLog('COMPLAINT_DB_OK', 'Complaint notification saved in DB', [
+                    'store_id' => $store_id,
+                    'complaint_id' => $complaintId,
+                    'notification_id' => $notificationId,
+                ]);
             } else {
-                log_message('error', 'Complaint notification insert failed for complaint_id ' . $complaintId . ', store_id ' . $store_id);
+                $dbErr = $this->db->error();
+                $this->writeNotificationLog('COMPLAINT_DB_ERR', 'Complaint notification DB insert failed', [
+                    'store_id' => $store_id,
+                    'complaint_id' => $complaintId,
+                    'db_error' => $dbErr['message'] ?? 'unknown',
+                ], 'error');
             }
             $this->db->db_debug = $prevDbDebug;
 
-            $this->send_expo_push($store_id, $notifTitle, $notifMessage, [
+            $pushResult = $this->send_expo_push($store_id, $notifTitle, $notifMessage, [
                 'type'            => 'complaint',
                 'complaint_id'    => $complaintId,
                 'notification_id' => $notificationId,
+            ]);
+            $this->writeNotificationLog('COMPLAINT_PUSH_DONE', 'Complaint push dispatch finished', [
+                'store_id' => $store_id,
+                'complaint_id' => $complaintId,
+                'notification_id' => $notificationId,
+                'push_sent' => is_array($pushResult) ? ($pushResult['sent_count'] ?? 0) : 0,
+                'push_failed' => is_array($pushResult) ? ($pushResult['failed_count'] ?? 0) : 0,
+                'no_tokens' => $pushResult === false,
             ]);
         } catch (\Throwable $e) {
             if (isset($prevDbDebug)) {
                 $this->db->db_debug = $prevDbDebug;
             }
-            log_message('error', 'Complaint push notification error for complaint_id ' . $complaintId . ': ' . $e->getMessage());
+            $this->writeNotificationLog('COMPLAINT_ERR', 'Complaint push notification exception', [
+                'store_id' => $store_id,
+                'complaint_id' => $complaintId,
+                'error' => $e->getMessage(),
+            ], 'error');
         }
 
         $complaint = $this->getComplaintById($complaintId, $store_id);
@@ -4748,6 +4866,7 @@ if ($plan) {
     public function service_notification_cron()
     {
         header('Content-Type: application/json');
+        $this->writeNotificationLog('CRON_HTTP', 'service_notification_cron triggered', ['ip' => $this->input->ip_address()]);
         $summary = $this->run_service_notification_cron();
 
         return $this->output
@@ -4764,6 +4883,7 @@ if ($plan) {
     public function amc_notification_cron()
     {
         header('Content-Type: application/json');
+        $this->writeNotificationLog('CRON_HTTP', 'amc_notification_cron triggered', ['ip' => $this->input->ip_address()]);
         $summary = $this->run_amc_notification_cron();
 
         return $this->output
@@ -4777,15 +4897,11 @@ if ($plan) {
             ]));
     }
 
-    public function daily_notification_cron()
+    public function plan_notification_cron()
     {
         header('Content-Type: application/json');
-        $summary = [
-            'date'    => date('Y-m-d'),
-            'service' => $this->run_service_notification_cron(),
-            'emi'     => $this->run_emi_notification_cron(),
-            'amc'     => $this->run_amc_notification_cron(),
-        ];
+        $this->writeNotificationLog('CRON_HTTP', 'plan_notification_cron triggered', ['ip' => $this->input->ip_address()]);
+        $summary = $this->run_plan_expiry_notification_cron();
 
         return $this->output
             ->set_status_header(200)
@@ -4793,7 +4909,33 @@ if ($plan) {
             ->set_output(json_encode([
                 'status'  => true,
                 'code'    => 200,
-                'message' => 'Daily Service, EMI and AMC notifications processed successfully.',
+                'message' => 'Plan expiry notifications processed successfully.',
+                'data'    => $summary,
+            ]));
+    }
+
+    public function daily_notification_cron()
+    {
+        header('Content-Type: application/json');
+        $this->writeNotificationLog('CRON_HTTP', 'daily_notification_cron triggered', ['ip' => $this->input->ip_address()]);
+
+        $summary = [
+            'date'    => date('Y-m-d'),
+            'service' => $this->run_service_notification_cron(),
+            'emi'     => $this->run_emi_notification_cron(),
+            'amc'     => $this->run_amc_notification_cron(),
+            'plan'    => $this->run_plan_expiry_notification_cron(),
+        ];
+
+        $this->writeNotificationLog('CRON_DAILY_DONE', 'daily_notification_cron finished', $summary);
+
+        return $this->output
+            ->set_status_header(200)
+            ->set_content_type('application/json')
+            ->set_output(json_encode([
+                'status'  => true,
+                'code'    => 200,
+                'message' => 'Daily Service, EMI, AMC and Plan notifications processed successfully.',
                 'data'    => $summary,
             ]));
     }
@@ -5412,6 +5554,7 @@ if ($plan) {
     public function emi_notification_cron()
     {
         header('Content-Type: application/json');
+        $this->writeNotificationLog('CRON_HTTP', 'emi_notification_cron triggered', ['ip' => $this->input->ip_address()]);
         $summary = $this->run_emi_notification_cron();
 
         return $this->output
@@ -6040,12 +6183,14 @@ if ($plan) {
                 ->where('status', 0)
                 ->delete('service_log');
 
+            $hasServiceNotifyToday = $this->tableHasColumnCached('service_log', 'notify_today');
+            $hasServiceNotifyTomorrow = $this->tableHasColumnCached('service_log', 'notify_tomorrow');
             for ($i = 1; $i <= $totalServices; $i++) {
                 if (in_array($i, $completedNumbers, true)) {
                     continue;
                 }
                 $serviceDate = $this->addMonthsClamped($startServiceDate, $serviceInterval * ($i - 1));
-                $this->db->insert('service_log', [
+                $serviceRow = [
                     'order_id' => $orderId,
                     'customer_id' => (int) $order->customer_id,
                     'service_number' => $i,
@@ -6055,7 +6200,14 @@ if ($plan) {
                     'service_date' => $serviceDate,
                     'created_at' => date('Y-m-d H:i:s'),
                     'update_at' => date('Y-m-d'),
-                ]);
+                ];
+                if ($hasServiceNotifyToday) {
+                    $serviceRow['notify_today'] = 0;
+                }
+                if ($hasServiceNotifyTomorrow) {
+                    $serviceRow['notify_tomorrow'] = 0;
+                }
+                $this->db->insert('service_log', $serviceRow);
             }
         }
 
@@ -6088,11 +6240,13 @@ if ($plan) {
                     ->where('status', 0)
                     ->delete('emi_logs');
 
+                $hasEmiNotifyToday = $this->tableHasColumnCached('emi_logs', 'notify_today');
+                $hasEmiNotifyTomorrow = $this->tableHasColumnCached('emi_logs', 'notify_tomorrow');
                 for ($i = 1; $i <= $emiMonths; $i++) {
                     if (in_array($i, $paidNumbers, true)) {
                         continue;
                     }
-                    $this->db->insert('emi_logs', [
+                    $emiRow = [
                         'order_id' => $orderId,
                         'customer_id' => (int) $order->customer_id,
                         'emi_number' => $i,
@@ -6101,7 +6255,14 @@ if ($plan) {
                         'emi_date' => $this->addMonthsClamped($emiDate, $i - 1),
                         'created_at' => date('Y-m-d H:i:s'),
                         'update_at' => date('Y-m-d'),
-                    ]);
+                    ];
+                    if ($hasEmiNotifyToday) {
+                        $emiRow['notify_today'] = 0;
+                    }
+                    if ($hasEmiNotifyTomorrow) {
+                        $emiRow['notify_tomorrow'] = 0;
+                    }
+                    $this->db->insert('emi_logs', $emiRow);
                 }
             }
         }
@@ -6341,10 +6502,11 @@ if ($plan) {
         // ── Service log ───────────────────────────────────────────────
         // Service 1 = start_service_date
         // Service N = start_service_date + (service_interval * (N-1)) months
+        $hasServiceNotifyToday = $this->tableHasColumnCached('service_log', 'notify_today');
+        $hasServiceNotifyTomorrow = $this->tableHasColumnCached('service_log', 'notify_tomorrow');
         for ($i = 1; $i <= $totalServices; $i++) {
             $serviceDate = $this->addMonthsClamped($startServiceDate, $serviceInterval * ($i - 1));
-
-            $this->db->insert('service_log', [
+            $serviceRow = [
                 'order_id'        => $orderId,
                 'customer_id'     => $customerId,
                 'service_number'  => $i,
@@ -6354,13 +6516,22 @@ if ($plan) {
                 'service_date'    => $serviceDate,
                 'created_at'      => date('Y-m-d H:i:s'),
                 'update_at'       => date('Y-m-d'),
-            ]);
+            ];
+            if ($hasServiceNotifyToday) {
+                $serviceRow['notify_today'] = 0;
+            }
+            if ($hasServiceNotifyTomorrow) {
+                $serviceRow['notify_tomorrow'] = 0;
+            }
+            $this->db->insert('service_log', $serviceRow);
         }
 
         // ── EMI log ───────────────────────────────────────────────────
         if ($paymentType === 1) {
+            $hasEmiNotifyToday = $this->tableHasColumnCached('emi_logs', 'notify_today');
+            $hasEmiNotifyTomorrow = $this->tableHasColumnCached('emi_logs', 'notify_tomorrow');
             for ($i = 1; $i <= $emiMonths; $i++) {
-                $this->db->insert('emi_logs', [
+                $emiRow = [
                     'order_id'        => $orderId,
                     'customer_id'     => $customerId,
                     'emi_number'      => $i,
@@ -6369,7 +6540,14 @@ if ($plan) {
                     'emi_date'        => $this->addMonthsClamped($emiDate, $i - 1),
                     'created_at'      => date('Y-m-d H:i:s'),
                     'update_at'       => date('Y-m-d'),
-                ]);
+                ];
+                if ($hasEmiNotifyToday) {
+                    $emiRow['notify_today'] = 0;
+                }
+                if ($hasEmiNotifyTomorrow) {
+                    $emiRow['notify_tomorrow'] = 0;
+                }
+                $this->db->insert('emi_logs', $emiRow);
             }
         }
 
@@ -6973,6 +7151,195 @@ if ($plan) {
         */
     }
 
+    private function fetchRazorpayCapturedPaymentForOrder($razorpayOrderId, $preferredPaymentId = '')
+    {
+        $razorpayOrderId = trim((string) $razorpayOrderId);
+        $preferredPaymentId = trim((string) $preferredPaymentId);
+        $keyId = trim((string) $this->config->item('razorpay_key_id'));
+        $keySecret = trim((string) $this->config->item('razorpay_key_secret'));
+
+        if ($razorpayOrderId === '' || $keyId === '' || $keySecret === '') {
+            return null;
+        }
+
+        $ch = curl_init('https://api.razorpay.com/v1/orders/' . rawurlencode($razorpayOrderId) . '/payments');
+        if ($ch === false) {
+            return null;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER     => ['Accept: application/json'],
+            CURLOPT_USERPWD        => $keyId . ':' . $keySecret,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT        => 20,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($curlError !== '' || $response === false) {
+            $this->writePlanFlowLog('RZP_PAYMENTS_CURL_ERR', 'Razorpay order payments fetch failed', [
+                'razorpay_order_id' => $razorpayOrderId,
+                'error' => $curlError,
+            ], 'error');
+            return null;
+        }
+
+        $decoded = json_decode($response, true);
+        if ($httpCode !== 200 || !is_array($decoded)) {
+            $this->writePlanFlowLog('RZP_PAYMENTS_HTTP_ERR', 'Unexpected Razorpay order payments response', [
+                'razorpay_order_id' => $razorpayOrderId,
+                'http_code' => $httpCode,
+                'response' => substr((string) $response, 0, 500),
+            ], 'error');
+            return null;
+        }
+
+        $items = isset($decoded['items']) && is_array($decoded['items']) ? $decoded['items'] : [];
+        $acceptedTicketIds = [];
+        foreach ($ticketSummaries as $t) {
+            if (($t['status'] ?? '') === 'ok' && !empty($t['id'])) {
+                $acceptedTicketIds[] = (string) $t['id'];
+            }
+        }
+        if (!empty($acceptedTicketIds)) {
+            try {
+                $ticketCacheFile = APPPATH . 'logs/recent_push_tickets.json';
+                $cacheMap = [];
+                if (file_exists($ticketCacheFile)) {
+                    $existingRaw = @file_get_contents($ticketCacheFile);
+                    $decodedCache = is_string($existingRaw) ? json_decode($existingRaw, true) : null;
+                    if (is_array($decodedCache)) {
+                        $cacheMap = $decodedCache;
+                    }
+                }
+                $existingStoreTickets = isset($cacheMap[(string) $storeId]) && is_array($cacheMap[(string) $storeId])
+                    ? $cacheMap[(string) $storeId]
+                    : [];
+                $merged = array_values(array_unique(array_merge($acceptedTicketIds, $existingStoreTickets)));
+                $cacheMap[(string) $storeId] = array_slice($merged, 0, 10);
+                @file_put_contents($ticketCacheFile, json_encode($cacheMap), LOCK_EX);
+            } catch (\Throwable $e) {
+                // Non-fatal ticket cache write
+            }
+        }
+
+        $summary = [];
+        $capturedMatch = null;
+        $firstCaptured = null;
+
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $payId = trim((string) ($item['id'] ?? ''));
+            $payStatus = strtolower(trim((string) ($item['status'] ?? '')));
+            $summary[] = [
+                'id' => $payId,
+                'status' => $payStatus,
+                'method' => (string) ($item['method'] ?? ''),
+                'amount' => $item['amount'] ?? null,
+            ];
+            if ($payStatus === 'captured') {
+                if ($firstCaptured === null) {
+                    $firstCaptured = $item;
+                }
+                if ($preferredPaymentId !== '' && $payId === $preferredPaymentId) {
+                    $capturedMatch = $item;
+                }
+            }
+        }
+
+        $this->writePlanFlowLog('RZP_PAYMENTS_INSPECT', 'Checked Razorpay payments for order', [
+            'razorpay_order_id' => $razorpayOrderId,
+            'count' => count($items),
+            'payments' => $summary,
+        ]);
+
+        return $capturedMatch ?: $firstCaptured;
+    }
+
+    private function reconcileUserPendingPlanPayments($userId, $specificOrderId = '', $preferredPaymentId = '')
+    {
+        $userId = (int) $userId;
+        $specificOrderId = trim((string) $specificOrderId);
+        $orders = [];
+
+        if ($specificOrderId !== '') {
+            $order = $this->Plan_model->get_payment_order($userId, $specificOrderId);
+            if ($order) {
+                $orders[] = $order;
+            }
+        } else {
+            $orders = $this->Plan_model->get_recent_pending_payment_orders($userId, 24, 3);
+        }
+
+        $result = [
+            'activated' => false,
+            'already_paid' => false,
+            'error' => '',
+            'order_id' => '',
+            'payment_id' => '',
+        ];
+
+        foreach ($orders as $order) {
+            $orderId = trim((string) ($order->razorpay_order_id ?? ''));
+            if ($orderId === '') {
+                continue;
+            }
+            if ((string) ($order->status ?? '') === 'paid') {
+                $result['already_paid'] = true;
+                $result['order_id'] = $orderId;
+                continue;
+            }
+
+            $capturedPayment = $this->fetchRazorpayCapturedPaymentForOrder($orderId, $preferredPaymentId);
+            if (!$capturedPayment || empty($capturedPayment['id'])) {
+                continue;
+            }
+
+            $capturedPaymentId = (string) $capturedPayment['id'];
+            $saved = $this->Plan_model->complete_payment_and_activate_plan(
+                $userId,
+                (int) $order->id,
+                [
+                    'razorpay_payment_id' => $capturedPaymentId,
+                    'razorpay_order_id' => $orderId,
+                    'razorpay_signature' => 'verified_via_razorpay_api',
+                    'razorpay_payment_snapshot' => $capturedPayment,
+                    'source' => 'server_reconcile',
+                ]
+            );
+
+            if ($saved) {
+                $this->writePlanFlowLog('RECONCILE_ACTIVATED', 'Recovered captured Razorpay payment and activated plan', [
+                    'user_id' => $userId,
+                    'razorpay_order_id' => $orderId,
+                    'razorpay_payment_id' => $capturedPaymentId,
+                ]);
+                $result['activated'] = true;
+                $result['order_id'] = $orderId;
+                $result['payment_id'] = $capturedPaymentId;
+                return $result;
+            }
+
+            $result['error'] = $this->Plan_model->get_last_error();
+            $this->writePlanFlowLog('RECONCILE_ACTIVATE_ERR', 'Captured payment found on Razorpay but activation failed', [
+                'user_id' => $userId,
+                'razorpay_order_id' => $orderId,
+                'razorpay_payment_id' => $capturedPaymentId,
+                'error' => $result['error'],
+            ], 'error');
+        }
+
+        return $result;
+    }
+
     public function get_plans()
     {
         $methodError = $this->ensureMethod('GET');
@@ -6986,6 +7353,7 @@ if ($plan) {
         }
 
         $userId  = (int) $user->id;
+        $this->reconcileUserPendingPlanPayments($userId);
         $catalog = $this->Plan_model->get_plan_catalog();
         $plans   = [];
 
@@ -7050,6 +7418,7 @@ if ($plan) {
         $currency  = trim((string) ($this->config->item('razorpay_currency') ?: 'INR'));
 
         if ($keyId === '' || $keySecret === '') {
+            $this->writePlanFlowLog('BUY_CONFIG_ERR', 'Razorpay keys missing', ['user_id' => $userId], 'error');
             return $this->respond([
                 'code'    => 500,
                 'status'  => false,
@@ -7059,6 +7428,10 @@ if ($plan) {
 
         if (!$this->Plan_model->can_activate_plan($userId)) {
             $blockMessage = $this->Plan_model->get_plan_change_block_message($userId);
+            $this->writePlanFlowLog('BUY_BLOCKED', 'User already has active paid plan', [
+                'user_id' => $userId,
+                'message' => $blockMessage,
+            ]);
             return $this->respond([
                 'code'    => 422,
                 'status'  => false,
@@ -7071,6 +7444,10 @@ if ($plan) {
         $plan     = $this->Plan_model->get_checkout_plan($planCode);
 
         if (!$plan) {
+            $this->writePlanFlowLog('BUY_INVALID_PLAN', 'Invalid plan code requested', [
+                'user_id' => $userId,
+                'plan_code' => $planCode,
+            ], 'error');
             return $this->respond([
                 'code'    => 400,
                 'status'  => false,
@@ -7102,6 +7479,13 @@ if ($plan) {
             ],
         ];
 
+        $this->writePlanFlowLog('BUY_RZP_REQ', 'Creating Razorpay order', [
+            'user_id' => $userId,
+            'plan_code' => (string) $plan['code'],
+            'amount_inr' => $displayAmount,
+            'receipt' => $receipt,
+        ]);
+
         $ch = curl_init('https://api.razorpay.com/v1/orders');
         if ($ch === false) {
             return $this->respond([
@@ -7129,7 +7513,10 @@ if ($plan) {
         curl_close($ch);
 
         if ($curlError !== '' || $response === false) {
-            log_message('error', 'Razorpay order cURL error (user_id ' . $userId . '): ' . $curlError);
+            $this->writePlanFlowLog('BUY_RZP_CURL_ERR', 'Razorpay order cURL error', [
+                'user_id' => $userId,
+                'error' => $curlError,
+            ], 'error');
             return $this->respond([
                 'code'    => 502,
                 'status'  => false,
@@ -7142,7 +7529,11 @@ if ($plan) {
             $errMsg = is_array($responseData) && !empty($responseData['error']['description'])
                 ? (string) $responseData['error']['description']
                 : 'Razorpay order creation failed.';
-            log_message('error', 'Razorpay order error (HTTP ' . $httpCode . '): ' . $errMsg);
+            $this->writePlanFlowLog('BUY_RZP_HTTP_ERR', 'Razorpay order API failed', [
+                'user_id' => $userId,
+                'http_code' => $httpCode,
+                'error' => $errMsg,
+            ], 'error');
             return $this->respond([
                 'code'    => 502,
                 'status'  => false,
@@ -7155,12 +7546,25 @@ if ($plan) {
         $paymentOrder         = $this->Plan_model->create_payment_order($userId, $payablePlan, $responseData);
 
         if (!$paymentOrder) {
+            $this->writePlanFlowLog('BUY_DB_ERR', 'Failed to persist payment order in DB', [
+                'user_id' => $userId,
+                'razorpay_order_id' => (string) $responseData['id'],
+                'model_error' => $this->Plan_model->get_last_error(),
+            ], 'error');
             return $this->respond([
                 'code'    => 500,
                 'status'  => false,
                 'message' => 'Failed to save payment order.',
             ], 500);
         }
+
+        $this->writePlanFlowLog('BUY_OK', 'Razorpay order created and saved', [
+            'user_id' => $userId,
+            'payment_order_db_id' => (int) $paymentOrder->id,
+            'razorpay_order_id' => (string) $responseData['id'],
+            'plan_code' => (string) $plan['code'],
+            'amount' => $displayAmount,
+        ]);
 
         return $this->respond([
             'code'    => 200,
@@ -7211,7 +7615,19 @@ if ($plan) {
         $razorpayOrderId   = trim((string) ($input['razorpay_order_id'] ?? ''));
         $razorpaySignature = trim((string) ($input['razorpay_signature'] ?? ''));
 
-        if ($keySecret === '' || $razorpayPaymentId === '' || $razorpayOrderId === '' || $razorpaySignature === '') {
+        $this->writePlanFlowLog('VERIFY_REQ', 'Received verify_payment request', [
+            'user_id' => $userId,
+            'razorpay_order_id' => $razorpayOrderId,
+            'razorpay_payment_id' => $razorpayPaymentId,
+            'has_signature' => $razorpaySignature !== '',
+        ]);
+
+        if ($keySecret === '' || $razorpayOrderId === '') {
+            $this->writePlanFlowLog('VERIFY_MISSING_ERR', 'Missing secret or order_id', [
+                'user_id' => $userId,
+                'has_secret' => $keySecret !== '',
+                'razorpay_order_id' => $razorpayOrderId,
+            ], 'error');
             return $this->respond([
                 'code'    => 400,
                 'status'  => false,
@@ -7221,6 +7637,10 @@ if ($plan) {
 
         $paymentOrder = $this->Plan_model->get_payment_order($userId, $razorpayOrderId);
         if (!$paymentOrder) {
+            $this->writePlanFlowLog('VERIFY_ORDER_404', 'Payment order not found in DB for user', [
+                'user_id' => $userId,
+                'razorpay_order_id' => $razorpayOrderId,
+            ], 'error');
             return $this->respond([
                 'code'    => 404,
                 'status'  => false,
@@ -7228,22 +7648,53 @@ if ($plan) {
             ], 404);
         }
 
-        $generatedSignature = hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, $keySecret);
-        if (!hash_equals($generatedSignature, $razorpaySignature)) {
-            if ($paymentOrder->status !== 'paid') {
-                $this->Plan_model->mark_payment_failed((int) $paymentOrder->id, [
-                    'razorpay_payment_id' => $razorpayPaymentId,
-                    'razorpay_order_id'   => $razorpayOrderId,
-                    'razorpay_signature'  => $razorpaySignature,
-                    'reason'              => 'signature_mismatch',
-                ]);
-            }
+        $verifiedViaApi = false;
+        $capturedPayment = null;
 
-            return $this->respond([
-                'code'    => 400,
-                'status'  => false,
-                'message' => 'Payment signature verification failed.',
-            ], 400);
+        if ($razorpayPaymentId !== '' && $razorpaySignature !== '') {
+            $generatedSignature = hash_hmac('sha256', $razorpayOrderId . '|' . $razorpayPaymentId, $keySecret);
+            if (!hash_equals($generatedSignature, $razorpaySignature)) {
+                $this->writePlanFlowLog('VERIFY_SIG_MISMATCH', 'HMAC signature mismatch; checking Razorpay API', [
+                    'user_id' => $userId,
+                    'razorpay_order_id' => $razorpayOrderId,
+                    'razorpay_payment_id' => $razorpayPaymentId,
+                ], 'error');
+
+                $capturedPayment = $this->fetchRazorpayCapturedPaymentForOrder($razorpayOrderId, $razorpayPaymentId);
+                if (!$capturedPayment || (string) ($capturedPayment['id'] ?? '') !== $razorpayPaymentId) {
+                    if ($paymentOrder->status !== 'paid') {
+                        $this->Plan_model->mark_payment_failed((int) $paymentOrder->id, [
+                            'razorpay_payment_id' => $razorpayPaymentId,
+                            'razorpay_order_id'   => $razorpayOrderId,
+                            'razorpay_signature'  => $razorpaySignature,
+                            'reason'              => 'signature_mismatch',
+                        ]);
+                    }
+                    return $this->respond([
+                        'code'    => 400,
+                        'status'  => false,
+                        'message' => 'Payment signature verification failed.',
+                    ], 400);
+                }
+                $verifiedViaApi = true;
+            }
+        } else {
+            $capturedPayment = $this->fetchRazorpayCapturedPaymentForOrder($razorpayOrderId, $razorpayPaymentId);
+            if (!$capturedPayment || empty($capturedPayment['id'])) {
+                $this->writePlanFlowLog('VERIFY_INCOMPLETE_ERR', 'Payment details incomplete and no captured payment on Razorpay', [
+                    'user_id' => $userId,
+                    'razorpay_order_id' => $razorpayOrderId,
+                    'razorpay_payment_id' => $razorpayPaymentId,
+                ], 'error');
+                return $this->respond([
+                    'code'    => 400,
+                    'status'  => false,
+                    'message' => 'Missing required Razorpay payment details.',
+                ], 400);
+            }
+            $razorpayPaymentId = (string) $capturedPayment['id'];
+            $razorpaySignature = 'verified_via_razorpay_api';
+            $verifiedViaApi = true;
         }
 
         if ($paymentOrder->status !== 'paid') {
@@ -7254,19 +7705,34 @@ if ($plan) {
                     'razorpay_payment_id' => $razorpayPaymentId,
                     'razorpay_order_id'   => $razorpayOrderId,
                     'razorpay_signature'  => $razorpaySignature,
+                    'verified_via_api'    => $verifiedViaApi,
+                    'razorpay_snapshot'   => $capturedPayment,
                 ]
             );
 
             if (!$saved) {
+                $modelErr = $this->Plan_model->get_last_error();
+                $this->writePlanFlowLog('VERIFY_ACTIVATE_ERR', 'Payment verified but DB activation failed', [
+                    'user_id' => $userId,
+                    'razorpay_order_id' => $razorpayOrderId,
+                    'razorpay_payment_id' => $razorpayPaymentId,
+                    'error' => $modelErr,
+                ], 'error');
                 return $this->respond([
                     'code'    => 500,
                     'status'  => false,
-                    'message' => 'Payment received, but plan activation failed.',
+                    'message' => $modelErr !== '' ? ('Payment received, but plan activation failed: ' . $modelErr) : 'Payment received, but plan activation failed.',
                 ], 500);
             }
         }
 
         $planSummary = $this->getPlanStatusPayload($userId);
+        $this->writePlanFlowLog('VERIFY_OK', 'Payment verified and plan status returned', [
+            'user_id' => $userId,
+            'razorpay_order_id' => $razorpayOrderId,
+            'razorpay_payment_id' => $razorpayPaymentId,
+            'verified_via_api' => $verifiedViaApi,
+        ]);
 
         return $this->respond([
             'code'         => 200,
@@ -7277,6 +7743,69 @@ if ($plan) {
             'data'         => [
                 'plan_summary' => $planSummary,
                 'plan_status'  => $planSummary,
+            ],
+        ]);
+    }
+
+    public function sync_payment()
+    {
+        $methodError = $this->ensureMethod('POST');
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $userId = (int) $user->id;
+        $input = $this->getRequestPayload();
+        $razorpayOrderId = trim((string) ($input['razorpay_order_id'] ?? ''));
+        $markFailedIfUnpaid = !empty($input['mark_failed_if_unpaid']);
+        $reason = trim((string) ($input['reason'] ?? 'payment_cancelled'));
+        $description = trim((string) ($input['description'] ?? ''));
+
+        $this->writePlanFlowLog('SYNC_REQ', 'Syncing Razorpay payment status', [
+            'user_id' => $userId,
+            'razorpay_order_id' => $razorpayOrderId,
+            'mark_failed_if_unpaid' => $markFailedIfUnpaid,
+        ]);
+
+        $reconcile = $this->reconcileUserPendingPlanPayments($userId, $razorpayOrderId);
+
+        if (empty($reconcile['activated']) && empty($reconcile['already_paid']) && $markFailedIfUnpaid && $razorpayOrderId !== '') {
+            $paymentOrder = $this->Plan_model->get_payment_order($userId, $razorpayOrderId);
+            if ($paymentOrder && (string) ($paymentOrder->status ?? '') === 'created') {
+                $this->Plan_model->mark_payment_failed((int) $paymentOrder->id, [
+                    'razorpay_order_id' => $razorpayOrderId,
+                    'reason'            => $reason,
+                    'description'       => $description,
+                ]);
+                $this->writePlanFlowLog('SYNC_MARKED_FAILED', 'Order unpaid on Razorpay; marked failed', [
+                    'user_id' => $userId,
+                    'razorpay_order_id' => $razorpayOrderId,
+                    'reason' => $reason,
+                ]);
+            }
+        }
+
+        $planSummary = $this->getPlanStatusPayload($userId);
+        $activated = !empty($reconcile['activated']) || !empty($reconcile['already_paid']);
+
+        return $this->respond([
+            'code'           => 200,
+            'status'         => true,
+            'plan_activated' => $activated,
+            'message'        => $activated
+                ? 'Payment confirmed & plan activated.'
+                : ($reconcile['error'] !== '' ? $reconcile['error'] : 'No captured payment found for this order yet.'),
+            'data'           => [
+                'plan_activated' => $activated,
+                'order_id'       => $reconcile['order_id'] ?: $razorpayOrderId,
+                'payment_id'     => $reconcile['payment_id'],
+                'plan_summary'   => $planSummary,
+                'plan_status'    => $planSummary,
             ],
         ]);
     }
@@ -7297,7 +7826,30 @@ if ($plan) {
         $input           = $this->getRequestPayload();
         $razorpayOrderId = trim((string) ($input['razorpay_order_id'] ?? ''));
 
+        $this->writePlanFlowLog('FAILED_REQ', 'Received payment_failed notification from app', [
+            'user_id' => $userId,
+            'razorpay_order_id' => $razorpayOrderId,
+            'reason' => trim((string) ($input['reason'] ?? 'payment_cancelled')),
+        ]);
+
         if ($razorpayOrderId !== '') {
+            // Check Razorpay API first in case payment succeeded right before modal closed
+            $reconcile = $this->reconcileUserPendingPlanPayments($userId, $razorpayOrderId);
+            if (!empty($reconcile['activated']) || !empty($reconcile['already_paid'])) {
+                $planSummary = $this->getPlanStatusPayload($userId);
+                return $this->respond([
+                    'code'           => 200,
+                    'status'         => true,
+                    'plan_activated' => true,
+                    'message'        => 'Payment was already captured by Razorpay & plan activated.',
+                    'data'           => [
+                        'plan_activated' => true,
+                        'plan_summary'   => $planSummary,
+                        'plan_status'    => $planSummary,
+                    ],
+                ]);
+            }
+
             $paymentOrder = $this->Plan_model->get_payment_order($userId, $razorpayOrderId);
             if ($paymentOrder && $paymentOrder->status === 'created') {
                 $this->Plan_model->mark_payment_failed((int) $paymentOrder->id, [
@@ -7309,9 +7861,10 @@ if ($plan) {
         }
 
         return $this->respond([
-            'code'    => 200,
-            'status'  => true,
-            'message' => 'Payment failure recorded.',
+            'code'           => 200,
+            'status'         => true,
+            'plan_activated' => false,
+            'message'        => 'Payment failure recorded.',
         ]);
     }
     public function check_plan()
@@ -7328,6 +7881,7 @@ if ($plan) {
             return $errorResponse;
         }
 
+        $this->reconcileUserPendingPlanPayments((int) $user->id);
         $planSummary = $this->getPlanStatusPayload((int) $user->id);
         $planExpired = !empty($planSummary['is_expired']);
         $showWarning = !empty($planSummary['show_expiry_warning']);
@@ -7372,7 +7926,17 @@ if ($plan) {
         $input_data = $this->getRequestPayload();
         $fcm_token  = trim((string) ($input_data['fcm_token'] ?? $input_data['token'] ?? ''));
 
+        $this->writeNotificationLog('TOKEN_API_IN', 'save_device_token called', [
+            'store_id'    => $store_id,
+            'device_id'   => trim((string) ($input_data['device_id'] ?? '')),
+            'device_type' => trim((string) ($input_data['device_type'] ?? '')),
+            'device_name' => trim((string) ($input_data['device_name'] ?? '')),
+            'app_version' => trim((string) ($input_data['app_version'] ?? '')),
+            'token'       => $this->mask_expo_token($fcm_token),
+        ]);
+
         if ($fcm_token === '') {
+            $this->writeNotificationLog('TOKEN_API_ERR', 'save_device_token rejected: empty token', ['store_id' => $store_id], 'error');
             return $this->output
                 ->set_status_header(400)
                 ->set_content_type('application/json')
@@ -7385,6 +7949,10 @@ if ($plan) {
         }
 
         if (!$this->is_valid_expo_token($fcm_token)) {
+            $this->writeNotificationLog('TOKEN_API_ERR', 'save_device_token rejected: invalid Expo token format', [
+                'store_id' => $store_id,
+                'token'    => $this->mask_expo_token($fcm_token),
+            ], 'error');
             return $this->output
                 ->set_status_header(400)
                 ->set_content_type('application/json')
@@ -7398,6 +7966,10 @@ if ($plan) {
 
         $result = $this->upsert_expo_device_token($store_id, $input_data, $fcm_token, false);
         if (empty($result['saved'])) {
+            $this->writeNotificationLog('TOKEN_API_ERR', 'save_device_token DB save failed', [
+                'store_id' => $store_id,
+                'error'    => $result['error'] ?? 'unknown',
+            ], 'error');
             return $this->output
                 ->set_status_header(500)
                 ->set_content_type('application/json')
@@ -7408,6 +7980,12 @@ if ($plan) {
                     'data'    => null
                 ]));
         }
+
+        $this->writeNotificationLog('TOKEN_API_OK', 'save_device_token saved successfully', [
+            'store_id' => $store_id,
+            'action'   => $result['action'] ?? 'unknown',
+            'token'    => $this->mask_expo_token($fcm_token),
+        ]);
 
         return $this->output
             ->set_status_header(200)
@@ -7449,6 +8027,11 @@ if ($plan) {
             'time' => date('Y-m-d H:i:s')
         ];
 
+        $this->writeNotificationLog('TEST_NOTIF_START', 'test_notification invoked', [
+            'store_id' => $user_id,
+            'title'    => $title,
+        ]);
+
         // =========================
         // ✅ SEND PUSH
         // =========================
@@ -7463,6 +8046,7 @@ if ($plan) {
         // ✅ REAL RESPONSE
         // =========================
         if ($result === false) {
+            $this->writeNotificationLog('TEST_NOTIF_NO_TOKENS', 'test_notification failed: no valid Expo tokens', ['store_id' => $user_id], 'error');
             return $this->output
                 ->set_status_header(400)
                 ->set_content_type('application/json')
@@ -7470,12 +8054,20 @@ if ($plan) {
                     'code'     => 400,
                     'status'   => false,
                     'message'  => 'No valid Expo device tokens registered for this store.',
-                    'response' => null
+                    'response' => null,
+                    'log_file' => 'application/logs/notification_flow-' . date('Y-m-d') . '.php',
                 ]));
         }
 
         $sentCount   = (int) ($result['sent_count'] ?? 0);
         $failedCount = (int) ($result['failed_count'] ?? 0);
+
+        $this->writeNotificationLog('TEST_NOTIF_END', 'test_notification completed', [
+            'store_id'     => $user_id,
+            'sent_count'   => $sentCount,
+            'failed_count' => $failedCount,
+            'tickets'      => $result['tickets'] ?? [],
+        ]);
 
         if ($sentCount > 0 && $failedCount === 0) {
             return $this->output
@@ -7485,7 +8077,8 @@ if ($plan) {
                     'code'     => 200,
                     'status'   => true,
                     'message'  => 'Notification sent successfully',
-                    'response' => $result
+                    'response' => $result,
+                    'log_file' => 'application/logs/notification_flow-' . date('Y-m-d') . '.php',
                 ]));
         }
 
@@ -7497,8 +8090,22 @@ if ($plan) {
                     'code'     => 200,
                     'status'   => true,
                     'message'  => 'Notification partially sent; some devices failed.',
-                    'response' => $result
+                    'response' => $result,
+                    'log_file' => 'application/logs/notification_flow-' . date('Y-m-d') . '.php',
                 ]));
+        }
+
+        $errDetail = '';
+        if (!empty($result['errors']) && is_array($result['errors'])) {
+            $firstErr = reset($result['errors']);
+            if (is_string($firstErr)) {
+                $errDetail = $firstErr;
+            } elseif (is_array($firstErr)) {
+                $errDetail = trim((string) (($firstErr['error'] ?? '') . ' ' . ($firstErr['message'] ?? '')));
+            }
+        }
+        if ($errDetail === '' && !empty($result['direct_fcm']['errors'][0])) {
+            $errDetail = (string) $result['direct_fcm']['errors'][0];
         }
 
         return $this->output
@@ -7507,9 +8114,222 @@ if ($plan) {
             ->set_output(json_encode([
                 'code'     => 502,
                 'status'   => false,
-                'message'  => 'Failed to deliver push notification.',
-                'response' => $result
+                'message'  => $errDetail !== '' ? ('Failed to deliver push notification: ' . $errDetail) : 'Failed to deliver push notification.',
+                'response' => $result,
+                'log_file' => 'application/logs/notification_flow-' . date('Y-m-d') . '.php',
             ]));
+    }
+
+    public function check_push_receipts()
+    {
+        header('Content-Type: application/json');
+
+        $methodError = $this->ensureMethod('POST');
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $storeId = (int) $user->id;
+        $input = $this->getRequestPayload();
+        $rawIds = $input['ids'] ?? $input['ticket_ids'] ?? [];
+        if (is_string($rawIds)) {
+            $rawIds = array_filter(array_map('trim', explode(',', $rawIds)));
+        }
+        $ticketIds = is_array($rawIds) ? array_values(array_unique(array_filter(array_map('strval', $rawIds)))) : [];
+
+        if (empty($ticketIds)) {
+            return $this->respond([
+                'code'    => 400,
+                'status'  => false,
+                'message' => 'ticket_ids (or ids) array is required.',
+            ], 400);
+        }
+
+        if (!function_exists('curl_init')) {
+            return $this->respond([
+                'code'    => 500,
+                'status'  => false,
+                'message' => 'PHP cURL extension is not enabled.',
+            ], 500);
+        }
+
+        $ch = curl_init('https://exp.host/--/api/v2/push/getReceipts');
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+            CURLOPT_HTTPHEADER     => [
+                'Accept: application/json',
+                'Accept-Encoding: gzip, deflate',
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS     => json_encode(['ids' => $ticketIds]),
+        ]);
+
+        $rawResponse = curl_exec($ch);
+        $curlErrno   = curl_errno($ch);
+        $curlError   = curl_error($ch);
+        $httpCode    = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($curlErrno !== 0 || $rawResponse === false) {
+            $this->writeNotificationLog('RECEIPT_CURL_ERR', 'Expo getReceipts cURL failed', [
+                'store_id'   => $storeId,
+                'curl_errno' => $curlErrno,
+                'curl_error' => $curlError,
+            ], 'error');
+            return $this->respond([
+                'code'    => 502,
+                'status'  => false,
+                'message' => 'cURL error [' . $curlErrno . ']: ' . $curlError,
+            ], 502);
+        }
+
+        $decoded = json_decode($rawResponse, true);
+        $this->writeNotificationLog('RECEIPT_RESULT', 'Expo getReceipts response', [
+            'store_id'  => $storeId,
+            'http_code' => $httpCode,
+            'ids'       => $ticketIds,
+            'response'  => $decoded ?: $rawResponse,
+        ], ($httpCode >= 200 && $httpCode < 300) ? 'info' : 'error');
+
+        return $this->respond([
+            'code'      => 200,
+            'status'    => true,
+            'http_code' => $httpCode,
+            'data'      => $decoded,
+        ], 200);
+    }
+
+    public function notification_diagnostics()
+    {
+        header('Content-Type: application/json');
+
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $storeId  = (int) $user->id;
+        $today    = date('Y-m-d');
+        $tomorrow = date('Y-m-d', strtotime('+1 day'));
+
+        $devices = [];
+        $deviceRows = $this->db->where('store_id', $storeId)->order_by('id', 'DESC')->get('user_devices')->result();
+        foreach ($deviceRows as $row) {
+            $tok = isset($row->fcm_token) ? trim((string) $row->fcm_token) : '';
+            $devices[] = [
+                'id'           => (int) ($row->id ?? 0),
+                'device_id'    => (string) ($row->device_id ?? ''),
+                'device_type'  => (string) ($row->device_type ?? ''),
+                'device_name'  => $row->device_name ?? null,
+                'app_version'  => $row->app_version ?? null,
+                'token_masked' => $this->mask_expo_token($tok),
+                'token_valid'  => $this->is_valid_expo_token($tok),
+                'updated_at'   => $row->updated_at ?? null,
+            ];
+        }
+
+        $recentNotifications = $this->db
+            ->where('store_id', $storeId)
+            ->order_by('id', 'DESC')
+            ->limit(10)
+            ->get('notifications')
+            ->result();
+
+        $schema = [
+            'user_devices_columns'        => $this->db->table_exists('user_devices') ? $this->db->list_fields('user_devices') : [],
+            'service_log_notify_today'    => $this->tableHasColumnCached('service_log', 'notify_today'),
+            'service_log_notify_tomorrow' => $this->tableHasColumnCached('service_log', 'notify_tomorrow'),
+            'emi_logs_notify_today'       => $this->tableHasColumnCached('emi_logs', 'notify_today'),
+            'emi_logs_notify_tomorrow'    => $this->tableHasColumnCached('emi_logs', 'notify_tomorrow'),
+            'amc_customer_notify_today'   => $this->tableHasColumnCached('amc_customer', 'notify_today'),
+            'amc_customer_notify_tomorrow' => $this->tableHasColumnCached('amc_customer', 'notify_tomorrow'),
+        ];
+
+        $logFile = APPPATH . 'logs/notification_flow-' . $today . '.php';
+        $recentLogs = [];
+        if (file_exists($logFile)) {
+            $lines = @file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            if (is_array($lines)) {
+                $recentLogs = array_slice($lines, -30);
+            }
+        }
+
+        $fcmReceipts = null;
+        $ticketCacheFile = APPPATH . 'logs/recent_push_tickets.json';
+        if (file_exists($ticketCacheFile) && function_exists('curl_init')) {
+            $cacheRaw = @file_get_contents($ticketCacheFile);
+            $cacheMap = is_string($cacheRaw) ? json_decode($cacheRaw, true) : null;
+            $storeTickets = (is_array($cacheMap) && !empty($cacheMap[(string) $storeId]) && is_array($cacheMap[(string) $storeId]))
+                ? array_values(array_unique(array_filter(array_map('strval', $cacheMap[(string) $storeId]))))
+                : [];
+            if (!empty($storeTickets)) {
+                $ch = curl_init('https://exp.host/--/api/v2/push/getReceipts');
+                if ($ch !== false) {
+                    curl_setopt_array($ch, [
+                        CURLOPT_POST           => true,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_CONNECTTIMEOUT => 10,
+                        CURLOPT_TIMEOUT        => 15,
+                        CURLOPT_SSL_VERIFYPEER => true,
+                        CURLOPT_SSL_VERIFYHOST => 2,
+                        CURLOPT_HTTPHEADER     => [
+                            'Accept: application/json',
+                            'Content-Type: application/json',
+                        ],
+                        CURLOPT_POSTFIELDS     => json_encode(['ids' => $storeTickets]),
+                    ]);
+                    $rawReceiptRes = curl_exec($ch);
+                    $rcHttp = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    curl_close($ch);
+                    $decodedRc = is_string($rawReceiptRes) ? json_decode($rawReceiptRes, true) : null;
+                    $fcmReceipts = [
+                        'ticket_ids' => $storeTickets,
+                        'http_code'  => $rcHttp,
+                        'response'   => $decodedRc ?: $rawReceiptRes,
+                    ];
+                    $this->writeNotificationLog('RECEIPT_AUTO_CHECK', 'Auto-checked recent Expo push receipts in diagnostics', $fcmReceipts);
+                }
+            }
+        }
+
+        $this->load->library('fcm_push_service');
+        $firebaseConfig = $this->fcm_push_service->findServiceAccountConfig();
+        $nativeFcmTokens = $this->fcm_push_service->getNativeTokens($storeId);
+
+        return $this->respond([
+            'code'   => 200,
+            'status' => true,
+            'data'   => [
+                'store_id'                            => $storeId,
+                'server_date'                         => $today,
+                'tomorrow_date'                       => $tomorrow,
+                'curl_enabled'                        => function_exists('curl_init'),
+                'environment'                         => defined('ENVIRONMENT') ? ENVIRONMENT : 'unknown',
+                'firebase_service_account_configured' => $firebaseConfig !== null,
+                'native_fcm_tokens_count'             => count($nativeFcmTokens),
+                'devices'                             => $devices,
+                'recent_notifications'                => $recentNotifications,
+                'fcm_receipts'                        => $fcmReceipts,
+                'schema'                              => $schema,
+                'log_file'                            => 'application/logs/notification_flow-' . $today . '.php',
+                'recent_log_lines'                    => $recentLogs,
+            ],
+        ], 200);
     }
     private function jsonApiResponse($status, $message, $data = [])
     {
@@ -7791,6 +8611,13 @@ if ($plan) {
             $deviceId  = substr(trim((string) ($inputData['device_id'] ?? '')), 0, 255);
             $fcmToken  = trim((string) ($inputData['fcm_token'] ?? ''));
 
+            $this->writeNotificationLog('LOGIN_TOKEN_IN', 'save_login_device_token called', [
+                'store_id'  => $storeId,
+                'device_id' => $deviceId,
+                'has_token' => $fcmToken !== '',
+                'token'     => $this->mask_expo_token($fcmToken),
+            ]);
+
             // Always unbind this physical device_id from any previous admin/store on login/register
             if ($deviceId !== '') {
                 $prevDbDebug = $this->db->db_debug;
@@ -7799,25 +8626,46 @@ if ($plan) {
                     ->where('device_id', $deviceId)
                     ->where('store_id !=', $storeId)
                     ->delete('user_devices');
+                $unboundRows = (int) $this->db->affected_rows();
                 $this->db->db_debug = $prevDbDebug;
+                if ($unboundRows > 0) {
+                    $this->writeNotificationLog('LOGIN_TOKEN_UNBIND', 'Unbound device_id from previous stores', [
+                        'store_id'     => $storeId,
+                        'device_id'    => $deviceId,
+                        'unbound_rows' => $unboundRows,
+                    ]);
+                }
             }
 
             if ($fcmToken === '') {
+                $this->writeNotificationLog('LOGIN_TOKEN_SKIP', 'No fcm_token provided during login/register', [
+                    'store_id'  => $storeId,
+                    'device_id' => $deviceId,
+                ]);
                 return false;
             }
 
             if (!$this->is_valid_expo_token($fcmToken)) {
-                log_message(
-                    'info',
-                    'Skipped invalid Expo push token on login/register for store_id ' . $storeId . ' (' . $this->mask_expo_token($fcmToken) . ')'
-                );
+                $this->writeNotificationLog('LOGIN_TOKEN_INVALID', 'Skipped invalid Expo push token on login/register', [
+                    'store_id' => $storeId,
+                    'token'    => $this->mask_expo_token($fcmToken),
+                ], 'error');
                 return false;
             }
 
             $result = $this->upsert_expo_device_token($storeId, $inputData, $fcmToken, true);
+            $this->writeNotificationLog('LOGIN_TOKEN_OUT', 'save_login_device_token finished', [
+                'store_id' => $storeId,
+                'saved'    => !empty($result['saved']),
+                'action'   => $result['action'] ?? null,
+                'error'    => $result['error'] ?? null,
+            ], empty($result['saved']) ? 'error' : 'info');
             return !empty($result['saved']);
         } catch (\Throwable $e) {
-            log_message('error', 'save_login_device_token failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            $this->writeNotificationLog('LOGIN_TOKEN_ERR', 'save_login_device_token exception', [
+                'store_id' => $storeId,
+                'error'    => $e->getMessage(),
+            ], 'error');
             return false;
         }
     }
@@ -7826,7 +8674,7 @@ if ($plan) {
     {
         $storeId = (int) $store_id;
         if ($storeId <= 0 || !$this->is_valid_expo_token($fcm_token)) {
-            return ['saved' => false];
+            return ['saved' => false, 'error' => 'Invalid store_id or Expo token'];
         }
 
         $deviceId   = substr(trim((string) ($input_data['device_id'] ?? '')), 0, 255);
@@ -7867,31 +8715,36 @@ if ($plan) {
                 $this->db->where('id !=', (int) $device->id);
             }
             $this->db->delete('user_devices');
+            $removedTokenDups = (int) $this->db->affected_rows();
 
             // Also ensure this physical device_id is unbound from any previous admin/store on this phone.
+            $removedDeviceDups = 0;
             if ($deviceId !== '') {
                 $this->db
                     ->where('device_id', $deviceId)
                     ->where('store_id !=', $storeId)
                     ->delete('user_devices');
+                $removedDeviceDups = (int) $this->db->affected_rows();
             }
 
             $now = date('Y-m-d H:i:s');
+            $action = $device ? 'update' : 'insert';
             if ($device) {
+                $updateData = $this->filterUserDevicesPayload([
+                    'device_id'   => $deviceId !== '' ? $deviceId : (string) $device->device_id,
+                    'fcm_token'   => $fcm_token,
+                    'device_type' => $deviceType,
+                    'device_name' => $deviceName !== null ? $deviceName : ($device->device_name ?? null),
+                    'app_version' => $appVersion !== null ? $appVersion : ($device->app_version ?? null),
+                    'updated_at'  => $now,
+                ]);
                 $ok = $this->db
                     ->where('id', (int) $device->id)
-                    ->update('user_devices', [
-                        'device_id'   => $deviceId !== '' ? $deviceId : (string) $device->device_id,
-                        'fcm_token'   => $fcm_token,
-                        'device_type' => $deviceType,
-                        'device_name' => $deviceName !== null ? $deviceName : $device->device_name,
-                        'app_version' => $appVersion !== null ? $appVersion : $device->app_version,
-                        'updated_at'  => $now,
-                    ]);
+                    ->update('user_devices', $updateData);
             } else {
                 // Respect UNIQUE (device_id, store_id) when client omits device_id across multiple devices.
                 $effectiveDeviceId = $deviceId !== '' ? $deviceId : ('expo_' . substr(hash('sha256', $fcm_token), 0, 24));
-                $ok = $this->db->insert('user_devices', [
+                $insertData = $this->filterUserDevicesPayload([
                     'store_id'    => $storeId,
                     'device_id'   => $effectiveDeviceId,
                     'fcm_token'   => $fcm_token,
@@ -7901,24 +8754,48 @@ if ($plan) {
                     'created_at'  => $now,
                     'updated_at'  => $now,
                 ]);
+                $ok = $this->db->insert('user_devices', $insertData);
             }
 
             if (!$ok) {
                 $dbError = $this->db->error();
-                log_message(
-                    'error',
-                    'Device token DB save failed for store_id ' . $storeId . ': ' . ($dbError['message'] ?? 'unknown DB error')
-                );
-                return ['saved' => false];
+                $errMsg = $dbError['message'] ?? 'unknown DB error';
+                $this->writeNotificationLog('TOKEN_UPSERT_ERR', 'Device token DB save failed', [
+                    'store_id' => $storeId,
+                    'action'   => $action,
+                    'token'    => $this->mask_expo_token($fcm_token),
+                    'db_error' => $errMsg,
+                    'db_code'  => $dbError['code'] ?? null,
+                ], 'error');
+                return ['saved' => false, 'action' => $action, 'error' => $errMsg];
             }
 
-            return ['saved' => true];
-        } catch (\Throwable $e) {
-            log_message('error', 'upsert_expo_device_token exception for store_id ' . $storeId . ': ' . $e->getMessage());
-            if (!$silent) {
-                log_message('error', 'save_device_token failure (' . $this->mask_expo_token($fcm_token) . ')');
+            $nativeFcmToken = trim((string) ($input_data['native_fcm_token'] ?? ''));
+            $effectiveDeviceId = $deviceId !== '' ? $deviceId : ('expo_' . substr(hash('sha256', $fcm_token), 0, 24));
+            if ($nativeFcmToken !== '') {
+                $this->load->library('fcm_push_service');
+                $this->fcm_push_service->saveNativeToken($storeId, $effectiveDeviceId, $nativeFcmToken);
             }
-            return ['saved' => false];
+
+            $this->writeNotificationLog('TOKEN_UPSERT_OK', 'Device token saved in user_devices', [
+                'store_id'            => $storeId,
+                'action'              => $action,
+                'device_id'           => $deviceId,
+                'token'               => $this->mask_expo_token($fcm_token),
+                'has_native_fcm'      => $nativeFcmToken !== '',
+                'removed_token_dups'  => $removedTokenDups,
+                'removed_device_dups' => $removedDeviceDups,
+            ]);
+
+            return ['saved' => true, 'action' => $action];
+        } catch (\Throwable $e) {
+            $this->writeNotificationLog('TOKEN_UPSERT_EX', 'upsert_expo_device_token exception', [
+                'store_id' => $storeId,
+                'token'    => $this->mask_expo_token($fcm_token),
+                'error'    => $e->getMessage(),
+                'silent'   => $silent,
+            ], 'error');
+            return ['saved' => false, 'error' => $e->getMessage()];
         } finally {
             $this->db->db_debug = $prevDbDebug;
         }
@@ -7940,6 +8817,7 @@ if ($plan) {
             $fcmToken  = trim((string) ($inputData['fcm_token'] ?? ''));
 
             if ($deviceId === '' && $fcmToken === '') {
+                $this->writeNotificationLog('LOGOUT_TOKEN_SKIP', 'Logout called without device_id or fcm_token', ['store_id' => $storeId]);
                 return 0;
             }
 
@@ -7956,9 +8834,21 @@ if ($plan) {
             }
 
             $this->db->delete('user_devices');
-            return (int) $this->db->affected_rows();
+            $deleted = (int) $this->db->affected_rows();
+            $this->load->library('fcm_push_service');
+            $this->fcm_push_service->removeNativeToken($storeId, $deviceId);
+            $this->writeNotificationLog('LOGOUT_TOKEN_OK', 'Removed device token on logout', [
+                'store_id'     => $storeId,
+                'device_id'    => $deviceId,
+                'token'        => $this->mask_expo_token($fcmToken),
+                'deleted_rows' => $deleted,
+            ]);
+            return $deleted;
         } catch (\Throwable $e) {
-            log_message('error', 'remove_logout_device_token failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            $this->writeNotificationLog('LOGOUT_TOKEN_ERR', 'remove_logout_device_token failed', [
+                'store_id' => $storeId,
+                'error'    => $e->getMessage(),
+            ], 'error');
             return 0;
         } finally {
             $this->db->db_debug = $prevDbDebug;
@@ -7977,31 +8867,46 @@ if ($plan) {
 
         try {
             $rows = $this->db
-                ->select('fcm_token')
+                ->select('id, fcm_token')
                 ->where('store_id', $storeId)
                 ->order_by('id', 'DESC')
                 ->get('user_devices')
                 ->result();
         } catch (\Throwable $e) {
-            log_message('error', 'get_valid_expo_tokens failed for store_id ' . $storeId . ': ' . $e->getMessage());
+            $this->writeNotificationLog('TOKEN_LOOKUP_ERR', 'get_valid_expo_tokens DB query failed', [
+                'store_id' => $storeId,
+                'error'    => $e->getMessage(),
+            ], 'error');
             return [];
         } finally {
             $this->db->db_debug = $prevDbDebug;
         }
 
         $validTokens = [];
+        $maskedValid = [];
+        $invalidCount = 0;
         $seen = [];
 
         foreach ($rows as $row) {
             $token = isset($row->fcm_token) ? trim((string) $row->fcm_token) : '';
             if (!$this->is_valid_expo_token($token)) {
+                $invalidCount++;
                 continue;
             }
             if (!isset($seen[$token])) {
                 $seen[$token] = true;
                 $validTokens[] = $token;
+                $maskedValid[] = $this->mask_expo_token($token);
             }
         }
+
+        $this->writeNotificationLog('TOKEN_LOOKUP', 'Looked up registered Expo tokens', [
+            'store_id'      => $storeId,
+            'db_rows'       => count($rows),
+            'valid_count'   => count($validTokens),
+            'invalid_count' => $invalidCount,
+            'tokens'        => $maskedValid,
+        ], count($validTokens) === 0 ? 'error' : 'info');
 
         return $validTokens;
     }
@@ -8030,7 +8935,10 @@ if ($plan) {
             $this->db->where_in('fcm_token', $uniqueTokens)->delete('user_devices');
             return (int) $this->db->affected_rows();
         } catch (\Throwable $e) {
-            log_message('error', 'Failed to delete unregistered Expo tokens: ' . $e->getMessage());
+            $this->writeNotificationLog('TOKEN_DELETE_ERR', 'Failed to delete unregistered Expo tokens', [
+                'store_id' => (int) $store_id,
+                'error'    => $e->getMessage(),
+            ], 'error');
             return 0;
         } finally {
             $this->db->db_debug = $prevDbDebug;
@@ -8041,18 +8949,49 @@ if ($plan) {
     {
         $storeId = (int) $user_id;
         if ($storeId <= 0) {
-            log_message('info', 'Expo push skipped: invalid store_id.');
+            $this->writeNotificationLog('PUSH_SKIP', 'Expo push skipped: invalid store_id', ['store_id' => $storeId], 'error');
             return false;
+        }
+
+        $dataArray = is_array($data) ? $data : [];
+        if (!isset($dataArray['store_id'])) {
+            $dataArray['store_id'] = $storeId;
         }
 
         $tokens = $this->get_valid_expo_tokens($storeId);
         if (empty($tokens)) {
-            log_message('info', 'Expo push skipped: no valid Expo tokens registered for store_id ' . $storeId . '.');
+            $this->load->library('fcm_push_service');
+            $directOnly = $this->fcm_push_service->sendToStore(
+                $storeId,
+                $title,
+                $message,
+                $dataArray,
+                function ($stage, $msg, $ctx, $lvl) {
+                    $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
+                }
+            );
+            if (is_array($directOnly) && !empty($directOnly['sent_count'])) {
+                return [
+                    'success'        => true,
+                    'partial'        => false,
+                    'total_tokens'   => 0,
+                    'sent_count'     => (int) $directOnly['sent_count'],
+                    'failed_count'   => (int) ($directOnly['failed_count'] ?? 0),
+                    'removed_tokens' => 0,
+                    'tickets'        => [],
+                    'errors'         => [],
+                    'direct_fcm'     => $directOnly,
+                ];
+            }
+            $this->writeNotificationLog('PUSH_SKIP', 'Expo push skipped: no valid Expo tokens registered for store', [
+                'store_id' => $storeId,
+                'title'    => (string) $title,
+            ], 'error');
             return false;
         }
 
         if (!function_exists('curl_init')) {
-            log_message('error', 'Expo push failed: PHP cURL extension is not available.');
+            $this->writeNotificationLog('PUSH_ERR', 'Expo push failed: PHP cURL extension is not available', ['store_id' => $storeId], 'error');
             return [
                 'success'        => false,
                 'partial'        => false,
@@ -8065,160 +9004,72 @@ if ($plan) {
             ];
         }
 
-        $dataArray = is_array($data) ? $data : [];
-        if (!isset($dataArray['store_id'])) {
-            $dataArray['store_id'] = $storeId;
-        }
-        $payloadData     = !empty($dataArray) ? (object) $dataArray : (object) [];
-        $batches         = array_chunk($tokens, 100);
-        $sentCount       = 0;
-        $failedCount     = 0;
-        $ticketSummaries = [];
-        $errors          = [];
-        $tokensToDelete  = [];
+        $this->writeNotificationLog('PUSH_START', 'Dispatching Expo push notification', [
+            'store_id'    => $storeId,
+            'title'       => (string) $title,
+            'token_count' => count($tokens),
+            'data'        => $dataArray,
+        ]);
 
-        foreach ($batches as $batchIndex => $batchTokens) {
-            $messages = [];
-            foreach ($batchTokens as $expoToken) {
-                $messages[] = [
-                    'to'        => $expoToken,
-                    'title'     => (string) $title,
-                    'body'      => (string) $message,
-                    'sound'     => 'default',
-                    'priority'  => 'high',
-                    'channelId' => 'default',
-                    'data'      => $payloadData,
-                ];
+        $this->load->library('fcm_push_service');
+        $expoRes = $this->fcm_push_service->sendExpoTokens(
+            $storeId,
+            $tokens,
+            $title,
+            $message,
+            $dataArray,
+            function ($tok) {
+                return $this->mask_expo_token($tok);
+            },
+            function ($stage, $msg, $ctx, $lvl) {
+                $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
             }
+        );
 
-            $encodedBody = json_encode($messages);
-            if ($encodedBody === false) {
-                log_message('error', 'Expo push JSON encode failed for store_id ' . $storeId . ' (batch ' . $batchIndex . ').');
-                $failedCount += count($batchTokens);
-                $errors[] = 'Failed to encode push notification payload.';
-                continue;
-            }
-
-            $ch = curl_init('https://exp.host/--/api/v2/push/send');
-            if ($ch === false) {
-                log_message('error', 'Expo push curl_init failed for store_id ' . $storeId . '.');
-                $failedCount += count($batchTokens);
-                $errors[] = 'Failed to initialize HTTP client for Expo push.';
-                continue;
-            }
-
-            curl_setopt_array($ch, [
-                CURLOPT_POST           => true,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT        => 15,
-                CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_HTTPHEADER     => [
-                    'Accept: application/json',
-                    'Accept-Encoding: gzip, deflate',
-                    'Content-Type: application/json',
-                ],
-                CURLOPT_POSTFIELDS     => $encodedBody,
-            ]);
-
-            $rawResponse = curl_exec($ch);
-            $curlErrno   = curl_errno($ch);
-            $curlError   = curl_error($ch);
-            $httpCode    = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($curlErrno !== 0 || $rawResponse === false) {
-                log_message(
-                    'error',
-                    'Expo push cURL error (store_id ' . $storeId . ', batch ' . $batchIndex . '): [' . $curlErrno . '] ' . $curlError
-                );
-                $failedCount += count($batchTokens);
-                $errors[] = 'cURL error [' . $curlErrno . ']: ' . $curlError;
-                continue;
-            }
-
-            $decoded = is_string($rawResponse) ? json_decode($rawResponse, true) : null;
-
-            if ($httpCode < 200 || $httpCode >= 300) {
-                $httpMsg = 'HTTP ' . $httpCode;
-                if (is_array($decoded) && !empty($decoded['errors'][0]['message'])) {
-                    $httpMsg .= ' - ' . (string) $decoded['errors'][0]['message'];
-                }
-                log_message('error', 'Expo push HTTP error (store_id ' . $storeId . ', batch ' . $batchIndex . '): ' . $httpMsg);
-                $failedCount += count($batchTokens);
-                $errors[] = $httpMsg;
-                continue;
-            }
-
-            if (!is_array($decoded) || !isset($decoded['data']) || !is_array($decoded['data'])) {
-                log_message('error', 'Expo push unexpected response structure (store_id ' . $storeId . ', batch ' . $batchIndex . ').');
-                $failedCount += count($batchTokens);
-                $errors[] = 'Unexpected response format from Expo push service.';
-                continue;
-            }
-
-            $tickets = array_values($decoded['data']);
-            foreach ($batchTokens as $idx => $expoToken) {
-                $maskedToken = $this->mask_expo_token($expoToken);
-                $ticket      = (isset($tickets[$idx]) && is_array($tickets[$idx])) ? $tickets[$idx] : null;
-
-                if ($ticket === null) {
-                    $failedCount++;
-                    $errors[] = ['device' => $maskedToken, 'error' => 'MissingTicket', 'message' => 'No ticket returned by Expo'];
-                    log_message('error', 'Expo push missing ticket for ' . $maskedToken . ' (store_id ' . $storeId . ').');
-                    continue;
-                }
-
-                $ticketStatus = isset($ticket['status']) ? (string) $ticket['status'] : '';
-                if ($ticketStatus === 'ok') {
-                    $sentCount++;
-                    $ticketSummaries[] = [
-                        'device' => $maskedToken,
-                        'status' => 'ok',
-                        'id'     => $ticket['id'] ?? null,
-                    ];
-                    continue;
-                }
-
-                $failedCount++;
-                $ticketErrorCode = isset($ticket['details']['error']) ? (string) $ticket['details']['error'] : 'UnknownError';
-                $ticketMessage   = isset($ticket['message']) ? (string) $ticket['message'] : 'Expo push ticket error';
-
-                log_message(
-                    'error',
-                    'Expo push ticket error [' . $ticketErrorCode . '] for ' . $maskedToken . ' (store_id ' . $storeId . '): ' . $ticketMessage
-                );
-
-                $ticketEntry = [
-                    'device'  => $maskedToken,
-                    'status'  => 'error',
-                    'error'   => $ticketErrorCode,
-                    'message' => $ticketMessage,
-                ];
-                $ticketSummaries[] = $ticketEntry;
-                $errors[] = [
-                    'device'  => $maskedToken,
-                    'error'   => $ticketErrorCode,
-                    'message' => $ticketMessage,
-                ];
-
-                if ($ticketErrorCode === 'DeviceNotRegistered') {
-                    $tokensToDelete[] = $expoToken;
-                }
-            }
-        }
+        $sentCount       = (int) ($expoRes['sent_count'] ?? 0);
+        $failedCount     = (int) ($expoRes['failed_count'] ?? 0);
+        $ticketSummaries = $expoRes['tickets'] ?? [];
+        $errors          = $expoRes['errors'] ?? [];
+        $tokensToDelete  = $expoRes['tokens_to_delete'] ?? [];
 
         $removedTokens = 0;
         if (!empty($tokensToDelete)) {
             $removedTokens = $this->delete_expo_tokens($tokensToDelete, $storeId);
-            log_message(
-                'info',
-                'Expo push deleted ' . $removedTokens . ' DeviceNotRegistered token(s) for store_id ' . $storeId . '.'
-            );
+            $this->writeNotificationLog('PUSH_CLEANUP', 'Deleted DeviceNotRegistered token(s)', [
+                'store_id'      => $storeId,
+                'removed_count' => $removedTokens,
+            ]);
         }
 
-        return [
+        $acceptedTicketIds = [];
+        foreach ($ticketSummaries as $t) {
+            if (($t['status'] ?? '') === 'ok' && !empty($t['id'])) {
+                $acceptedTicketIds[] = (string) $t['id'];
+            }
+        }
+        if (!empty($acceptedTicketIds)) {
+            try {
+                $ticketCacheFile = APPPATH . 'logs/recent_push_tickets.json';
+                $cacheMap = [];
+                if (file_exists($ticketCacheFile)) {
+                    $existingRaw = @file_get_contents($ticketCacheFile);
+                    $decodedCache = is_string($existingRaw) ? json_decode($existingRaw, true) : null;
+                    if (is_array($decodedCache)) {
+                        $cacheMap = $decodedCache;
+                    }
+                }
+                $existingStoreTickets = isset($cacheMap[(string) $storeId]) && is_array($cacheMap[(string) $storeId])
+                    ? $cacheMap[(string) $storeId]
+                    : [];
+                $merged = array_values(array_unique(array_merge($acceptedTicketIds, $existingStoreTickets)));
+                $cacheMap[(string) $storeId] = array_slice($merged, 0, 10);
+                @file_put_contents($ticketCacheFile, json_encode($cacheMap), LOCK_EX);
+            } catch (\Throwable $e) {
+                // Non-fatal ticket cache write
+            }
+        }
+
+        $summary = [
             'success'        => $sentCount > 0 && $failedCount === 0,
             'partial'        => $sentCount > 0 && $failedCount > 0,
             'total_tokens'   => count($tokens),
@@ -8228,6 +9079,34 @@ if ($plan) {
             'tickets'        => $ticketSummaries,
             'errors'         => $errors,
         ];
+
+        $this->writeNotificationLog('PUSH_SUMMARY', 'Expo push finished', [
+            'store_id'       => $storeId,
+            'total_tokens'   => count($tokens),
+            'sent_count'     => $sentCount,
+            'failed_count'   => $failedCount,
+            'removed_tokens' => $removedTokens,
+        ], $sentCount === 0 ? 'error' : 'info');
+
+        // Optional direct FCM v1 delivery if Firebase service account JSON is placed on server
+        $directFcmResult = $this->fcm_push_service->sendToStore(
+            $storeId,
+            $title,
+            $message,
+            $dataArray,
+            function ($stage, $msg, $ctx, $lvl) {
+                $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
+            }
+        );
+        if (is_array($directFcmResult)) {
+            $summary['direct_fcm'] = $directFcmResult;
+            if (!empty($directFcmResult['sent_count'])) {
+                $summary['sent_count'] = max($summary['sent_count'], (int) $directFcmResult['sent_count']);
+                $summary['success']    = true;
+            }
+        }
+
+        return $summary;
     }
 
     private function has_notification_on_date($storeId, $type, $referenceId, $title, $dateYmd)
@@ -8255,6 +9134,11 @@ if ($plan) {
         $storeId     = (int) $storeId;
         $referenceId = (int) $referenceId;
         if ($storeId <= 0 || $referenceId <= 0) {
+            $this->writeNotificationLog('SCHED_SKIP', 'Invalid storeId or referenceId', [
+                'store_id'     => $storeId,
+                'type'         => $type,
+                'reference_id' => $referenceId,
+            ], 'error');
             return ['inserted' => false, 'notification_id' => 0, 'push' => false];
         }
 
@@ -8275,11 +9159,28 @@ if ($plan) {
             ]);
             if ($inserted) {
                 $notificationId = (int) $this->db->insert_id();
+                $this->writeNotificationLog('SCHED_DB_OK', 'Scheduled notification inserted in DB', [
+                    'store_id'        => $storeId,
+                    'type'            => $type,
+                    'reference_id'    => $referenceId,
+                    'notification_id' => $notificationId,
+                ]);
             } else {
-                log_message('error', "Notification insert failed for type={$type}, reference_id={$referenceId}, store_id={$storeId}");
+                $dbErr = $this->db->error();
+                $this->writeNotificationLog('SCHED_DB_ERR', 'Scheduled notification DB insert failed', [
+                    'store_id'     => $storeId,
+                    'type'         => $type,
+                    'reference_id' => $referenceId,
+                    'db_error'     => $dbErr['message'] ?? 'unknown',
+                ], 'error');
             }
         } catch (\Throwable $e) {
-            log_message('error', "Notification insert exception for type={$type}, reference_id={$referenceId}: " . $e->getMessage());
+            $this->writeNotificationLog('SCHED_DB_EX', 'Scheduled notification DB insert exception', [
+                'store_id'     => $storeId,
+                'type'         => $type,
+                'reference_id' => $referenceId,
+                'error'        => $e->getMessage(),
+            ], 'error');
         } finally {
             $this->db->db_debug = $prevDbDebug;
         }
@@ -8292,7 +9193,12 @@ if ($plan) {
             ], is_array($extraPushData) ? $extraPushData : []);
             $pushResult = $this->send_expo_push($storeId, $title, $message, $pushPayload);
         } catch (\Throwable $e) {
-            log_message('error', "Scheduled push error for type={$type}, reference_id={$referenceId}: " . $e->getMessage());
+            $this->writeNotificationLog('SCHED_PUSH_EX', 'Scheduled push exception', [
+                'store_id'     => $storeId,
+                'type'         => $type,
+                'reference_id' => $referenceId,
+                'error'        => $e->getMessage(),
+            ], 'error');
         }
 
         return [
@@ -8306,7 +9212,12 @@ if ($plan) {
     {
         $today    = date('Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0];
+        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
+
+        $this->writeNotificationLog('CRON_SERVICE_START', 'Running service notification cron', [
+            'today'    => $today,
+            'tomorrow' => $tomorrow,
+        ]);
 
         $schedules = [
             [
@@ -8326,17 +9237,31 @@ if ($plan) {
         ];
 
         foreach ($schedules as $cfg) {
-            $services = $this->db
+            $hasCol = $this->tableHasColumnCached('service_log', $cfg['col']);
+            $this->db
                 ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
                 ->from('service_log')
                 ->join('orders', 'orders.id = service_log.order_id')
-                ->join('customers', 'customers.id = service_log.customer_id')
+                ->join('customers', 'customers.id = service_log.customer_id', 'left')
                 ->where('service_log.service_date', $cfg['date'])
                 ->where('service_log.status', 0)
-                ->where('service_log.' . $cfg['col'], 0)
-                ->where('orders.store_id >', 0)
-                ->get()
-                ->result();
+                ->where('orders.store_id >', 0);
+
+            if ($hasCol) {
+                $this->db->group_start()
+                    ->where('service_log.' . $cfg['col'], 0)
+                    ->or_where('service_log.' . $cfg['col'] . ' IS NULL', null, false)
+                    ->group_end();
+            }
+
+            $services = $this->db->get()->result();
+
+            $this->writeNotificationLog('CRON_SERVICE_QUERY', 'Queried service_log schedule', [
+                'schedule'   => $cfg['key'],
+                'date'       => $cfg['date'],
+                'has_col'    => $hasCol,
+                'found_rows' => count($services),
+            ]);
 
             foreach ($services as $service) {
                 $storeId      = (int) ($service->store_id ?? 0);
@@ -8351,25 +9276,47 @@ if ($plan) {
 
                 $message = "{$cfg['prefix']} is {$serviceLabel} of {$customerName}" . ($productName !== '' ? " ({$productName})" : '');
 
-                if (!$this->has_notification_on_date($storeId, 'service', $serviceId, $cfg['title'], $today)) {
-                    $this->dispatch_scheduled_notification(
-                        $storeId,
-                        'service',
-                        $serviceId,
-                        $cfg['title'],
-                        $message,
-                        [
-                            'service_id'     => $serviceId,
-                            'service_number' => $serviceNum,
-                        ]
-                    );
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'service', $serviceId, $cfg['title'], $today);
+                if ($alreadySentToday) {
+                    $stats['skipped_duplicate']++;
+                    $this->writeNotificationLog('CRON_SERVICE_DUP', 'Skipped duplicate service notification for today', [
+                        'store_id'   => $storeId,
+                        'service_id' => $serviceId,
+                        'schedule'   => $cfg['key'],
+                    ]);
+                    if ($hasCol) {
+                        $this->db->where('id', $serviceId)->update('service_log', [$cfg['col'] => 1]);
+                    }
+                    continue;
                 }
 
-                $this->db->where('id', $serviceId)->update('service_log', [$cfg['col'] => 1]);
-                $stats[$cfg['key']]++;
+                $dispatch = $this->dispatch_scheduled_notification(
+                    $storeId,
+                    'service',
+                    $serviceId,
+                    $cfg['title'],
+                    $message,
+                    [
+                        'service_id'     => $serviceId,
+                        'service_number' => $serviceNum,
+                    ]
+                );
+
+                if (is_array($dispatch['push'])) {
+                    $stats['push_sent'] += (int) ($dispatch['push']['sent_count'] ?? 0);
+                    $stats['push_failed'] += (int) ($dispatch['push']['failed_count'] ?? 0);
+                }
+
+                if (!empty($dispatch['inserted'])) {
+                    if ($hasCol) {
+                        $this->db->where('id', $serviceId)->update('service_log', [$cfg['col'] => 1]);
+                    }
+                    $stats[$cfg['key']]++;
+                }
             }
         }
 
+        $this->writeNotificationLog('CRON_SERVICE_END', 'Finished service notification cron', $stats);
         return $stats;
     }
 
@@ -8377,7 +9324,12 @@ if ($plan) {
     {
         $today    = date('Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0];
+        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
+
+        $this->writeNotificationLog('CRON_EMI_START', 'Running EMI notification cron', [
+            'today'    => $today,
+            'tomorrow' => $tomorrow,
+        ]);
 
         $schedules = [
             [
@@ -8399,17 +9351,31 @@ if ($plan) {
         ];
 
         foreach ($schedules as $cfg) {
-            $emis = $this->db
+            $hasCol = $this->tableHasColumnCached('emi_logs', $cfg['col']);
+            $this->db
                 ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
                 ->from('emi_logs')
                 ->join('orders', 'orders.id = emi_logs.order_id')
-                ->join('customers', 'customers.id = emi_logs.customer_id')
+                ->join('customers', 'customers.id = emi_logs.customer_id', 'left')
                 ->where('emi_logs.emi_date', $cfg['date'])
                 ->where('emi_logs.status', 0)
-                ->where('emi_logs.' . $cfg['col'], 0)
-                ->where('orders.store_id >', 0)
-                ->get()
-                ->result();
+                ->where('orders.store_id >', 0);
+
+            if ($hasCol) {
+                $this->db->group_start()
+                    ->where('emi_logs.' . $cfg['col'], 0)
+                    ->or_where('emi_logs.' . $cfg['col'] . ' IS NULL', null, false)
+                    ->group_end();
+            }
+
+            $emis = $this->db->get()->result();
+
+            $this->writeNotificationLog('CRON_EMI_QUERY', 'Queried emi_logs schedule', [
+                'schedule'   => $cfg['key'],
+                'date'       => $cfg['date'],
+                'has_col'    => $hasCol,
+                'found_rows' => count($emis),
+            ]);
 
             foreach ($emis as $emi) {
                 $storeId      = (int) ($emi->store_id ?? 0);
@@ -8424,25 +9390,47 @@ if ($plan) {
 
                 $message = "{$cfg['prefix']} is {$emiLabel} of {$customerName}" . ($productName !== '' ? " ({$productName})" : '') . $cfg['suffix'];
 
-                if (!$this->has_notification_on_date($storeId, 'emi', $emiId, $cfg['title'], $today)) {
-                    $this->dispatch_scheduled_notification(
-                        $storeId,
-                        'emi',
-                        $emiId,
-                        $cfg['title'],
-                        $message,
-                        [
-                            'emi_id'     => $emiId,
-                            'emi_number' => $emiNum,
-                        ]
-                    );
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'emi', $emiId, $cfg['title'], $today);
+                if ($alreadySentToday) {
+                    $stats['skipped_duplicate']++;
+                    $this->writeNotificationLog('CRON_EMI_DUP', 'Skipped duplicate EMI notification for today', [
+                        'store_id' => $storeId,
+                        'emi_id'   => $emiId,
+                        'schedule' => $cfg['key'],
+                    ]);
+                    if ($hasCol) {
+                        $this->db->where('id', $emiId)->update('emi_logs', [$cfg['col'] => 1]);
+                    }
+                    continue;
                 }
 
-                $this->db->where('id', $emiId)->update('emi_logs', [$cfg['col'] => 1]);
-                $stats[$cfg['key']]++;
+                $dispatch = $this->dispatch_scheduled_notification(
+                    $storeId,
+                    'emi',
+                    $emiId,
+                    $cfg['title'],
+                    $message,
+                    [
+                        'emi_id'     => $emiId,
+                        'emi_number' => $emiNum,
+                    ]
+                );
+
+                if (is_array($dispatch['push'])) {
+                    $stats['push_sent'] += (int) ($dispatch['push']['sent_count'] ?? 0);
+                    $stats['push_failed'] += (int) ($dispatch['push']['failed_count'] ?? 0);
+                }
+
+                if (!empty($dispatch['inserted'])) {
+                    if ($hasCol) {
+                        $this->db->where('id', $emiId)->update('emi_logs', [$cfg['col'] => 1]);
+                    }
+                    $stats[$cfg['key']]++;
+                }
             }
         }
 
+        $this->writeNotificationLog('CRON_EMI_END', 'Finished EMI notification cron', $stats);
         return $stats;
     }
 
@@ -8450,10 +9438,15 @@ if ($plan) {
     {
         $today    = date('Y-m-d');
         $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0];
+        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
 
-        $hasNotifyToday    = $this->db->field_exists('notify_today', 'amc_customer');
-        $hasNotifyTomorrow = $this->db->field_exists('notify_tomorrow', 'amc_customer');
+        $this->writeNotificationLog('CRON_AMC_START', 'Running AMC notification cron', [
+            'today'    => $today,
+            'tomorrow' => $tomorrow,
+        ]);
+
+        $hasNotifyToday    = $this->tableHasColumnCached('amc_customer', 'notify_today');
+        $hasNotifyTomorrow = $this->tableHasColumnCached('amc_customer', 'notify_tomorrow');
 
         $schedules = [
             [
@@ -8485,10 +9478,20 @@ if ($plan) {
                 ->where('amc_customer.store_id >', 0);
 
             if ($cfg['has_col']) {
-                $this->db->where('amc_customer.' . $cfg['col'], 0);
+                $this->db->group_start()
+                    ->where('amc_customer.' . $cfg['col'], 0)
+                    ->or_where('amc_customer.' . $cfg['col'] . ' IS NULL', null, false)
+                    ->group_end();
             }
 
             $amcs = $this->db->get()->result();
+
+            $this->writeNotificationLog('CRON_AMC_QUERY', 'Queried amc_customer schedule', [
+                'schedule'   => $cfg['key'],
+                'date'       => $cfg['date'],
+                'has_col'    => $cfg['has_col'],
+                'found_rows' => count($amcs),
+            ]);
 
             foreach ($amcs as $amc) {
                 $storeId      = (int) ($amc->store_id ?? 0);
@@ -8501,24 +9504,166 @@ if ($plan) {
 
                 $message = "{$cfg['prefix']} is AMC #{$amcId} expiry of {$customerName}" . ($productName !== '' ? " ({$productName})" : '');
 
-                if (!$this->has_notification_on_date($storeId, 'amc', $amcId, $cfg['title'], $today)) {
-                    $this->dispatch_scheduled_notification(
-                        $storeId,
-                        'amc',
-                        $amcId,
-                        $cfg['title'],
-                        $message,
-                        ['amc_id' => $amcId]
-                    );
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'amc', $amcId, $cfg['title'], $today);
+                if ($alreadySentToday) {
+                    $stats['skipped_duplicate']++;
+                    $this->writeNotificationLog('CRON_AMC_DUP', 'Skipped duplicate AMC notification for today', [
+                        'store_id' => $storeId,
+                        'amc_id'   => $amcId,
+                        'schedule' => $cfg['key'],
+                    ]);
+                    if ($cfg['has_col']) {
+                        $this->db->where('id', $amcId)->update('amc_customer', [$cfg['col'] => 1]);
+                    }
+                    continue;
                 }
 
-                if ($cfg['has_col']) {
-                    $this->db->where('id', $amcId)->update('amc_customer', [$cfg['col'] => 1]);
+                $dispatch = $this->dispatch_scheduled_notification(
+                    $storeId,
+                    'amc',
+                    $amcId,
+                    $cfg['title'],
+                    $message,
+                    ['amc_id' => $amcId]
+                );
+
+                if (is_array($dispatch['push'])) {
+                    $stats['push_sent'] += (int) ($dispatch['push']['sent_count'] ?? 0);
+                    $stats['push_failed'] += (int) ($dispatch['push']['failed_count'] ?? 0);
                 }
-                $stats[$cfg['key']]++;
+
+                if (!empty($dispatch['inserted'])) {
+                    if ($cfg['has_col']) {
+                        $this->db->where('id', $amcId)->update('amc_customer', [$cfg['col'] => 1]);
+                    }
+                    $stats[$cfg['key']]++;
+                }
             }
         }
 
+        $this->writeNotificationLog('CRON_AMC_END', 'Finished AMC notification cron', $stats);
+        return $stats;
+    }
+
+    private function run_plan_expiry_notification_cron()
+    {
+        $today = date('Y-m-d');
+        $nowTs = time();
+        $stats = [
+            'checked'           => 0,
+            'sent'              => 0,
+            'skipped_duplicate' => 0,
+            'push_sent'         => 0,
+            'push_failed'       => 0,
+            'by_day'            => [],
+        ];
+
+        if (!$this->db->table_exists('user_subscriptions')) {
+            $this->writeNotificationLog('CRON_PLAN_SKIP', 'user_subscriptions table does not exist', [], 'error');
+            return $stats;
+        }
+
+        $this->writeNotificationLog('CRON_PLAN_START', 'Running plan expiry notification cron (day 7 down to day 0)', [
+            'today' => $today,
+        ]);
+
+        // Evaluate only the latest subscription row per active store owner
+        $subscriptions = $this->db
+            ->select('us.*')
+            ->from('user_subscriptions us')
+            ->join('(SELECT user_id, MAX(id) AS max_id FROM user_subscriptions GROUP BY user_id) latest', 'latest.max_id = us.id', 'inner')
+            ->join('users u', 'u.id = us.user_id', 'inner')
+            ->where('u.role', 2)
+            ->group_start()
+                ->where('u.isActive', 1)
+                ->or_where('u.isActive IS NULL', null, false)
+            ->group_end()
+            ->where_in('us.status', ['active', 'trial'])
+            ->get()
+            ->result();
+
+        $stats['checked'] = count($subscriptions);
+        $this->writeNotificationLog('CRON_PLAN_QUERY', 'Queried latest active/trial subscriptions', [
+            'found_rows' => $stats['checked'],
+        ]);
+
+        foreach ($subscriptions as $sub) {
+            $userId = (int) ($sub->user_id ?? 0);
+            $subId  = (int) ($sub->id ?? 0);
+            if ($userId <= 0 || $subId <= 0) {
+                continue;
+            }
+
+            $endAt = '';
+            if (!empty($sub->end_at) && $sub->end_at !== '0000-00-00 00:00:00') {
+                $endAt = (string) $sub->end_at;
+            } elseif (!empty($sub->end_date) && $sub->end_date !== '0000-00-00') {
+                $endAt = date('Y-m-d', strtotime((string) $sub->end_date)) . ' 23:59:59';
+            }
+
+            $endTs = $endAt !== '' ? strtotime($endAt) : false;
+            if ($endTs === false || $endTs <= $nowTs) {
+                continue;
+            }
+
+            $endYmd   = date('Y-m-d', $endTs);
+            $daysLeft = (int) round((strtotime($endYmd) - strtotime($today)) / 86400);
+            if ($daysLeft < 0 || $daysLeft > 7) {
+                continue;
+            }
+
+            $planName    = trim((string) ($sub->plan_name ?? 'Plan'));
+            $expiryLabel = date('d M Y', $endTs);
+
+            if ($daysLeft === 0) {
+                $title   = 'Plan Expiring Today';
+                $message = "Today is the last day of your {$planName} ({$expiryLabel}). Renew now to avoid service interruption.";
+            } elseif ($daysLeft === 1) {
+                $title   = 'Plan Expiring in 1 Day';
+                $message = "Your {$planName} expires tomorrow ({$expiryLabel}). Renew now to continue without interruption.";
+            } else {
+                $title   = "Plan Expiring in {$daysLeft} Days";
+                $message = "Your {$planName} will expire in {$daysLeft} days ({$expiryLabel}). Renew now to avoid interruption.";
+            }
+
+            $alreadySent = $this->has_notification_on_date($userId, 'plan', $subId, $title, $today);
+            if ($alreadySent) {
+                $stats['skipped_duplicate']++;
+                $this->writeNotificationLog('CRON_PLAN_DUP', 'Skipped duplicate plan expiry notification for today', [
+                    'user_id'   => $userId,
+                    'sub_id'    => $subId,
+                    'days_left' => $daysLeft,
+                ]);
+                continue;
+            }
+
+            $dispatch = $this->dispatch_scheduled_notification(
+                $userId,
+                'plan',
+                $subId,
+                $title,
+                $message,
+                [
+                    'subscription_id' => $subId,
+                    'plan_code'       => (string) ($sub->plan_code ?? ''),
+                    'days_left'       => $daysLeft,
+                    'action'          => 'buy_plan',
+                ]
+            );
+
+            if (is_array($dispatch['push'])) {
+                $stats['push_sent']   += (int) ($dispatch['push']['sent_count'] ?? 0);
+                $stats['push_failed'] += (int) ($dispatch['push']['failed_count'] ?? 0);
+            }
+
+            if (!empty($dispatch['inserted'])) {
+                $stats['sent']++;
+                $dayKey = (string) $daysLeft;
+                $stats['by_day'][$dayKey] = ($stats['by_day'][$dayKey] ?? 0) + 1;
+            }
+        }
+
+        $this->writeNotificationLog('CRON_PLAN_END', 'Finished plan expiry notification cron', $stats);
         return $stats;
     }
 
@@ -8570,24 +9715,12 @@ if ($plan) {
        BUILD USER PAYLOAD
     ------------------------- */
 
-        $userPayload = $this->buildUserPayload($user);
-
-        if (isset($userPayload['subscription'])) {
-            unset($userPayload['subscription']);
-        }
-
+        $userPayload = $this->attachPlanSummaryToUserPayload($this->buildUserPayload($user), (int) $user->id);
         $userPayload['profile_image_raw'] = isset($user->profile_image) ? (string) $user->profile_image : '';
         $userPayload['profile_image_url'] = !empty($user->profile_image)
             ? base_url($user->profile_image)
             : base_url('assets/images/icons/user.png');
         $userPayload['is_active'] = isset($user->isActive) ? (int) $user->isActive : 0;
-
-        $userPayload['has_plan'] = true;
-        $userPayload['plan_details'] = [
-            'plan_name'  => 'Unlimited',
-            'start_date' => date('Y-01-01'),
-            'end_date'   => date('Y-12-31'),
-        ];
 
         return $this->output
             ->set_status_header(200)

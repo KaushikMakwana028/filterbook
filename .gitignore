@@ -20,6 +20,12 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 # Razorpay Config
 application/config/razorpay.php
 
+application/libraries/Fcm_push_service.php
+
+# Firebase Service Account
+application/config/firebase-service-account.json
+application/config/*firebase*.json
+
 
 # IDE Files
 #-------------------------

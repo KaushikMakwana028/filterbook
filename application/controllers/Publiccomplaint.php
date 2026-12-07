@@ -9,6 +9,36 @@ class Publiccomplaint extends CI_Controller
         $this->load->library('session');
     }
 
+    private function writeNotificationLog($stage, $message, $context = [], $level = 'info')
+    {
+        $stage = strtoupper(trim((string) $stage));
+        $line = '[' . date('Y-m-d H:i:s') . '] [' . $stage . '] ' . $message;
+
+        if (!empty($context) && is_array($context)) {
+            $encoded = json_encode($context, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($encoded !== false) {
+                $line .= ' | ' . $encoded;
+            }
+        }
+
+        log_message($level === 'error' ? 'error' : 'info', '[NOTIF_FLOW] [' . $stage . '] ' . $message);
+
+        try {
+            $logDir = APPPATH . 'logs/';
+            if (!is_dir($logDir)) {
+                @mkdir($logDir, 0755, true);
+            }
+            $logFile = $logDir . 'notification_flow-' . date('Y-m-d') . '.php';
+            $prefix = '';
+            if (!file_exists($logFile)) {
+                $prefix = "<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>\n\n";
+            }
+            @file_put_contents($logFile, $prefix . $line . "\n", FILE_APPEND | LOCK_EX);
+        } catch (\Throwable $e) {
+            log_message('error', 'Publiccomplaint failed to write notification_flow log: ' . $e->getMessage());
+        }
+    }
+
     public function form($customer_id = 0)
     {
         $customer_id = (int) $customer_id;
@@ -142,12 +172,22 @@ class Publiccomplaint extends CI_Controller
                 ]);
                 if ($notifInserted) {
                     $notification_id = (int) $this->db->insert_id();
+                    $this->writeNotificationLog('PUBLIC_COMPLAINT_DB_OK', 'Public complaint notification inserted', [
+                        'store_id'        => (int) $customer->store_id,
+                        'complaint_id'    => $complaint_id,
+                        'notification_id' => $notification_id,
+                    ]);
                 } else {
-                    log_message('error', 'Publiccomplaint notification insert failed for complaint_id ' . $complaint_id);
+                    $dbErr = $this->db->error();
+                    $this->writeNotificationLog('PUBLIC_COMPLAINT_DB_ERR', 'Public complaint notification insert failed', [
+                        'store_id'     => (int) $customer->store_id,
+                        'complaint_id' => $complaint_id,
+                        'db_error'     => $dbErr['message'] ?? 'unknown',
+                    ], 'error');
                 }
                 $this->db->db_debug = $prevDbDebug;
 
-                $this->send_expo_push(
+                $pushResult = $this->send_expo_push(
                     (int) $customer->store_id,
                     $title,
                     $message,
@@ -157,11 +197,23 @@ class Publiccomplaint extends CI_Controller
                         'notification_id' => $notification_id
                     ]
                 );
+                $this->writeNotificationLog('PUBLIC_COMPLAINT_PUSH_DONE', 'Public complaint push dispatch finished', [
+                    'store_id'        => (int) $customer->store_id,
+                    'complaint_id'    => $complaint_id,
+                    'notification_id' => $notification_id,
+                    'push_sent'       => is_array($pushResult) ? ($pushResult['sent_count'] ?? 0) : 0,
+                    'push_failed'     => is_array($pushResult) ? ($pushResult['failed_count'] ?? 0) : 0,
+                    'no_tokens'       => $pushResult === false,
+                ]);
             } catch (\Throwable $e) {
                 if (isset($prevDbDebug)) {
                     $this->db->db_debug = $prevDbDebug;
                 }
-                log_message('error', 'Publiccomplaint push error for complaint_id ' . $complaint_id . ': ' . $e->getMessage());
+                $this->writeNotificationLog('PUBLIC_COMPLAINT_ERR', 'Public complaint push exception', [
+                    'store_id'     => (int) $customer->store_id,
+                    'complaint_id' => $complaint_id,
+                    'error'        => $e->getMessage(),
+                ], 'error');
             }
         }
 
@@ -214,15 +266,29 @@ class Publiccomplaint extends CI_Controller
         }
 
         $validTokens = [];
+        $maskedValid = [];
+        $invalidCount = 0;
         $seen = [];
         foreach ($rows as $row) {
             $token = isset($row->fcm_token) ? trim((string) $row->fcm_token) : '';
-            if (!$this->is_valid_expo_token($token) || isset($seen[$token])) {
+            if (!$this->is_valid_expo_token($token)) {
+                $invalidCount++;
                 continue;
             }
-            $seen[$token] = true;
-            $validTokens[] = $token;
+            if (!isset($seen[$token])) {
+                $seen[$token] = true;
+                $validTokens[] = $token;
+                $maskedValid[] = $this->mask_expo_token($token);
+            }
         }
+
+        $this->writeNotificationLog('PUBLIC_TOKEN_LOOKUP', 'Looked up Expo tokens for public complaint', [
+            'store_id'      => $storeId,
+            'db_rows'       => count($rows),
+            'valid_count'   => count($validTokens),
+            'invalid_count' => $invalidCount,
+            'tokens'        => $maskedValid,
+        ], count($validTokens) === 0 ? 'error' : 'info');
 
         return $validTokens;
     }
@@ -260,100 +326,67 @@ class Publiccomplaint extends CI_Controller
             return false;
         }
 
-        $tokens = $this->get_valid_expo_tokens($storeId);
-        if (empty($tokens)) {
-            log_message('info', 'Publiccomplaint push skipped: no valid Expo tokens for store_id ' . $storeId . '.');
-            return false;
-        }
-
         $dataArray = is_array($data) ? $data : [];
         if (!isset($dataArray['store_id'])) {
             $dataArray['store_id'] = $storeId;
         }
-        $payloadData    = !empty($dataArray) ? (object) $dataArray : (object) [];
-        $batches        = array_chunk($tokens, 100);
-        $sentCount      = 0;
-        $failedCount    = 0;
-        $tokensToDelete = [];
 
-        foreach ($batches as $batchIndex => $batchTokens) {
-            $messages = [];
-            foreach ($batchTokens as $expoToken) {
-                $messages[] = [
-                    'to'        => $expoToken,
-                    'title'     => (string) $title,
-                    'body'      => (string) $message,
-                    'sound'     => 'default',
-                    'priority'  => 'high',
-                    'channelId' => 'default',
-                    'data'      => $payloadData,
+        $tokens = $this->get_valid_expo_tokens($storeId);
+        if (empty($tokens)) {
+            $this->load->library('fcm_push_service');
+            $directOnly = $this->fcm_push_service->sendToStore(
+                $storeId,
+                $title,
+                $message,
+                $dataArray,
+                function ($stage, $msg, $ctx, $lvl) {
+                    $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
+                }
+            );
+            if (is_array($directOnly) && !empty($directOnly['sent_count'])) {
+                return [
+                    'success'      => true,
+                    'sent_count'   => (int) $directOnly['sent_count'],
+                    'failed_count' => (int) ($directOnly['failed_count'] ?? 0),
                 ];
             }
-
-            $encodedBody = json_encode($messages);
-            if ($encodedBody === false) {
-                $failedCount += count($batchTokens);
-                continue;
-            }
-
-            $ch = curl_init('https://exp.host/--/api/v2/push/send');
-            if ($ch === false) {
-                $failedCount += count($batchTokens);
-                continue;
-            }
-
-            curl_setopt_array($ch, [
-                CURLOPT_POST           => true,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT        => 15,
-                CURLOPT_SSL_VERIFYPEER => true,
-                CURLOPT_SSL_VERIFYHOST => 2,
-                CURLOPT_HTTPHEADER     => [
-                    'Accept: application/json',
-                    'Accept-Encoding: gzip, deflate',
-                    'Content-Type: application/json',
-                ],
-                CURLOPT_POSTFIELDS     => $encodedBody,
-            ]);
-
-            $rawResponse = curl_exec($ch);
-            $curlErrno   = curl_errno($ch);
-            $curlError   = curl_error($ch);
-            $httpCode    = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($curlErrno !== 0 || $rawResponse === false) {
-                log_message('error', 'Publiccomplaint push cURL error (store_id ' . $storeId . '): [' . $curlErrno . '] ' . $curlError);
-                $failedCount += count($batchTokens);
-                continue;
-            }
-
-            $decoded = is_string($rawResponse) ? json_decode($rawResponse, true) : null;
-            if ($httpCode < 200 || $httpCode >= 300 || !is_array($decoded) || !isset($decoded['data']) || !is_array($decoded['data'])) {
-                log_message('error', 'Publiccomplaint push HTTP/response error ' . $httpCode . ' (store_id ' . $storeId . ', batch ' . $batchIndex . ').');
-                $failedCount += count($batchTokens);
-                continue;
-            }
-
-            $tickets = array_values($decoded['data']);
-            foreach ($batchTokens as $idx => $expoToken) {
-                $ticket = (isset($tickets[$idx]) && is_array($tickets[$idx])) ? $tickets[$idx] : null;
-                if ($ticket && ($ticket['status'] ?? '') === 'ok') {
-                    $sentCount++;
-                    continue;
-                }
-                $failedCount++;
-                $errCode = isset($ticket['details']['error']) ? (string) $ticket['details']['error'] : 'UnknownError';
-                log_message('error', 'Publiccomplaint push ticket error [' . $errCode . '] for ' . $this->mask_expo_token($expoToken) . ' (store_id ' . $storeId . ').');
-                if ($errCode === 'DeviceNotRegistered') {
-                    $tokensToDelete[] = $expoToken;
-                }
-            }
+            log_message('info', 'Publiccomplaint push skipped: no valid Expo tokens for store_id ' . $storeId . '.');
+            return false;
         }
+
+        $this->load->library('fcm_push_service');
+        $expoRes = $this->fcm_push_service->sendExpoTokens(
+            $storeId,
+            $tokens,
+            $title,
+            $message,
+            $dataArray,
+            function ($tok) {
+                return $this->mask_expo_token($tok);
+            },
+            function ($stage, $msg, $ctx, $lvl) {
+                $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
+            }
+        );
+        $sentCount      = (int) ($expoRes['sent_count'] ?? 0);
+        $failedCount    = (int) ($expoRes['failed_count'] ?? 0);
+        $tokensToDelete = $expoRes['tokens_to_delete'] ?? [];
 
         if (!empty($tokensToDelete)) {
             $this->delete_expo_tokens($tokensToDelete, $storeId);
+        }
+
+        $directFcm = $this->fcm_push_service->sendToStore(
+            $storeId,
+            $title,
+            $message,
+            $dataArray,
+            function ($stage, $msg, $ctx, $lvl) {
+                $this->writeNotificationLog($stage, $msg, $ctx, $lvl);
+            }
+        );
+        if (is_array($directFcm) && !empty($directFcm['sent_count'])) {
+            $sentCount = max($sentCount, (int) $directFcm['sent_count']);
         }
 
         return [

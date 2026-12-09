@@ -385,6 +385,7 @@ $isOutOfStock  = $quantity <= 0;
                     </div>
                 </div>
                 <div class="pd-head-actions">
+                    <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'product', 'notif_entity_id' => (int) ($product->id ?? 0)]); ?>
                     <!-- <a href="<?= site_url('admin/product') ?>" class="pd-btn-back">
                         <i class="bi bi-arrow-left"></i> Back to Products
                     </a> -->

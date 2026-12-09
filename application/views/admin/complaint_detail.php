@@ -370,6 +370,9 @@ if (strlen($cleanMobile) > 10) {
                 <p>Submitted by <?= htmlspecialchars($complaint->name ?? '-') ?> &bull; <?= htmlspecialchars($complaint->product_name ?? '-') ?></p>
             </div>
         </div>
+        <div class="sv-head-actions">
+            <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'complaint', 'notif_entity_id' => (int) ($complaint->id ?? 0)]); ?>
+        </div>
     </div>
 
     <!-- ═══ Status Strip ═══ -->

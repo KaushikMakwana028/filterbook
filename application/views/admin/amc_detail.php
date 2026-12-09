@@ -439,6 +439,7 @@ if (strlen($cleanMobile) > 10) {
             </div>
         </div>
         <div class="sv-head-actions">
+            <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'amc', 'notif_entity_id' => (int) ($amc->id ?? 0)]); ?>
             <a href="<?= site_url('admin/amc/edit/' . (int) $amc->id) ?>" class="sv-btn-edit">
                 <i class="bi bi-pencil"></i> Edit Contract
             </a>

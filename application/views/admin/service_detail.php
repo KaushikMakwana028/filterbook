@@ -441,6 +441,9 @@ if (strlen($cleanMobile) > 10) {
                 <p><?= htmlspecialchars($service->customer_name ?? 'Customer') ?> &bull; <?= htmlspecialchars($service->product_name ?? '-') ?></p>
             </div>
         </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'service', 'notif_entity_id' => (int) ($service->id ?? 0)]); ?>
+        </div>
     </div>
 
     <!-- ═══ Stats Cards ═══ -->

@@ -443,6 +443,7 @@ class Auth extends CI_Controller
         $planExemptMethods = [
             'me',
             'logout',
+            'dashboard',
             'get_profile',
             'profile_details',
             'delete_account',
@@ -454,10 +455,6 @@ class Auth extends CI_Controller
             'check_plan',
             'save_plan',
             'save_device_token',
-            'get_notification',
-            'read_notification',
-            'read_all_notifications',
-            'delete_notification',
             'test_notification',
             'check_push_receipts',
             'notification_diagnostics',
@@ -4265,7 +4262,7 @@ class Auth extends CI_Controller
             'amc_amount'    => $amc_amount,
             'special_notes' => $notes,
             'status'        => $status,
-            'created_at'    => date('Y-m-d')
+            'created_at'    => date('Y-m-d H:i:s')
         ];
 
         $this->db->insert('amc_customer', $amcData);
@@ -4866,8 +4863,14 @@ class Auth extends CI_Controller
     public function service_notification_cron()
     {
         header('Content-Type: application/json');
-        $this->writeNotificationLog('CRON_HTTP', 'service_notification_cron triggered', ['ip' => $this->input->ip_address()]);
-        $summary = $this->run_service_notification_cron();
+        $force = ((string) $this->input->get('force') === '1');
+        $storeFilter = max(0, (int) ($this->input->get('store_id') ?? 0));
+        $this->writeNotificationLog('CRON_HTTP', 'service_notification_cron triggered', [
+            'ip' => $this->input->ip_address(),
+            'force' => $force,
+            'store_id' => $storeFilter,
+        ]);
+        $summary = $this->run_service_notification_cron($storeFilter, $force);
 
         return $this->output
             ->set_status_header(200)
@@ -4883,8 +4886,14 @@ class Auth extends CI_Controller
     public function amc_notification_cron()
     {
         header('Content-Type: application/json');
-        $this->writeNotificationLog('CRON_HTTP', 'amc_notification_cron triggered', ['ip' => $this->input->ip_address()]);
-        $summary = $this->run_amc_notification_cron();
+        $force = ((string) $this->input->get('force') === '1');
+        $storeFilter = max(0, (int) ($this->input->get('store_id') ?? 0));
+        $this->writeNotificationLog('CRON_HTTP', 'amc_notification_cron triggered', [
+            'ip' => $this->input->ip_address(),
+            'force' => $force,
+            'store_id' => $storeFilter,
+        ]);
+        $summary = $this->run_amc_notification_cron($storeFilter, $force);
 
         return $this->output
             ->set_status_header(200)
@@ -4900,8 +4909,17 @@ class Auth extends CI_Controller
     public function plan_notification_cron()
     {
         header('Content-Type: application/json');
-        $this->writeNotificationLog('CRON_HTTP', 'plan_notification_cron triggered', ['ip' => $this->input->ip_address()]);
-        $summary = $this->run_plan_expiry_notification_cron();
+        $force = ((string) $this->input->get('force') === '1');
+        $storeFilter = max(0, (int) ($this->input->get('store_id') ?? 0));
+        $this->writeNotificationLog('CRON_HTTP', 'plan_notification_cron triggered', [
+            'ip' => $this->input->ip_address(),
+            'force' => $force,
+            'store_id' => $storeFilter,
+        ]);
+        $summary = [
+            'active_plans'  => $this->run_plan_expiry_notification_cron($storeFilter, $force),
+            'expired_plans' => $this->run_expired_plan_limited_notifications($storeFilter, $force),
+        ];
 
         return $this->output
             ->set_status_header(200)
@@ -4917,14 +4935,26 @@ class Auth extends CI_Controller
     public function daily_notification_cron()
     {
         header('Content-Type: application/json');
-        $this->writeNotificationLog('CRON_HTTP', 'daily_notification_cron triggered', ['ip' => $this->input->ip_address()]);
+        $force = ((string) $this->input->get('force') === '1');
+        $storeFilter = max(0, (int) ($this->input->get('store_id') ?? 0));
+        $this->writeNotificationLog('CRON_HTTP', 'daily_notification_cron triggered', [
+            'ip'          => $this->input->ip_address(),
+            'server_time' => date('Y-m-d H:i:s'),
+            'timezone'    => date_default_timezone_get(),
+            'force'       => $force,
+            'store_id'    => $storeFilter,
+        ]);
 
         $summary = [
-            'date'    => date('Y-m-d'),
-            'service' => $this->run_service_notification_cron(),
-            'emi'     => $this->run_emi_notification_cron(),
-            'amc'     => $this->run_amc_notification_cron(),
-            'plan'    => $this->run_plan_expiry_notification_cron(),
+            'date'          => date('Y-m-d'),
+            'server_time'   => date('H:i:s'),
+            'timezone'      => date_default_timezone_get(),
+            'forced'        => $force,
+            'service'       => $this->run_service_notification_cron($storeFilter, $force),
+            'emi'           => $this->run_emi_notification_cron($storeFilter, $force),
+            'amc'           => $this->run_amc_notification_cron($storeFilter, $force),
+            'plan'          => $this->run_plan_expiry_notification_cron($storeFilter, $force),
+            'expired_plans' => $this->run_expired_plan_limited_notifications($storeFilter, $force),
         ];
 
         $this->writeNotificationLog('CRON_DAILY_DONE', 'daily_notification_cron finished', $summary);
@@ -5554,8 +5584,14 @@ class Auth extends CI_Controller
     public function emi_notification_cron()
     {
         header('Content-Type: application/json');
-        $this->writeNotificationLog('CRON_HTTP', 'emi_notification_cron triggered', ['ip' => $this->input->ip_address()]);
-        $summary = $this->run_emi_notification_cron();
+        $force = ((string) $this->input->get('force') === '1');
+        $storeFilter = max(0, (int) ($this->input->get('store_id') ?? 0));
+        $this->writeNotificationLog('CRON_HTTP', 'emi_notification_cron triggered', [
+            'ip' => $this->input->ip_address(),
+            'force' => $force,
+            'store_id' => $storeFilter,
+        ]);
+        $summary = $this->run_emi_notification_cron($storeFilter, $force);
 
         return $this->output
             ->set_status_header(200)
@@ -8357,6 +8393,7 @@ class Auth extends CI_Controller
         }
 
         $store_id = (int) $user->id;
+        $this->run_store_due_notifications_throttled($store_id);
 
         $page = max(1, (int) ($this->input->get('page') ?? 1));
         $perPage = (int) ($this->input->get('per_page') ?? 10);
@@ -9208,44 +9245,413 @@ class Auth extends CI_Controller
         ];
     }
 
-    private function run_service_notification_cron()
+    private $storeNotifPrefsCache = [];
+    private $storePlanExpiredCache = [];
+
+    private function isStorePlanExpired($storeId)
     {
-        $today    = date('Y-m-d');
-        $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
+        $storeId = (int) $storeId;
+        if ($storeId <= 0) {
+            return true;
+        }
+        if (array_key_exists($storeId, $this->storePlanExpiredCache)) {
+            return $this->storePlanExpiredCache[$storeId];
+        }
+        $this->load->model('Plan_model');
+        $summary = $this->Plan_model->get_plan_summary($storeId);
+        $expired = !empty($summary['is_expired']);
+        $this->storePlanExpiredCache[$storeId] = $expired;
+        return $expired;
+    }
+
+    private function normalizeNotificationTime($raw)
+    {
+        $val = trim((string) $raw);
+        if ($val === '') {
+            return '09:00';
+        }
+        if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?$/', $val, $m)) {
+            return sprintf('%02d:%02d', (int) $m[1], (int) $m[2]);
+        }
+        $ts = strtotime($val);
+        if ($ts !== false) {
+            return date('H:i', $ts);
+        }
+        return null;
+    }
+
+    private function getStoreNotificationSettings($storeId)
+    {
+        $storeId = (int) $storeId;
+        if ($storeId > 0 && isset($this->storeNotifPrefsCache[$storeId])) {
+            return $this->storeNotifPrefsCache[$storeId];
+        }
+
+        $baseTime = '09:00';
+        $catTimes = [
+            'service' => null,
+            'emi'     => null,
+            'amc'     => null,
+            'plan'    => null,
+        ];
+        $enabled  = 1;
+        $timezone = 'Asia/Kolkata';
+
+        $hasTimeCol    = $this->tableHasColumnCached('users', 'notification_time');
+        $hasEnabledCol = $this->tableHasColumnCached('users', 'notifications_enabled');
+        $hasTzCol      = $this->tableHasColumnCached('users', 'timezone');
+        $catColExists  = [
+            'service' => $this->tableHasColumnCached('users', 'service_notification_time'),
+            'emi'     => $this->tableHasColumnCached('users', 'emi_notification_time'),
+            'amc'     => $this->tableHasColumnCached('users', 'amc_notification_time'),
+            'plan'    => $this->tableHasColumnCached('users', 'plan_notification_time'),
+        ];
+
+        if ($storeId > 0 && ($hasTimeCol || $hasEnabledCol || $hasTzCol || in_array(true, $catColExists, true))) {
+            $row = $this->db->where('id', $storeId)->get('users')->row();
+            if ($row) {
+                if ($hasTimeCol && !empty($row->notification_time)) {
+                    $norm = $this->normalizeNotificationTime($row->notification_time);
+                    if ($norm !== null) {
+                        $baseTime = $norm;
+                    }
+                }
+                foreach ($catTimes as $cat => $_) {
+                    $colName = $cat . '_notification_time';
+                    if ($catColExists[$cat] && !empty($row->{$colName})) {
+                        $norm = $this->normalizeNotificationTime($row->{$colName});
+                        if ($norm !== null) {
+                            $catTimes[$cat] = $norm;
+                        }
+                    }
+                }
+                if ($hasEnabledCol && isset($row->notifications_enabled)) {
+                    $enabled = ((int) $row->notifications_enabled) === 0 ? 0 : 1;
+                }
+                if ($hasTzCol && !empty($row->timezone)) {
+                    $timezone = (string) $row->timezone;
+                }
+            }
+        }
+
+        $fallbackFile = APPPATH . 'logs/notification_settings.json';
+        if ($storeId > 0 && file_exists($fallbackFile)) {
+            $decoded = json_decode((string) @file_get_contents($fallbackFile), true);
+            if (is_array($decoded) && !empty($decoded[(string) $storeId]) && is_array($decoded[(string) $storeId])) {
+                $entry = $decoded[(string) $storeId];
+                if (!$hasTimeCol && !empty($entry['notification_time'])) {
+                    $norm = $this->normalizeNotificationTime($entry['notification_time']);
+                    if ($norm !== null) {
+                        $baseTime = $norm;
+                    }
+                }
+                foreach ($catTimes as $cat => $_) {
+                    $key = $cat . '_notification_time';
+                    if (!$catColExists[$cat] && !empty($entry[$key])) {
+                        $norm = $this->normalizeNotificationTime($entry[$key]);
+                        if ($norm !== null) {
+                            $catTimes[$cat] = $norm;
+                        }
+                    }
+                }
+                if (!$hasEnabledCol && isset($entry['notifications_enabled'])) {
+                    $enabled = ((int) $entry['notifications_enabled']) === 0 ? 0 : 1;
+                }
+            }
+        }
+
+        foreach ($catTimes as $cat => $val) {
+            if ($val === null) {
+                $catTimes[$cat] = $baseTime;
+            }
+        }
+
+        $format12 = function ($t24) {
+            return date('h:i A', strtotime('2000-01-01 ' . $t24 . ':00'));
+        };
+
+        $settings = [
+            'store_id'                      => $storeId,
+            'notification_time'             => $catTimes['service'],
+            'notification_time_12h'         => $format12($catTimes['service']),
+            'service_notification_time'     => $catTimes['service'],
+            'service_notification_time_12h' => $format12($catTimes['service']),
+            'emi_notification_time'         => $catTimes['emi'],
+            'emi_notification_time_12h'     => $format12($catTimes['emi']),
+            'amc_notification_time'         => $catTimes['amc'],
+            'amc_notification_time_12h'     => $format12($catTimes['amc']),
+            'plan_notification_time'        => $catTimes['plan'],
+            'plan_notification_time_12h'    => $format12($catTimes['plan']),
+            'notifications_enabled'         => $enabled,
+            'timezone'                      => $timezone,
+            'server_time'                   => date('H:i'),
+            'server_time_12h'               => date('h:i A'),
+        ];
+
+        if ($storeId > 0) {
+            $this->storeNotifPrefsCache[$storeId] = $settings;
+        }
+        return $settings;
+    }
+
+    private function isStoreNotificationWindowDue($storeId, $force = false, $category = 'default')
+    {
+        if ($force) {
+            return ['due' => true, 'reason' => 'forced'];
+        }
+        $settings = $this->getStoreNotificationSettings($storeId);
+        if ((int) ($settings['notifications_enabled'] ?? 1) === 0) {
+            return ['due' => false, 'reason' => 'disabled', 'settings' => $settings];
+        }
+        $keyMap = [
+            'service' => 'service_notification_time',
+            'emi'     => 'emi_notification_time',
+            'amc'     => 'amc_notification_time',
+            'plan'    => 'plan_notification_time',
+        ];
+        $field     = $keyMap[$category] ?? 'notification_time';
+        $preferred = (string) ($settings[$field] ?? '09:00');
+        $nowHm     = date('H:i');
+        return [
+            'due'            => ($nowHm >= $preferred),
+            'reason'         => ($nowHm >= $preferred) ? 'due' : 'before_time',
+            'category'       => $category,
+            'preferred_time' => $preferred,
+            'current_time'   => $nowHm,
+        ];
+    }
+
+    private function run_store_due_notifications_throttled($storeId)
+    {
+        $storeId = (int) $storeId;
+        if ($storeId <= 0) {
+            return;
+        }
+        $settings = $this->getStoreNotificationSettings($storeId);
+        if ((int) ($settings['notifications_enabled'] ?? 1) === 0) {
+            return;
+        }
+
+        $throttleFile = APPPATH . 'logs/cron_fallback_last.json';
+        $map = [];
+        if (file_exists($throttleFile)) {
+            $decoded = json_decode((string) @file_get_contents($throttleFile), true);
+            if (is_array($decoded)) {
+                $map = $decoded;
+            }
+        }
+        $lastRun = (int) ($map[(string) $storeId] ?? 0);
+        if ($lastRun > 0 && (time() - $lastRun) < 300) {
+            return;
+        }
+        $map[(string) $storeId] = time();
+        @file_put_contents($throttleFile, json_encode($map), LOCK_EX);
+
+        if ($this->isStorePlanExpired($storeId)) {
+            $this->run_expired_plan_limited_notifications($storeId, false);
+            return;
+        }
+
+        $this->run_service_notification_cron($storeId, false);
+        $this->run_emi_notification_cron($storeId, false);
+        $this->run_amc_notification_cron($storeId, false);
+        $this->run_plan_expiry_notification_cron($storeId, false);
+    }
+
+    public function notification_settings()
+    {
+        header('Content-Type: application/json');
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $storeId = (int) $user->id;
+        $method  = strtoupper((string) $this->input->method(TRUE));
+
+        if ($method === 'GET') {
+            return $this->respond([
+                'code'    => 200,
+                'status'  => true,
+                'message' => 'Notification settings fetched successfully.',
+                'data'    => $this->getStoreNotificationSettings($storeId),
+            ], 200);
+        }
+
+        if ($method !== 'POST' && $method !== 'PUT') {
+            return $this->respond([
+                'code'    => 405,
+                'status'  => false,
+                'message' => 'Method not allowed.',
+            ], 405);
+        }
+
+        $input   = $this->getRequestPayload();
+        $current = $this->getStoreNotificationSettings($storeId);
+
+        $fallbackDefault = null;
+        if (array_key_exists('notification_time', $input)) {
+            $fallbackDefault = $this->normalizeNotificationTime($input['notification_time']);
+            if ($fallbackDefault === null) {
+                return $this->respond([
+                    'code'    => 422,
+                    'status'  => false,
+                    'message' => 'Invalid notification time format. Use HH:MM (e.g. 12:00 or 09:30 AM).',
+                ], 422);
+            }
+        }
+
+        $resolvedCatTimes = [];
+        foreach (['service', 'emi', 'amc', 'plan'] as $cat) {
+            $field = $cat . '_notification_time';
+            if (array_key_exists($field, $input)) {
+                $norm = $this->normalizeNotificationTime($input[$field]);
+                if ($norm === null) {
+                    return $this->respond([
+                        'code'    => 422,
+                        'status'  => false,
+                        'message' => 'Invalid time format for ' . strtoupper($cat) . ' notifications.',
+                    ], 422);
+                }
+                $resolvedCatTimes[$field] = $norm;
+            } elseif ($fallbackDefault !== null) {
+                $resolvedCatTimes[$field] = $fallbackDefault;
+            } else {
+                $resolvedCatTimes[$field] = $current[$field] ?? $current['notification_time'] ?? '09:00';
+            }
+        }
+
+        $primaryTime24 = $fallbackDefault !== null ? $fallbackDefault : $resolvedCatTimes['service_notification_time'];
+        $enabled = array_key_exists('notifications_enabled', $input)
+            ? (((int) $input['notifications_enabled']) === 0 || $input['notifications_enabled'] === false ? 0 : 1)
+            : (int) $current['notifications_enabled'];
+        $timezone = 'Asia/Kolkata';
+
+        $updateData = [];
+        if ($this->tableHasColumnCached('users', 'notification_time')) {
+            $updateData['notification_time'] = $primaryTime24;
+        }
+        foreach ($resolvedCatTimes as $field => $val) {
+            if ($this->tableHasColumnCached('users', $field)) {
+                $updateData[$field] = $val;
+            }
+        }
+        if ($this->tableHasColumnCached('users', 'notifications_enabled')) {
+            $updateData['notifications_enabled'] = $enabled;
+        }
+        if ($this->tableHasColumnCached('users', 'timezone')) {
+            $updateData['timezone'] = $timezone;
+        }
+
+        if (!empty($updateData)) {
+            $this->db->where('id', $storeId)->update('users', $updateData);
+        }
+
+        $fallbackFile = APPPATH . 'logs/notification_settings.json';
+        $map = [];
+        if (file_exists($fallbackFile)) {
+            $decoded = json_decode((string) @file_get_contents($fallbackFile), true);
+            if (is_array($decoded)) {
+                $map = $decoded;
+            }
+        }
+        $map[(string) $storeId] = array_merge([
+            'notification_time'     => $primaryTime24,
+            'notifications_enabled' => $enabled,
+            'timezone'              => $timezone,
+            'updated_at'            => date('Y-m-d H:i:s'),
+        ], $resolvedCatTimes);
+        @file_put_contents($fallbackFile, json_encode($map), LOCK_EX);
+
+        unset($this->storeNotifPrefsCache[$storeId]);
+        $saved = $this->getStoreNotificationSettings($storeId);
+
+        $this->writeNotificationLog('NOTIF_SETTINGS_SAVED', 'Updated per-type store notification times', $saved);
+
+        if ($enabled === 1) {
+            $nowHm = date('H:i');
+            if ($this->isStorePlanExpired($storeId)) {
+                if ($nowHm >= $saved['plan_notification_time']) {
+                    $this->run_expired_plan_limited_notifications($storeId, false);
+                }
+            } else {
+                if ($nowHm >= $saved['service_notification_time']) {
+                    $this->run_service_notification_cron($storeId, false);
+                }
+                if ($nowHm >= $saved['emi_notification_time']) {
+                    $this->run_emi_notification_cron($storeId, false);
+                }
+                if ($nowHm >= $saved['amc_notification_time']) {
+                    $this->run_amc_notification_cron($storeId, false);
+                }
+                if ($nowHm >= $saved['plan_notification_time']) {
+                    $this->run_plan_expiry_notification_cron($storeId, false);
+                }
+            }
+        }
+
+        return $this->respond([
+            'code'    => 200,
+            'status'  => true,
+            'message' => 'Notification schedule saved successfully.',
+            'data'    => $saved,
+        ], 200);
+    }
+
+    private function run_service_notification_cron($onlyStoreId = 0, $force = false)
+    {
+        $onlyStoreId = (int) $onlyStoreId;
+        $today       = date('Y-m-d');
+        $tomorrow    = date('Y-m-d', strtotime('+1 day'));
+        $stats       = ['today' => 0, 'tomorrow' => 0, 'overdue' => 0, 'skipped_duplicate' => 0, 'skipped_before_time' => 0, 'skipped_expired_plan' => 0, 'push_sent' => 0, 'push_failed' => 0];
 
         $this->writeNotificationLog('CRON_SERVICE_START', 'Running service notification cron', [
-            'today'    => $today,
-            'tomorrow' => $tomorrow,
+            'today'       => $today,
+            'tomorrow'    => $tomorrow,
+            'store_id'    => $onlyStoreId,
+            'force'       => (bool) $force,
+            'server_time' => date('H:i:s'),
         ]);
 
         $schedules = [
             [
-                'key'    => 'today',
-                'date'   => $today,
-                'col'    => 'notify_today',
-                'title'  => 'Service Due Today',
-                'prefix' => 'Today',
+                'key'     => 'today',
+                'op'      => '=',
+                'date'    => $today,
+                'col'     => 'notify_today',
             ],
             [
-                'key'    => 'tomorrow',
-                'date'   => $tomorrow,
-                'col'    => 'notify_tomorrow',
-                'title'  => 'Upcoming Service Tomorrow',
-                'prefix' => 'Tomorrow',
+                'key'     => 'tomorrow',
+                'op'      => '=',
+                'date'    => $tomorrow,
+                'col'     => 'notify_tomorrow',
+            ],
+            [
+                'key'     => 'overdue',
+                'op'      => '<',
+                'date'    => $today,
+                'col'     => null,
             ],
         ];
 
         foreach ($schedules as $cfg) {
-            $hasCol = $this->tableHasColumnCached('service_log', $cfg['col']);
+            $hasCol = $cfg['col'] ? $this->tableHasColumnCached('service_log', $cfg['col']) : false;
             $this->db
                 ->select('service_log.*, customers.name as customer_name, orders.product_name, orders.store_id')
                 ->from('service_log')
                 ->join('orders', 'orders.id = service_log.order_id')
                 ->join('customers', 'customers.id = service_log.customer_id', 'left')
-                ->where('service_log.service_date', $cfg['date'])
+                ->where('service_log.service_date ' . $cfg['op'], $cfg['date'])
                 ->where('service_log.status', 0)
                 ->where('orders.store_id >', 0);
+
+            if ($cfg['key'] === 'overdue') {
+                $this->db->where('service_log.service_date >=', date('Y-m-d', strtotime('-60 days')));
+            }
+
+            if ($onlyStoreId > 0) {
+                $this->db->where('orders.store_id', $onlyStoreId);
+            }
 
             if ($hasCol) {
                 $this->db->group_start()
@@ -9264,19 +9670,45 @@ class Auth extends CI_Controller
             ]);
 
             foreach ($services as $service) {
-                $storeId      = (int) ($service->store_id ?? 0);
-                $serviceId    = (int) ($service->id ?? 0);
+                $storeId   = (int) ($service->store_id ?? 0);
+                $serviceId = (int) ($service->id ?? 0);
+
+                if ($this->isStorePlanExpired($storeId)) {
+                    $stats['skipped_expired_plan']++;
+                    continue;
+                }
+
+                $window = $this->isStoreNotificationWindowDue($storeId, $force, 'service');
+                if (empty($window['due'])) {
+                    $stats['skipped_before_time']++;
+                    continue;
+                }
+
                 $customerName = trim((string) ($service->customer_name ?? ''));
                 if ($customerName === '') {
                     $customerName = 'Customer';
                 }
-                $productName = trim((string) ($service->product_name ?? ''));
-                $serviceNum  = (int) ($service->service_number ?? 0);
-                $serviceLabel = $serviceNum > 0 ? "Service #{$serviceNum}" : 'service';
+                $productName  = trim((string) ($service->product_name ?? ''));
+                $serviceNum   = (int) ($service->service_number ?? 0);
+                $serviceLabel = $serviceNum > 0 ? "Service #{$serviceNum}" : 'Service';
+                $prodPart     = $productName !== '' ? " ({$productName})" : '';
+                $dueYmd       = (string) ($service->service_date ?? $today);
+                $duePretty    = date('d M Y', strtotime($dueYmd));
 
-                $message = "{$cfg['prefix']} is {$serviceLabel} of {$customerName}" . ($productName !== '' ? " ({$productName})" : '');
+                if ($cfg['key'] === 'overdue') {
+                    $daysOverdue = max(1, (int) round((strtotime($today) - strtotime($dueYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "Service Overdue ({$dayWord})";
+                    $message = "Overdue Alert: {$customerName}'s {$serviceLabel}{$prodPart} was due on {$duePretty} ({$dayWord} overdue). Please complete it soon.";
+                } elseif ($cfg['key'] === 'today') {
+                    $title   = 'Service Due Today';
+                    $message = "Reminder: {$customerName}'s {$serviceLabel}{$prodPart} is due today ({$duePretty}).";
+                } else {
+                    $title   = 'Upcoming Service Tomorrow';
+                    $message = "Reminder: {$customerName}'s {$serviceLabel}{$prodPart} is scheduled for tomorrow ({$duePretty}).";
+                }
 
-                $alreadySentToday = $this->has_notification_on_date($storeId, 'service', $serviceId, $cfg['title'], $today);
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'service', $serviceId, $title, $today);
                 if ($alreadySentToday) {
                     $stats['skipped_duplicate']++;
                     $this->writeNotificationLog('CRON_SERVICE_DUP', 'Skipped duplicate service notification for today', [
@@ -9294,7 +9726,7 @@ class Auth extends CI_Controller
                     $storeId,
                     'service',
                     $serviceId,
-                    $cfg['title'],
+                    $title,
                     $message,
                     [
                         'service_id'     => $serviceId,
@@ -9320,46 +9752,60 @@ class Auth extends CI_Controller
         return $stats;
     }
 
-    private function run_emi_notification_cron()
+    private function run_emi_notification_cron($onlyStoreId = 0, $force = false)
     {
-        $today    = date('Y-m-d');
-        $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
+        $onlyStoreId = (int) $onlyStoreId;
+        $today       = date('Y-m-d');
+        $tomorrow    = date('Y-m-d', strtotime('+1 day'));
+        $stats       = ['today' => 0, 'tomorrow' => 0, 'overdue' => 0, 'skipped_duplicate' => 0, 'skipped_before_time' => 0, 'skipped_expired_plan' => 0, 'push_sent' => 0, 'push_failed' => 0];
 
         $this->writeNotificationLog('CRON_EMI_START', 'Running EMI notification cron', [
-            'today'    => $today,
-            'tomorrow' => $tomorrow,
+            'today'       => $today,
+            'tomorrow'    => $tomorrow,
+            'store_id'    => $onlyStoreId,
+            'force'       => (bool) $force,
+            'server_time' => date('H:i:s'),
         ]);
 
         $schedules = [
             [
-                'key'    => 'today',
-                'date'   => $today,
-                'col'    => 'notify_today',
-                'title'  => 'EMI Due Today',
-                'prefix' => 'Today',
-                'suffix' => ' due',
+                'key'  => 'today',
+                'op'   => '=',
+                'date' => $today,
+                'col'  => 'notify_today',
             ],
             [
-                'key'    => 'tomorrow',
-                'date'   => $tomorrow,
-                'col'    => 'notify_tomorrow',
-                'title'  => 'Upcoming EMI Tomorrow',
-                'prefix' => 'Tomorrow',
-                'suffix' => '',
+                'key'  => 'tomorrow',
+                'op'   => '=',
+                'date' => $tomorrow,
+                'col'  => 'notify_tomorrow',
+            ],
+            [
+                'key'  => 'overdue',
+                'op'   => '<',
+                'date' => $today,
+                'col'  => null,
             ],
         ];
 
         foreach ($schedules as $cfg) {
-            $hasCol = $this->tableHasColumnCached('emi_logs', $cfg['col']);
+            $hasCol = $cfg['col'] ? $this->tableHasColumnCached('emi_logs', $cfg['col']) : false;
             $this->db
-                ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id')
+                ->select('emi_logs.*, customers.name as customer_name, orders.product_name, orders.store_id, orders.emi_amount')
                 ->from('emi_logs')
                 ->join('orders', 'orders.id = emi_logs.order_id')
                 ->join('customers', 'customers.id = emi_logs.customer_id', 'left')
-                ->where('emi_logs.emi_date', $cfg['date'])
+                ->where('emi_logs.emi_date ' . $cfg['op'], $cfg['date'])
                 ->where('emi_logs.status', 0)
                 ->where('orders.store_id >', 0);
+
+            if ($cfg['key'] === 'overdue') {
+                $this->db->where('emi_logs.emi_date >=', date('Y-m-d', strtotime('-60 days')));
+            }
+
+            if ($onlyStoreId > 0) {
+                $this->db->where('orders.store_id', $onlyStoreId);
+            }
 
             if ($hasCol) {
                 $this->db->group_start()
@@ -9378,8 +9824,20 @@ class Auth extends CI_Controller
             ]);
 
             foreach ($emis as $emi) {
-                $storeId      = (int) ($emi->store_id ?? 0);
-                $emiId        = (int) ($emi->id ?? 0);
+                $storeId = (int) ($emi->store_id ?? 0);
+                $emiId   = (int) ($emi->id ?? 0);
+
+                if ($this->isStorePlanExpired($storeId)) {
+                    $stats['skipped_expired_plan']++;
+                    continue;
+                }
+
+                $window = $this->isStoreNotificationWindowDue($storeId, $force, 'emi');
+                if (empty($window['due'])) {
+                    $stats['skipped_before_time']++;
+                    continue;
+                }
+
                 $customerName = trim((string) ($emi->customer_name ?? ''));
                 if ($customerName === '') {
                     $customerName = 'Customer';
@@ -9387,10 +9845,26 @@ class Auth extends CI_Controller
                 $productName = trim((string) ($emi->product_name ?? ''));
                 $emiNum      = (int) ($emi->emi_number ?? 0);
                 $emiLabel    = $emiNum > 0 ? "EMI #{$emiNum}" : 'EMI';
+                $amtVal      = (float) ($emi->emi_amount ?? 0);
+                $amtPart     = $amtVal > 0 ? (' - Rs.' . number_format($amtVal, 0)) : '';
+                $prodPart    = $productName !== '' ? " ({$productName}{$amtPart})" : ($amtPart !== '' ? " ({$amtPart})" : '');
+                $dueYmd      = (string) ($emi->emi_date ?? $today);
+                $duePretty   = date('d M Y', strtotime($dueYmd));
 
-                $message = "{$cfg['prefix']} is {$emiLabel} of {$customerName}" . ($productName !== '' ? " ({$productName})" : '') . $cfg['suffix'];
+                if ($cfg['key'] === 'overdue') {
+                    $daysOverdue = max(1, (int) round((strtotime($today) - strtotime($dueYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "EMI Overdue ({$dayWord})";
+                    $message = "Overdue Alert: {$customerName}'s {$emiLabel}{$prodPart} was due on {$duePretty} ({$dayWord} overdue).";
+                } elseif ($cfg['key'] === 'today') {
+                    $title   = 'EMI Due Today';
+                    $message = "Reminder: {$customerName}'s {$emiLabel}{$prodPart} is due today ({$duePretty}).";
+                } else {
+                    $title   = 'Upcoming EMI Tomorrow';
+                    $message = "Reminder: {$customerName}'s {$emiLabel}{$prodPart} is due tomorrow ({$duePretty}).";
+                }
 
-                $alreadySentToday = $this->has_notification_on_date($storeId, 'emi', $emiId, $cfg['title'], $today);
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'emi', $emiId, $title, $today);
                 if ($alreadySentToday) {
                     $stats['skipped_duplicate']++;
                     $this->writeNotificationLog('CRON_EMI_DUP', 'Skipped duplicate EMI notification for today', [
@@ -9408,7 +9882,7 @@ class Auth extends CI_Controller
                     $storeId,
                     'emi',
                     $emiId,
-                    $cfg['title'],
+                    $title,
                     $message,
                     [
                         'emi_id'     => $emiId,
@@ -9434,15 +9908,19 @@ class Auth extends CI_Controller
         return $stats;
     }
 
-    private function run_amc_notification_cron()
+    private function run_amc_notification_cron($onlyStoreId = 0, $force = false)
     {
-        $today    = date('Y-m-d');
-        $tomorrow = date('Y-m-d', strtotime('+1 day'));
-        $stats    = ['today' => 0, 'tomorrow' => 0, 'skipped_duplicate' => 0, 'push_sent' => 0, 'push_failed' => 0];
+        $onlyStoreId = (int) $onlyStoreId;
+        $today       = date('Y-m-d');
+        $tomorrow    = date('Y-m-d', strtotime('+1 day'));
+        $stats       = ['today' => 0, 'tomorrow' => 0, 'overdue' => 0, 'skipped_duplicate' => 0, 'skipped_before_time' => 0, 'skipped_expired_plan' => 0, 'push_sent' => 0, 'push_failed' => 0];
 
         $this->writeNotificationLog('CRON_AMC_START', 'Running AMC notification cron', [
-            'today'    => $today,
-            'tomorrow' => $tomorrow,
+            'today'       => $today,
+            'tomorrow'    => $tomorrow,
+            'store_id'    => $onlyStoreId,
+            'force'       => (bool) $force,
+            'server_time' => date('H:i:s'),
         ]);
 
         $hasNotifyToday    = $this->tableHasColumnCached('amc_customer', 'notify_today');
@@ -9450,20 +9928,25 @@ class Auth extends CI_Controller
 
         $schedules = [
             [
-                'key'        => 'today',
-                'date'       => $today,
-                'col'        => 'notify_today',
-                'has_col'    => $hasNotifyToday,
-                'title'      => 'AMC Expiring Today',
-                'prefix'     => 'Today',
+                'key'     => 'today',
+                'op'      => '=',
+                'date'    => $today,
+                'col'     => 'notify_today',
+                'has_col' => $hasNotifyToday,
             ],
             [
-                'key'        => 'tomorrow',
-                'date'       => $tomorrow,
-                'col'        => 'notify_tomorrow',
-                'has_col'    => $hasNotifyTomorrow,
-                'title'      => 'AMC Expiring Tomorrow',
-                'prefix'     => 'Tomorrow',
+                'key'     => 'tomorrow',
+                'op'      => '=',
+                'date'    => $tomorrow,
+                'col'     => 'notify_tomorrow',
+                'has_col' => $hasNotifyTomorrow,
+            ],
+            [
+                'key'     => 'overdue',
+                'op'      => '<',
+                'date'    => $today,
+                'col'     => null,
+                'has_col' => false,
             ],
         ];
 
@@ -9474,8 +9957,16 @@ class Auth extends CI_Controller
                 ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
                 ->join('orders', 'orders.id = amc_customer.product_id', 'left')
                 ->where('amc_customer.status', 1)
-                ->where('amc_customer.end_date', $cfg['date'])
+                ->where('amc_customer.end_date ' . $cfg['op'], $cfg['date'])
                 ->where('amc_customer.store_id >', 0);
+
+            if ($cfg['key'] === 'overdue') {
+                $this->db->where('amc_customer.end_date >=', date('Y-m-d', strtotime('-30 days')));
+            }
+
+            if ($onlyStoreId > 0) {
+                $this->db->where('amc_customer.store_id', $onlyStoreId);
+            }
 
             if ($cfg['has_col']) {
                 $this->db->group_start()
@@ -9494,17 +9985,43 @@ class Auth extends CI_Controller
             ]);
 
             foreach ($amcs as $amc) {
-                $storeId      = (int) ($amc->store_id ?? 0);
-                $amcId        = (int) ($amc->id ?? 0);
+                $storeId = (int) ($amc->store_id ?? 0);
+                $amcId   = (int) ($amc->id ?? 0);
+
+                if ($this->isStorePlanExpired($storeId)) {
+                    $stats['skipped_expired_plan']++;
+                    continue;
+                }
+
+                $window = $this->isStoreNotificationWindowDue($storeId, $force, 'amc');
+                if (empty($window['due'])) {
+                    $stats['skipped_before_time']++;
+                    continue;
+                }
+
                 $customerName = trim((string) ($amc->customer_name ?? ''));
                 if ($customerName === '') {
                     $customerName = 'Customer';
                 }
                 $productName = trim((string) ($amc->product_name ?: ($amc->order_product_name ?? '')));
+                $prodPart    = $productName !== '' ? " ({$productName})" : '';
+                $endYmd      = (string) ($amc->end_date ?? $today);
+                $endPretty   = date('d M Y', strtotime($endYmd));
 
-                $message = "{$cfg['prefix']} is AMC #{$amcId} expiry of {$customerName}" . ($productName !== '' ? " ({$productName})" : '');
+                if ($cfg['key'] === 'overdue') {
+                    $daysOverdue = max(1, (int) round((strtotime($today) - strtotime($endYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "AMC Expired ({$dayWord} Ago)";
+                    $message = "Overdue Alert: {$customerName}'s AMC #{$amcId}{$prodPart} expired on {$endPretty} ({$dayWord} ago). Please renew the contract.";
+                } elseif ($cfg['key'] === 'today') {
+                    $title   = 'AMC Expiring Today';
+                    $message = "Reminder: {$customerName}'s AMC #{$amcId}{$prodPart} expires today ({$endPretty}).";
+                } else {
+                    $title   = 'AMC Expiring Tomorrow';
+                    $message = "Reminder: {$customerName}'s AMC #{$amcId}{$prodPart} expires tomorrow ({$endPretty}).";
+                }
 
-                $alreadySentToday = $this->has_notification_on_date($storeId, 'amc', $amcId, $cfg['title'], $today);
+                $alreadySentToday = $this->has_notification_on_date($storeId, 'amc', $amcId, $title, $today);
                 if ($alreadySentToday) {
                     $stats['skipped_duplicate']++;
                     $this->writeNotificationLog('CRON_AMC_DUP', 'Skipped duplicate AMC notification for today', [
@@ -9522,7 +10039,7 @@ class Auth extends CI_Controller
                     $storeId,
                     'amc',
                     $amcId,
-                    $cfg['title'],
+                    $title,
                     $message,
                     ['amc_id' => $amcId]
                 );
@@ -9545,17 +10062,158 @@ class Auth extends CI_Controller
         return $stats;
     }
 
-    private function run_plan_expiry_notification_cron()
+    /**
+     * When a store's subscription is expired, send at most ONLY 2 daily push notifications:
+     * 1) "Plan Expired" asking them to buy a plan
+     * 2) Locked Service / EMI / AMC teaser asking them to buy a plan to view details
+     */
+    private function run_expired_plan_limited_notifications($onlyStoreId = 0, $force = false)
     {
-        $today = date('Y-m-d');
-        $nowTs = time();
-        $stats = [
-            'checked'           => 0,
-            'sent'              => 0,
-            'skipped_duplicate' => 0,
-            'push_sent'         => 0,
-            'push_failed'       => 0,
-            'by_day'            => [],
+        $onlyStoreId = (int) $onlyStoreId;
+        $today       = date('Y-m-d');
+        $tomorrow    = date('Y-m-d', strtotime('+1 day'));
+        $stats       = [
+            'checked'             => 0,
+            'plan_expired_sent'   => 0,
+            'locked_teaser_sent'  => 0,
+            'skipped_before_time' => 0,
+            'push_sent'           => 0,
+            'push_failed'         => 0,
+        ];
+
+        $this->db
+            ->select('id')
+            ->from('users')
+            ->where('role', 2)
+            ->group_start()
+                ->where('isActive', 1)
+                ->or_where('isActive IS NULL', null, false)
+            ->group_end();
+
+        if ($onlyStoreId > 0) {
+            $this->db->where('id', $onlyStoreId);
+        }
+
+        $stores = $this->db->get()->result();
+        $stats['checked'] = count($stores);
+
+        foreach ($stores as $store) {
+            $storeId = (int) ($store->id ?? 0);
+            if ($storeId <= 0 || !$this->isStorePlanExpired($storeId)) {
+                continue;
+            }
+
+            $window = $this->isStoreNotificationWindowDue($storeId, $force, 'plan');
+            if (empty($window['due'])) {
+                $stats['skipped_before_time']++;
+                continue;
+            }
+
+            // Notification #1: Plan expired -> buy plan
+            $title1   = 'Plan Expired';
+            $message1 = 'Your subscription plan has expired. Please buy a plan to restore access to all features.';
+            if (!$this->has_notification_on_date($storeId, 'plan', $storeId, $title1, $today)) {
+                $d1 = $this->dispatch_scheduled_notification(
+                    $storeId,
+                    'plan',
+                    $storeId,
+                    $title1,
+                    $message1,
+                    ['action' => 'buy_plan']
+                );
+                if (!empty($d1['inserted'])) {
+                    $stats['plan_expired_sent']++;
+                }
+                if (is_array($d1['push'])) {
+                    $stats['push_sent']   += (int) ($d1['push']['sent_count'] ?? 0);
+                    $stats['push_failed'] += (int) ($d1['push']['failed_count'] ?? 0);
+                }
+            }
+
+            // Notification #2: Pick ONLY ONE category from Service / EMI / AMC Contract
+            $svcCount = (int) $this->db
+                ->from('service_log')
+                ->join('orders', 'orders.id = service_log.order_id')
+                ->where('orders.store_id', $storeId)
+                ->where('service_log.status', 0)
+                ->where('service_log.service_date <=', $tomorrow)
+                ->count_all_results();
+
+            $emiCount = (int) $this->db
+                ->from('emi_logs')
+                ->join('orders', 'orders.id = emi_logs.order_id')
+                ->where('orders.store_id', $storeId)
+                ->where('emi_logs.status', 0)
+                ->where('emi_logs.emi_date <=', $tomorrow)
+                ->count_all_results();
+
+            $amcCount = (int) $this->db
+                ->from('amc_customer')
+                ->where('store_id', $storeId)
+                ->where('status', 1)
+                ->where('end_date <=', $tomorrow)
+                ->count_all_results();
+
+            $candidates = [
+                ['name' => 'Service', 'count' => $svcCount],
+                ['name' => 'EMI', 'count' => $emiCount],
+                ['name' => 'AMC Contract', 'count' => $amcCount],
+            ];
+            $picked = null;
+            foreach ($candidates as $cand) {
+                if ($cand['count'] > 0 && ($picked === null || $cand['count'] > $picked['count'])) {
+                    $picked = $cand;
+                }
+            }
+            if ($picked === null) {
+                $dayIndex = ((int) date('z')) % 3;
+                $picked   = $candidates[$dayIndex];
+            }
+
+            $pickedName  = $picked['name'];
+            $pickedCount = (int) $picked['count'];
+            $title2      = "{$pickedName} Notification";
+            $message2    = $pickedCount > 0
+                ? "You have {$pickedCount} pending {$pickedName} " . ($pickedCount === 1 ? 'alert' : 'alerts') . '. Buy a plan to see these notifications.'
+                : "Your {$pickedName} notifications are waiting. Buy a plan to see these notifications.";
+
+            if (!$this->has_notification_on_date($storeId, 'plan', 0, $title2, $today)
+                && !$this->has_notification_on_date($storeId, 'plan', $storeId + 1000000, $title2, $today)) {
+                $d2 = $this->dispatch_scheduled_notification(
+                    $storeId,
+                    'plan',
+                    $storeId + 1000000,
+                    $title2,
+                    $message2,
+                    ['action' => 'buy_plan']
+                );
+                if (!empty($d2['inserted'])) {
+                    $stats['locked_teaser_sent']++;
+                }
+                if (is_array($d2['push'])) {
+                    $stats['push_sent']   += (int) ($d2['push']['sent_count'] ?? 0);
+                    $stats['push_failed'] += (int) ($d2['push']['failed_count'] ?? 0);
+                }
+            }
+        }
+
+        $this->writeNotificationLog('CRON_EXPIRED_PLAN_END', 'Finished expired plan 2-notification limit cron', $stats);
+        return $stats;
+    }
+
+    private function run_plan_expiry_notification_cron($onlyStoreId = 0, $force = false)
+    {
+        $onlyStoreId = (int) $onlyStoreId;
+        $today       = date('Y-m-d');
+        $nowTs       = time();
+        $stats       = [
+            'checked'             => 0,
+            'sent'                => 0,
+            'skipped_duplicate'   => 0,
+            'skipped_before_time' => 0,
+            'push_sent'           => 0,
+            'push_failed'         => 0,
+            'by_day'              => [],
         ];
 
         if (!$this->db->table_exists('user_subscriptions')) {
@@ -9564,11 +10222,14 @@ class Auth extends CI_Controller
         }
 
         $this->writeNotificationLog('CRON_PLAN_START', 'Running plan expiry notification cron (day 7 down to day 0)', [
-            'today' => $today,
+            'today'       => $today,
+            'store_id'    => $onlyStoreId,
+            'force'       => (bool) $force,
+            'server_time' => date('H:i:s'),
         ]);
 
         // Evaluate only the latest subscription row per active store owner
-        $subscriptions = $this->db
+        $this->db
             ->select('us.*')
             ->from('user_subscriptions us')
             ->join('(SELECT user_id, MAX(id) AS max_id FROM user_subscriptions GROUP BY user_id) latest', 'latest.max_id = us.id', 'inner')
@@ -9578,9 +10239,13 @@ class Auth extends CI_Controller
                 ->where('u.isActive', 1)
                 ->or_where('u.isActive IS NULL', null, false)
             ->group_end()
-            ->where_in('us.status', ['active', 'trial'])
-            ->get()
-            ->result();
+            ->where_in('us.status', ['active', 'trial']);
+
+        if ($onlyStoreId > 0) {
+            $this->db->where('us.user_id', $onlyStoreId);
+        }
+
+        $subscriptions = $this->db->get()->result();
 
         $stats['checked'] = count($subscriptions);
         $this->writeNotificationLog('CRON_PLAN_QUERY', 'Queried latest active/trial subscriptions', [
@@ -9591,6 +10256,12 @@ class Auth extends CI_Controller
             $userId = (int) ($sub->user_id ?? 0);
             $subId  = (int) ($sub->id ?? 0);
             if ($userId <= 0 || $subId <= 0) {
+                continue;
+            }
+
+            $window = $this->isStoreNotificationWindowDue($userId, $force, 'plan');
+            if (empty($window['due'])) {
+                $stats['skipped_before_time']++;
                 continue;
             }
 

@@ -688,6 +688,7 @@ $formattedCustId = 'CUS-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
             </div>
         </div>
         <div class="cv-head-actions">
+            <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'customer', 'notif_entity_id' => (int) ($customer->id ?? 0)]); ?>
             <!-- <a href="<?= site_url('admin/orders') ?>" class="cv-btn-action primary">
                 <i class="bi bi-arrow-left"></i> Back to Customers
             </a> -->

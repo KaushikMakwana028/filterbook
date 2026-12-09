@@ -2503,7 +2503,7 @@ class Auth extends CI_Controller
             'status' => $status,
             'product_name' => $order->product_name,
             'amc_amount' => $request['amc_amount'],
-            'created_at' => date('Y-m-d'),
+            'created_at' => date('Y-m-d H:i:s'),
         ]);
 
         $amcId = (int) $this->db->insert_id();

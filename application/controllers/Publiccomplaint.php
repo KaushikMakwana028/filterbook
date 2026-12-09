@@ -157,6 +157,18 @@ class Publiccomplaint extends CI_Controller
             $message = $customer->name . ' raised a complaint for ' . $order->product_name;
 
             try {
+                $this->load->model('Plan_model');
+                $planSummary = $this->Plan_model->get_plan_summary((int) $customer->store_id);
+                if (!empty($planSummary['is_expired'])) {
+                    $this->writeNotificationLog('PUBLIC_COMPLAINT_PLAN_BLOCK', 'Skipped complaint notification: store plan is expired', [
+                        'store_id'     => (int) $customer->store_id,
+                        'complaint_id' => $complaint_id,
+                    ]);
+                    $this->session->set_flashdata('success', 'Complaint submitted successfully.');
+                    redirect(site_url('complaint/' . $customer_id));
+                    return;
+                }
+
                 $prevDbDebug = $this->db->db_debug;
                 $this->db->db_debug = false;
                 $notification_id = 0;

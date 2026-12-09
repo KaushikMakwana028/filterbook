@@ -148,4 +148,307 @@ class Dashboard extends CI_Controller
 
         $this->load->view('admin/footer', $this->data);
     }
+
+    private function writeAdminNotifLog($stage, $message, $context = [], $level = 'info')
+    {
+        $logFile = APPPATH . 'logs/notification_flow-' . date('Y-m-d') . '.php';
+        if (!file_exists($logFile)) {
+            @file_put_contents($logFile, "<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>\n", LOCK_EX);
+        }
+        $ctx = !empty($context) ? (' | ' . json_encode($context, JSON_UNESCAPED_SLASHES)) : '';
+        $line = sprintf("[%s] [%s] [ADMIN][%s] %s%s\n", date('Y-m-d H:i:s'), strtoupper($level), $stage, $message, $ctx);
+        @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+    }
+
+    /**
+     * Triggered from Web Admin detail pages. Every click creates a new notification
+     * record and pushes immediately to the store owner's registered devices.
+     */
+    public function send_detail_notification()
+    {
+        header('Content-Type: application/json');
+
+        if (strtoupper((string) $this->input->method(TRUE)) !== 'POST') {
+            echo json_encode(['status' => false, 'message' => 'Invalid request method.']);
+            return;
+        }
+
+        $admin = $this->session->userdata('admin');
+        $storeId = (int) ($admin['id'] ?? 0);
+        if ($storeId <= 0) {
+            echo json_encode(['status' => false, 'message' => 'Admin session expired. Please login again.']);
+            return;
+        }
+
+        $rawInput = json_decode((string) file_get_contents('php://input'), true);
+        if (!is_array($rawInput)) {
+            $rawInput = $_POST;
+        }
+
+        $entityType = strtolower(trim((string) ($rawInput['entity_type'] ?? '')));
+        $entityId   = (int) ($rawInput['entity_id'] ?? 0);
+
+        if ($entityType === '' || $entityId <= 0) {
+            echo json_encode(['status' => false, 'message' => 'Invalid detail reference.']);
+            return;
+        }
+
+        $notifType = $entityType;
+        $title     = 'Reminder Notification';
+        $message   = 'You have a new update in FilterBook.';
+        $extraData = [];
+
+        if ($entityType === 'service') {
+            $row = $this->db
+                ->select('service_log.*, customers.name AS customer_name, orders.product_name')
+                ->from('service_log')
+                ->join('orders', 'orders.id = service_log.order_id')
+                ->join('customers', 'customers.id = service_log.customer_id', 'left')
+                ->where('service_log.id', $entityId)
+                ->where('orders.store_id', $storeId)
+                ->get()
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'Service record not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->customer_name ?? '')) ?: 'Customer';
+            $prod = trim((string) ($row->product_name ?? ''));
+            $num  = (int) ($row->service_number ?? 0);
+            $prodPart = $prod !== '' ? " ({$prod})" : '';
+            $svcLabel = $num > 0 ? "Service #{$num}" : 'Service';
+            $dueYmd = !empty($row->service_date) ? (string) $row->service_date : '';
+            $dateLabel = $dueYmd !== '' ? date('d M Y', strtotime($dueYmd)) : '';
+            $todayYmd = date('Y-m-d');
+            if ($dueYmd !== '' && $dueYmd < $todayYmd && (int) ($row->status ?? 0) === 0) {
+                $days = max(1, (int) round((strtotime($todayYmd) - strtotime($dueYmd)) / 86400));
+                $dayWord = $days === 1 ? '1 Day' : "{$days} Days";
+                $title = "{$svcLabel} Overdue ({$dayWord})";
+                $message = "Overdue Alert: {$cust}'s {$svcLabel}{$prodPart} was due on {$dateLabel} ({$dayWord} overdue).";
+            } elseif ($dueYmd === $todayYmd) {
+                $title = "{$svcLabel} Due Today";
+                $message = "Reminder: {$cust}'s {$svcLabel}{$prodPart} is due today ({$dateLabel}).";
+            } else {
+                $title = "{$svcLabel} Reminder";
+                $message = "Reminder: {$cust}'s {$svcLabel}{$prodPart}" . ($dateLabel !== '' ? " is scheduled on {$dateLabel}." : '.');
+            }
+            $extraData = ['service_id' => $entityId, 'service_number' => $num];
+        } elseif ($entityType === 'emi') {
+            $row = $this->db
+                ->select('emi_logs.*, customers.name AS customer_name, orders.product_name, orders.emi_amount')
+                ->from('emi_logs')
+                ->join('orders', 'orders.id = emi_logs.order_id')
+                ->join('customers', 'customers.id = emi_logs.customer_id', 'left')
+                ->where('emi_logs.id', $entityId)
+                ->where('orders.store_id', $storeId)
+                ->get()
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'EMI record not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->customer_name ?? '')) ?: 'Customer';
+            $prod = trim((string) ($row->product_name ?? ''));
+            $num  = (int) ($row->emi_number ?? 0);
+            $amt  = (float) ($row->emi_amount ?? 0);
+            $amtPart = $amt > 0 ? (' - Rs.' . number_format($amt, 0)) : '';
+            $prodPart = $prod !== '' ? " ({$prod}{$amtPart})" : ($amtPart !== '' ? " ({$amtPart})" : '');
+            $emiLabel = $num > 0 ? "EMI #{$num}" : 'EMI';
+            $dueYmd = !empty($row->emi_date) ? (string) $row->emi_date : '';
+            $dateLabel = $dueYmd !== '' ? date('d M Y', strtotime($dueYmd)) : '';
+            $todayYmd = date('Y-m-d');
+            if ($dueYmd !== '' && $dueYmd < $todayYmd && (int) ($row->status ?? 0) === 0) {
+                $days = max(1, (int) round((strtotime($todayYmd) - strtotime($dueYmd)) / 86400));
+                $dayWord = $days === 1 ? '1 Day' : "{$days} Days";
+                $title = "{$emiLabel} Overdue ({$dayWord})";
+                $message = "Overdue Alert: {$cust}'s {$emiLabel}{$prodPart} was due on {$dateLabel} ({$dayWord} overdue).";
+            } elseif ($dueYmd === $todayYmd) {
+                $title = "{$emiLabel} Due Today";
+                $message = "Reminder: {$cust}'s {$emiLabel}{$prodPart} is due today ({$dateLabel}).";
+            } else {
+                $title = "{$emiLabel} Reminder";
+                $message = "Reminder: {$cust}'s {$emiLabel}{$prodPart}" . ($dateLabel !== '' ? " is due on {$dateLabel}." : '.');
+            }
+            $extraData = ['emi_id' => $entityId, 'emi_number' => $num];
+        } elseif ($entityType === 'amc') {
+            $row = $this->db
+                ->select('amc_customer.*, customers.name AS customer_name')
+                ->from('amc_customer')
+                ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
+                ->where('amc_customer.id', $entityId)
+                ->where('amc_customer.store_id', $storeId)
+                ->get()
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'AMC contract not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->customer_name ?? '')) ?: 'Customer';
+            $prod = trim((string) ($row->product_name ?? ''));
+            $prodPart = $prod !== '' ? " ({$prod})" : '';
+            $endYmd = !empty($row->end_date) ? (string) $row->end_date : '';
+            $endLabel = $endYmd !== '' ? date('d M Y', strtotime($endYmd)) : '';
+            $todayYmd = date('Y-m-d');
+            if ($endYmd !== '' && $endYmd < $todayYmd) {
+                $days = max(1, (int) round((strtotime($todayYmd) - strtotime($endYmd)) / 86400));
+                $dayWord = $days === 1 ? '1 Day' : "{$days} Days";
+                $title = "AMC #{$entityId} Expired ({$dayWord} Ago)";
+                $message = "Overdue Alert: {$cust}'s AMC #{$entityId}{$prodPart} expired on {$endLabel} ({$dayWord} ago). Renew AMC contract.";
+            } elseif ($endYmd === $todayYmd) {
+                $title = "AMC #{$entityId} Expiring Today";
+                $message = "Reminder: {$cust}'s AMC #{$entityId}{$prodPart} expires today ({$endLabel}).";
+            } else {
+                $title = "AMC #{$entityId} Reminder";
+                $message = "Reminder: {$cust}'s AMC #{$entityId}{$prodPart}" . ($endLabel !== '' ? " expires on {$endLabel}." : '.');
+            }
+            $extraData = ['amc_id' => $entityId];
+        } elseif ($entityType === 'complaint') {
+            $row = $this->db
+                ->where('id', $entityId)
+                ->where('store_id', $storeId)
+                ->get('complaint')
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'Complaint record not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->name ?? '')) ?: 'Customer';
+            $prod = trim((string) ($row->product_name ?? ''));
+            $title = "Complaint #{$entityId} Alert";
+            $message = "Complaint reminder from {$cust}" . ($prod !== '' ? " for {$prod}" : '') . '.';
+            $extraData = ['complaint_id' => $entityId];
+        } elseif ($entityType === 'order') {
+            $row = $this->db
+                ->select('orders.*, customers.name AS customer_name')
+                ->from('orders')
+                ->join('customers', 'customers.id = orders.customer_id', 'left')
+                ->where('orders.id', $entityId)
+                ->where('orders.store_id', $storeId)
+                ->get()
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'Order not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->customer_name ?? '')) ?: 'Customer';
+            $prod = trim((string) ($row->product_name ?? 'Product'));
+            $title = "Order #{$entityId} Update";
+            $message = "Order alert for {$cust} ({$prod}).";
+            $extraData = ['order_id' => $entityId];
+        } elseif ($entityType === 'customer') {
+            $row = $this->db
+                ->where('id', $entityId)
+                ->where('store_id', $storeId)
+                ->get('customers')
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'Customer not found.']);
+                return;
+            }
+            $cust = trim((string) ($row->name ?? 'Customer'));
+            $title = "Customer Alert: {$cust}";
+            $message = "Follow-up reminder for customer {$cust}.";
+            $extraData = ['customer_id' => $entityId];
+        } elseif ($entityType === 'product') {
+            $row = $this->db
+                ->where('id', $entityId)
+                ->where('user_id', $storeId)
+                ->get('products')
+                ->row();
+            if (!$row) {
+                echo json_encode(['status' => false, 'message' => 'Product not found.']);
+                return;
+            }
+            $prod = trim((string) ($row->name ?? 'Product'));
+            $qty  = (int) ($row->quantity ?? 0);
+            $title = "Product Alert: {$prod}";
+            $message = "Inventory update for {$prod} (Current stock: {$qty}).";
+            $extraData = ['product_id' => $entityId];
+        } else {
+            echo json_encode(['status' => false, 'message' => 'Unsupported notification type.']);
+            return;
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $inserted = (bool) $this->db->insert('notifications', [
+            'store_id'     => $storeId,
+            'type'         => $notifType,
+            'title'        => $title,
+            'message'      => $message,
+            'reference_id' => $entityId,
+            'is_read'      => 0,
+            'created_at'   => $now,
+        ]);
+
+        $notificationId = $inserted ? (int) $this->db->insert_id() : 0;
+        $pushData = array_merge([
+            'type'            => $notifType,
+            'store_id'        => $storeId,
+            'notification_id' => $notificationId,
+        ], $extraData);
+
+        $this->load->library('fcm_push_service');
+
+        $expoSent = 0;
+        $deviceRows = $this->db->where('store_id', $storeId)->get('user_devices')->result();
+        $validTokens = [];
+        foreach ($deviceRows as $d) {
+            $tok = trim((string) ($d->fcm_token ?? ''));
+            if (preg_match('/^(ExponentPushToken|ExpoPushToken)\[[^\s\[\]]+\]$/', $tok) === 1) {
+                $validTokens[] = $tok;
+            }
+        }
+        $validTokens = array_values(array_unique($validTokens));
+
+        if (!empty($validTokens)) {
+            $expoRes = $this->fcm_push_service->sendExpoTokens(
+                $storeId,
+                $validTokens,
+                $title,
+                $message,
+                $pushData,
+                null,
+                function ($stage, $msg, $ctx, $lvl) {
+                    $this->writeAdminNotifLog($stage, $msg, $ctx, $lvl);
+                }
+            );
+            $expoSent = (int) ($expoRes['sent_count'] ?? 0);
+            if (!empty($expoRes['tokens_to_delete'])) {
+                $this->db->where('store_id', $storeId)->where_in('fcm_token', $expoRes['tokens_to_delete'])->delete('user_devices');
+            }
+        }
+
+        $directFcm = $this->fcm_push_service->sendToStore(
+            $storeId,
+            $title,
+            $message,
+            $pushData,
+            function ($stage, $msg, $ctx, $lvl) {
+                $this->writeAdminNotifLog($stage, $msg, $ctx, $lvl);
+            }
+        );
+        $directSent = is_array($directFcm) ? (int) ($directFcm['sent_count'] ?? 0) : 0;
+        $totalSent  = max($expoSent, $directSent);
+
+        $this->writeAdminNotifLog('ADMIN_DETAIL_PUSH', 'Manual detail notification triggered', [
+            'store_id'        => $storeId,
+            'entity_type'     => $entityType,
+            'entity_id'       => $entityId,
+            'notification_id' => $notificationId,
+            'expo_sent'       => $expoSent,
+            'direct_fcm_sent' => $directSent,
+        ]);
+
+        echo json_encode([
+            'status'          => true,
+            'notification_id' => $notificationId,
+            'sent_count'      => $totalSent,
+            'expo_sent'       => $expoSent,
+            'direct_fcm_sent' => $directSent,
+            'sent_at'         => date('h:i:s A', strtotime($now)),
+            'message'         => $totalSent > 0
+                ? 'Notification sent to phone!'
+                : 'Saved notification, but no active phone push token delivered.',
+        ]);
+    }
 }

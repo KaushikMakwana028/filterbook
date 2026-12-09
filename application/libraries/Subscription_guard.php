@@ -12,7 +12,6 @@ class Subscription_guard
 
     public function enforce($userId = 0)
     {
-        /*
         $userId = (int) $userId;
 
         if ($userId <= 0) {
@@ -30,16 +29,14 @@ class Subscription_guard
         $planSummary = $this->CI->Plan_model->get_plan_summary($userId);
 
         if (!empty($planSummary['is_expired'])) {
-            // ✅ DON'T logout - just redirect to plan page with alert
             $this->CI->session->set_flashdata('plan_expired', true);
             $this->CI->session->set_flashdata(
                 'plan_expired_message',
-                $planSummary['message'] ?? 'Your plan has expired.'
+                $planSummary['message'] ?? 'Your plan has expired. Please buy a plan to continue.'
             );
             redirect(site_url('admin/plan'));
             return false;
         }
-        */
 
         return true;
     }

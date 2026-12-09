@@ -575,6 +575,7 @@ $orderCode = !empty($order->order_id) ? $order->order_id : ('ORD-' . str_pad((st
             </div>
         </div>
         <div class="ov-head-actions">
+            <?php $this->load->view('admin/partials/send_notification_button', ['notif_entity_type' => 'order', 'notif_entity_id' => (int) ($order->id ?? 0)]); ?>
             <a href="<?= site_url('admin/orders/edit/' . (int) $order->id) ?>" class="ov-btn ov-btn-edit">
                 <i class="bi bi-pencil"></i> Edit Order
             </a>

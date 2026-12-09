@@ -127,7 +127,7 @@ class Amc extends CI_Controller
             'status' => $status,
             'product_name' => $order->product_name,
             'amc_amount' => $amc_amount,
-            'created_at' => date('Y-m-d')
+            'created_at' => date('Y-m-d H:i:s')
         ]);
 
         $this->session->set_flashdata('success', 'AMC customer added successfully.');

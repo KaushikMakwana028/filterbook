@@ -291,6 +291,7 @@ $route['api/forgot_password'] = 'api/auth/forgot_password';
 $route['api/test_notification'] = 'api/auth/test_notification';
 $route['api/check_push_receipts'] = 'api/auth/check_push_receipts';
 $route['api/notification_diagnostics'] = 'api/auth/notification_diagnostics';
+$route['api/notification_settings'] = 'api/auth/notification_settings';
 $route['api/cron/service-notifications'] = 'api/auth/service_notification_cron';
 $route['api/cron/emi-notifications'] = 'api/auth/emi_notification_cron';
 $route['api/cron/amc-notifications'] = 'api/auth/amc_notification_cron';

@@ -121,9 +121,29 @@ class Auth extends CI_Controller
 
     private function respond($payload, $statusCode = 200)
     {
+        while (ob_get_level() > 0) {
+            $buffered = ob_get_contents();
+            if ($buffered !== false && $buffered !== '') {
+                @ob_end_clean();
+            } else {
+                break;
+            }
+        }
+
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) {
+            $json = json_encode([
+                'code'    => 500,
+                'status'  => false,
+                'message' => 'Unable to encode server response.',
+            ]);
+            $statusCode = 500;
+        }
+
         return $this->output
             ->set_status_header($statusCode)
-            ->set_output(json_encode($payload));
+            ->set_content_type('application/json', 'utf-8')
+            ->set_output($json);
     }
 
 
@@ -458,6 +478,7 @@ class Auth extends CI_Controller
             'test_notification',
             'check_push_receipts',
             'notification_diagnostics',
+            'notification_schedule',
         ];
         if (!in_array($methodName, $planExemptMethods, true)) {
             $planError = $this->ensureActiveSubscriptionOrRespond((int) $user->id);
@@ -1410,6 +1431,10 @@ class Auth extends CI_Controller
             'plan_name' => (string) ($summary['plan_name'] ?? ''),
             'start_date' => (string) ($summary['start_date'] ?? ''),
             'end_date' => (string) ($summary['end_date'] ?? ''),
+            'start_at' => (string) ($summary['start_at'] ?? ''),
+            'end_at' => (string) ($summary['end_at'] ?? ''),
+            'server_time' => date('Y-m-d H:i:s'),
+            'server_timestamp' => time(),
             'amount' => (float) ($summary['amount'] ?? 0),
             'message' => (string) ($summary['message'] ?? ''),
             'trial_used' => !empty($summary['trial_used']),
@@ -1425,7 +1450,9 @@ class Auth extends CI_Controller
                 'is_trial' => (int) ($subscription->is_trial ?? 0),
                 'status' => (string) ($subscription->status ?? ''),
                 'start_date' => (string) ($subscription->start_date ?? ''),
+                'start_at' => (string) ($subscription->start_at ?? ''),
                 'end_date' => (string) ($subscription->end_date ?? ''),
+                'end_at' => (string) ($subscription->end_at ?? ''),
                 'created_at' => (string) ($subscription->created_at ?? ''),
                 'updated_at' => (string) ($subscription->updated_at ?? ''),
             ] : null,
@@ -7237,33 +7264,6 @@ class Auth extends CI_Controller
         }
 
         $items = isset($decoded['items']) && is_array($decoded['items']) ? $decoded['items'] : [];
-        $acceptedTicketIds = [];
-        foreach ($ticketSummaries as $t) {
-            if (($t['status'] ?? '') === 'ok' && !empty($t['id'])) {
-                $acceptedTicketIds[] = (string) $t['id'];
-            }
-        }
-        if (!empty($acceptedTicketIds)) {
-            try {
-                $ticketCacheFile = APPPATH . 'logs/recent_push_tickets.json';
-                $cacheMap = [];
-                if (file_exists($ticketCacheFile)) {
-                    $existingRaw = @file_get_contents($ticketCacheFile);
-                    $decodedCache = is_string($existingRaw) ? json_decode($existingRaw, true) : null;
-                    if (is_array($decodedCache)) {
-                        $cacheMap = $decodedCache;
-                    }
-                }
-                $existingStoreTickets = isset($cacheMap[(string) $storeId]) && is_array($cacheMap[(string) $storeId])
-                    ? $cacheMap[(string) $storeId]
-                    : [];
-                $merged = array_values(array_unique(array_merge($acceptedTicketIds, $existingStoreTickets)));
-                $cacheMap[(string) $storeId] = array_slice($merged, 0, 10);
-                @file_put_contents($ticketCacheFile, json_encode($cacheMap), LOCK_EX);
-            } catch (\Throwable $e) {
-                // Non-fatal ticket cache write
-            }
-        }
 
         $summary = [];
         $capturedMatch = null;
@@ -7388,8 +7388,15 @@ class Auth extends CI_Controller
             return $errorResponse;
         }
 
-        $userId  = (int) $user->id;
-        $this->reconcileUserPendingPlanPayments($userId);
+        $userId = (int) $user->id;
+        try {
+            $this->reconcileUserPendingPlanPayments($userId);
+        } catch (\Throwable $e) {
+            $this->writePlanFlowLog('GET_PLANS_RECONCILE_ERR', 'Pending plan reconcile failed safely', [
+                'user_id' => $userId,
+                'error'   => $e->getMessage(),
+            ], 'error');
+        }
         $catalog = $this->Plan_model->get_plan_catalog();
         $plans   = [];
 
@@ -7917,7 +7924,14 @@ class Auth extends CI_Controller
             return $errorResponse;
         }
 
-        $this->reconcileUserPendingPlanPayments((int) $user->id);
+        try {
+            $this->reconcileUserPendingPlanPayments((int) $user->id);
+        } catch (\Throwable $e) {
+            $this->writePlanFlowLog('CHECK_PLAN_RECONCILE_ERR', 'Pending plan reconcile failed safely', [
+                'user_id' => (int) $user->id,
+                'error'   => $e->getMessage(),
+            ], 'error');
+        }
         $planSummary = $this->getPlanStatusPayload((int) $user->id);
         $planExpired = !empty($planSummary['is_expired']);
         $showWarning = !empty($planSummary['show_expiry_warning']);
@@ -7961,17 +7975,20 @@ class Auth extends CI_Controller
 
         $input_data = $this->getRequestPayload();
         $fcm_token  = trim((string) ($input_data['fcm_token'] ?? $input_data['token'] ?? ''));
+        $native_fcm_token = trim((string) ($input_data['native_fcm_token'] ?? ''));
+        $device_id  = trim((string) ($input_data['device_id'] ?? ''));
 
         $this->writeNotificationLog('TOKEN_API_IN', 'save_device_token called', [
-            'store_id'    => $store_id,
-            'device_id'   => trim((string) ($input_data['device_id'] ?? '')),
-            'device_type' => trim((string) ($input_data['device_type'] ?? '')),
-            'device_name' => trim((string) ($input_data['device_name'] ?? '')),
-            'app_version' => trim((string) ($input_data['app_version'] ?? '')),
-            'token'       => $this->mask_expo_token($fcm_token),
+            'store_id'       => $store_id,
+            'device_id'      => $device_id,
+            'device_type'    => trim((string) ($input_data['device_type'] ?? '')),
+            'device_name'    => trim((string) ($input_data['device_name'] ?? '')),
+            'app_version'    => trim((string) ($input_data['app_version'] ?? '')),
+            'token'          => $this->mask_expo_token($fcm_token),
+            'has_native_fcm' => $native_fcm_token !== '',
         ]);
 
-        if ($fcm_token === '') {
+        if ($fcm_token === '' && $native_fcm_token === '') {
             $this->writeNotificationLog('TOKEN_API_ERR', 'save_device_token rejected: empty token', ['store_id' => $store_id], 'error');
             return $this->output
                 ->set_status_header(400)
@@ -7984,7 +8001,20 @@ class Auth extends CI_Controller
                 ]));
         }
 
-        if (!$this->is_valid_expo_token($fcm_token)) {
+        if ($fcm_token !== '' && !$this->is_valid_expo_token($fcm_token)) {
+            if ($native_fcm_token !== '') {
+                $this->load->library('fcm_push_service');
+                $this->fcm_push_service->saveNativeToken($store_id, $device_id, $native_fcm_token);
+                return $this->output
+                    ->set_status_header(200)
+                    ->set_content_type('application/json')
+                    ->set_output(json_encode([
+                        'status'  => true,
+                        'code'    => 200,
+                        'message' => 'Native FCM device token saved successfully',
+                        'data'    => ['native_saved' => true]
+                    ]));
+            }
             $this->writeNotificationLog('TOKEN_API_ERR', 'save_device_token rejected: invalid Expo token format', [
                 'store_id' => $store_id,
                 'token'    => $this->mask_expo_token($fcm_token),
@@ -7997,6 +8027,24 @@ class Auth extends CI_Controller
                     'code'    => 400,
                     'message' => 'Invalid Expo push token format. Expected ExponentPushToken[...] or ExpoPushToken[...].',
                     'data'    => null
+                ]));
+        }
+
+        if ($fcm_token === '' && $native_fcm_token !== '') {
+            $this->load->library('fcm_push_service');
+            $this->fcm_push_service->saveNativeToken($store_id, $device_id, $native_fcm_token);
+            $this->writeNotificationLog('TOKEN_API_OK', 'save_device_token saved native FCM token without Expo token', [
+                'store_id'  => $store_id,
+                'device_id' => $device_id,
+            ]);
+            return $this->output
+                ->set_status_header(200)
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'status'  => true,
+                    'code'    => 200,
+                    'message' => 'Native FCM device token saved successfully',
+                    'data'    => ['native_saved' => true]
                 ]));
         }
 
@@ -8267,15 +8315,18 @@ class Auth extends CI_Controller
         $deviceRows = $this->db->where('store_id', $storeId)->order_by('id', 'DESC')->get('user_devices')->result();
         foreach ($deviceRows as $row) {
             $tok = isset($row->fcm_token) ? trim((string) $row->fcm_token) : '';
+            $nativeTok = isset($row->native_fcm_token) ? trim((string) $row->native_fcm_token) : '';
             $devices[] = [
-                'id'           => (int) ($row->id ?? 0),
-                'device_id'    => (string) ($row->device_id ?? ''),
-                'device_type'  => (string) ($row->device_type ?? ''),
-                'device_name'  => $row->device_name ?? null,
-                'app_version'  => $row->app_version ?? null,
-                'token_masked' => $this->mask_expo_token($tok),
-                'token_valid'  => $this->is_valid_expo_token($tok),
-                'updated_at'   => $row->updated_at ?? null,
+                'id'                   => (int) ($row->id ?? 0),
+                'device_id'            => (string) ($row->device_id ?? ''),
+                'device_type'          => (string) ($row->device_type ?? ''),
+                'device_name'          => $row->device_name ?? null,
+                'app_version'          => $row->app_version ?? null,
+                'token_masked'         => $this->mask_expo_token($tok),
+                'token_valid'          => $this->is_valid_expo_token($tok),
+                'has_native_fcm_token' => $nativeTok !== '',
+                'native_token_tail'    => $nativeTok !== '' ? substr($nativeTok, -6) : null,
+                'updated_at'           => $row->updated_at ?? null,
             ];
         }
 
@@ -8353,11 +8404,16 @@ class Auth extends CI_Controller
             'data'   => [
                 'store_id'                            => $storeId,
                 'server_date'                         => $today,
+                'server_time'                         => date('Y-m-d H:i:s'),
+                'server_timezone'                     => date_default_timezone_get(),
                 'tomorrow_date'                       => $tomorrow,
                 'curl_enabled'                        => function_exists('curl_init'),
                 'environment'                         => defined('ENVIRONMENT') ? ENVIRONMENT : 'unknown',
                 'firebase_service_account_configured' => $firebaseConfig !== null,
                 'native_fcm_tokens_count'             => count($nativeFcmTokens),
+                'native_fcm_tails'                    => array_map(function ($t) {
+                    return substr((string) $t, -6);
+                }, $nativeFcmTokens),
                 'devices'                             => $devices,
                 'recent_notifications'                => $recentNotifications,
                 'fcm_receipts'                        => $fcmReceipts,
@@ -8674,7 +8730,9 @@ class Auth extends CI_Controller
                 }
             }
 
-            if ($fcmToken === '') {
+            $nativeFcmToken = trim((string) ($inputData['native_fcm_token'] ?? ''));
+
+            if ($fcmToken === '' && $nativeFcmToken === '') {
                 $this->writeNotificationLog('LOGIN_TOKEN_SKIP', 'No fcm_token provided during login/register', [
                     'store_id'  => $storeId,
                     'device_id' => $deviceId,
@@ -8682,7 +8740,16 @@ class Auth extends CI_Controller
                 return false;
             }
 
-            if (!$this->is_valid_expo_token($fcmToken)) {
+            if ($fcmToken === '' || !$this->is_valid_expo_token($fcmToken)) {
+                if ($nativeFcmToken !== '') {
+                    $this->load->library('fcm_push_service');
+                    $this->fcm_push_service->saveNativeToken($storeId, $deviceId, $nativeFcmToken);
+                    $this->writeNotificationLog('LOGIN_NATIVE_ONLY_OK', 'Saved native FCM token on login without valid Expo token', [
+                        'store_id'  => $storeId,
+                        'device_id' => $deviceId,
+                    ]);
+                    return true;
+                }
                 $this->writeNotificationLog('LOGIN_TOKEN_INVALID', 'Skipped invalid Expo push token on login/register', [
                     'store_id' => $storeId,
                     'token'    => $this->mask_expo_token($fcmToken),
@@ -8764,24 +8831,30 @@ class Auth extends CI_Controller
                 $removedDeviceDups = (int) $this->db->affected_rows();
             }
 
+            $nativeFcmToken = trim((string) ($input_data['native_fcm_token'] ?? ''));
+
             $now = date('Y-m-d H:i:s');
             $action = $device ? 'update' : 'insert';
             if ($device) {
-                $updateData = $this->filterUserDevicesPayload([
+                $updatePayload = [
                     'device_id'   => $deviceId !== '' ? $deviceId : (string) $device->device_id,
                     'fcm_token'   => $fcm_token,
                     'device_type' => $deviceType,
                     'device_name' => $deviceName !== null ? $deviceName : ($device->device_name ?? null),
                     'app_version' => $appVersion !== null ? $appVersion : ($device->app_version ?? null),
                     'updated_at'  => $now,
-                ]);
+                ];
+                if ($nativeFcmToken !== '') {
+                    $updatePayload['native_fcm_token'] = $nativeFcmToken;
+                }
+                $updateData = $this->filterUserDevicesPayload($updatePayload);
                 $ok = $this->db
                     ->where('id', (int) $device->id)
                     ->update('user_devices', $updateData);
             } else {
                 // Respect UNIQUE (device_id, store_id) when client omits device_id across multiple devices.
                 $effectiveDeviceId = $deviceId !== '' ? $deviceId : ('expo_' . substr(hash('sha256', $fcm_token), 0, 24));
-                $insertData = $this->filterUserDevicesPayload([
+                $insertPayload = [
                     'store_id'    => $storeId,
                     'device_id'   => $effectiveDeviceId,
                     'fcm_token'   => $fcm_token,
@@ -8790,7 +8863,11 @@ class Auth extends CI_Controller
                     'app_version' => $appVersion,
                     'created_at'  => $now,
                     'updated_at'  => $now,
-                ]);
+                ];
+                if ($nativeFcmToken !== '') {
+                    $insertPayload['native_fcm_token'] = $nativeFcmToken;
+                }
+                $insertData = $this->filterUserDevicesPayload($insertPayload);
                 $ok = $this->db->insert('user_devices', $insertData);
             }
 
@@ -8807,7 +8884,6 @@ class Auth extends CI_Controller
                 return ['saved' => false, 'action' => $action, 'error' => $errMsg];
             }
 
-            $nativeFcmToken = trim((string) ($input_data['native_fcm_token'] ?? ''));
             $effectiveDeviceId = $deviceId !== '' ? $deviceId : ('expo_' . substr(hash('sha256', $fcm_token), 0, 24));
             if ($nativeFcmToken !== '') {
                 $this->load->library('fcm_push_service');
@@ -9020,10 +9096,24 @@ class Auth extends CI_Controller
                     'direct_fcm'     => $directOnly,
                 ];
             }
-            $this->writeNotificationLog('PUSH_SKIP', 'Expo push skipped: no valid Expo tokens registered for store', [
+            $this->writeNotificationLog('PUSH_SKIP', 'Expo push skipped: no valid Expo or native FCM tokens registered for store', [
                 'store_id' => $storeId,
                 'title'    => (string) $title,
+                'direct_fcm' => $directOnly,
             ], 'error');
+            if (is_array($directOnly) && (!empty($directOnly['errors']) || (isset($directOnly['firebase_configured']) && $directOnly['firebase_configured'] === false))) {
+                return [
+                    'success'        => false,
+                    'partial'        => false,
+                    'total_tokens'   => 0,
+                    'sent_count'     => 0,
+                    'failed_count'   => max(1, (int) ($directOnly['failed_count'] ?? 1)),
+                    'removed_tokens' => 0,
+                    'tickets'        => [],
+                    'errors'         => $directOnly['errors'] ?? [],
+                    'direct_fcm'     => $directOnly,
+                ];
+            }
             return false;
         }
 
@@ -9107,14 +9197,16 @@ class Auth extends CI_Controller
         }
 
         $summary = [
-            'success'        => $sentCount > 0 && $failedCount === 0,
-            'partial'        => $sentCount > 0 && $failedCount > 0,
-            'total_tokens'   => count($tokens),
-            'sent_count'     => $sentCount,
-            'failed_count'   => $failedCount,
-            'removed_tokens' => $removedTokens,
-            'tickets'        => $ticketSummaries,
-            'errors'         => $errors,
+            'success'           => $sentCount > 0 && $failedCount === 0,
+            'partial'           => $sentCount > 0 && $failedCount > 0,
+            'total_tokens'      => count($tokens),
+            'sent_count'        => $sentCount,
+            'failed_count'      => $failedCount,
+            'expo_sent_count'   => $sentCount,
+            'expo_failed_count' => $failedCount,
+            'removed_tokens'    => $removedTokens,
+            'tickets'           => $ticketSummaries,
+            'errors'            => $errors,
         ];
 
         $this->writeNotificationLog('PUSH_SUMMARY', 'Expo push finished', [
@@ -9138,8 +9230,10 @@ class Auth extends CI_Controller
         if (is_array($directFcmResult)) {
             $summary['direct_fcm'] = $directFcmResult;
             if (!empty($directFcmResult['sent_count'])) {
-                $summary['sent_count'] = max($summary['sent_count'], (int) $directFcmResult['sent_count']);
-                $summary['success']    = true;
+                $summary['sent_count']   = max($summary['sent_count'], (int) $directFcmResult['sent_count']);
+                $summary['failed_count'] = 0;
+                $summary['partial']      = false;
+                $summary['success']      = true;
             }
         }
 
@@ -9427,10 +9521,9 @@ class Auth extends CI_Controller
         if ($storeId <= 0) {
             return;
         }
-        $settings = $this->getStoreNotificationSettings($storeId);
-        if ((int) ($settings['notifications_enabled'] ?? 1) === 0) {
-            return;
-        }
+        $settings  = $this->getStoreNotificationSettings($storeId);
+        $isExpired = $this->isStorePlanExpired($storeId);
+        $throttleKey = $storeId . '_' . ($isExpired ? 'exp' : 'act');
 
         $throttleFile = APPPATH . 'logs/cron_fallback_last.json';
         $map = [];
@@ -9440,21 +9533,23 @@ class Auth extends CI_Controller
                 $map = $decoded;
             }
         }
-        $lastRun = (int) ($map[(string) $storeId] ?? 0);
-        if ($lastRun > 0 && (time() - $lastRun) < 300) {
+        $lastRun = (int) ($map[$throttleKey] ?? 0);
+        if ($lastRun > 0 && (time() - $lastRun) < 30) {
             return;
         }
-        $map[(string) $storeId] = time();
+        $map[$throttleKey] = time();
         @file_put_contents($throttleFile, json_encode($map), LOCK_EX);
 
-        if ($this->isStorePlanExpired($storeId)) {
+        if ($isExpired) {
             $this->run_expired_plan_limited_notifications($storeId, false);
             return;
         }
 
-        $this->run_service_notification_cron($storeId, false);
-        $this->run_emi_notification_cron($storeId, false);
-        $this->run_amc_notification_cron($storeId, false);
+        if ((int) ($settings['notifications_enabled'] ?? 1) !== 0) {
+            $this->run_service_notification_cron($storeId, false);
+            $this->run_emi_notification_cron($storeId, false);
+            $this->run_amc_notification_cron($storeId, false);
+        }
         $this->run_plan_expiry_notification_cron($storeId, false);
     }
 
@@ -9571,9 +9666,7 @@ class Auth extends CI_Controller
         if ($enabled === 1) {
             $nowHm = date('H:i');
             if ($this->isStorePlanExpired($storeId)) {
-                if ($nowHm >= $saved['plan_notification_time']) {
-                    $this->run_expired_plan_limited_notifications($storeId, false);
-                }
+                $this->run_expired_plan_limited_notifications($storeId, false);
             } else {
                 if ($nowHm >= $saved['service_notification_time']) {
                     $this->run_service_notification_cron($storeId, false);
@@ -9584,18 +9677,342 @@ class Auth extends CI_Controller
                 if ($nowHm >= $saved['amc_notification_time']) {
                     $this->run_amc_notification_cron($storeId, false);
                 }
-                if ($nowHm >= $saved['plan_notification_time']) {
-                    $this->run_plan_expiry_notification_cron($storeId, false);
-                }
+                $this->run_plan_expiry_notification_cron($storeId, false);
+            }
+        } else {
+            // Backend-managed plan expiry notifications still run regardless of user schedule toggle
+            if ($this->isStorePlanExpired($storeId)) {
+                $this->run_expired_plan_limited_notifications($storeId, false);
+            } else {
+                $this->run_plan_expiry_notification_cron($storeId, false);
             }
         }
 
         return $this->respond([
+            'code'                  => 200,
+            'status'                => true,
+            'message'               => 'Notification schedule saved successfully.',
+            'data'                  => $saved,
+            'notification_schedule' => $this->buildUpcomingNotificationSchedulePayload($storeId),
+        ], 200);
+    }
+
+    public function notification_schedule()
+    {
+        $methodError = $this->ensureMethod('GET');
+        if ($methodError !== null) {
+            return $methodError;
+        }
+
+        list($user, $payload, $errorResponse) = $this->getAuthenticatedUserFromToken();
+        if ($errorResponse !== null) {
+            return $errorResponse;
+        }
+
+        $storeId = (int) $user->id;
+        return $this->respond([
             'code'    => 200,
             'status'  => true,
-            'message' => 'Notification schedule saved successfully.',
-            'data'    => $saved,
+            'message' => 'Upcoming notification schedule fetched successfully.',
+            'data'    => $this->buildUpcomingNotificationSchedulePayload($storeId),
         ], 200);
+    }
+
+    private function buildUpcomingNotificationSchedulePayload($storeId)
+    {
+        $storeId   = (int) $storeId;
+        $nowTs     = time();
+        $todayYmd  = date('Y-m-d', $nowTs);
+        $horizon   = date('Y-m-d', $nowTs + (3 * 86400));
+        $tomorrow  = date('Y-m-d', $nowTs + 86400);
+        $items     = [];
+
+        if ($storeId <= 0) {
+            return [
+                'store_id'    => $storeId,
+                'server_ts'   => $nowTs,
+                'plan_expired' => false,
+                'items'       => [],
+            ];
+        }
+
+        $this->load->model('Plan_model');
+        $settings    = $this->getStoreNotificationSettings($storeId);
+        $planSummary = $this->Plan_model->get_plan_summary($storeId);
+        $isExpired   = !empty($planSummary['is_expired']);
+        $enabled     = ((int) ($settings['notifications_enabled'] ?? 1)) !== 0;
+
+        $addItem = function ($key, $fireYmd, $fireHm, $type, $title, $message, array $data = []) use (&$items, $storeId, $nowTs, $todayYmd) {
+            $fireTs = strtotime($fireYmd . ' ' . $fireHm . ':00');
+            if ($fireTs === false || $fireTs <= ($nowTs + 5)) {
+                return;
+            }
+            if ($fireYmd === $todayYmd && $this->has_notification_on_date($storeId, $type, (int) ($data['reference_id'] ?? 0), $title, $todayYmd)) {
+                return;
+            }
+            $items[] = [
+                'key'        => (string) $key,
+                'type'       => (string) $type,
+                'title'      => (string) $title,
+                'message'    => (string) $message,
+                'fire_at'    => date('Y-m-d H:i:s', $fireTs),
+                'fire_at_ms' => $fireTs * 1000,
+                'data'       => array_merge(['store_id' => $storeId, 'type' => (string) $type], $data),
+            ];
+        };
+
+        $slotTimes = ['09:00', '11:30', '14:00', '16:30', '19:00'];
+
+        if ($isExpired) {
+            $planName = trim((string) ($planSummary['plan_name'] ?? 'Subscription Plan')) ?: 'Subscription Plan';
+            $svcCount = (int) $this->db->from('service_log')->join('orders', 'orders.id = service_log.order_id')
+                ->where('orders.store_id', $storeId)->where('service_log.status', 0)
+                ->where('service_log.service_date <=', $tomorrow)->count_all_results();
+            $emiCount = (int) $this->db->from('emi_logs')->join('orders', 'orders.id = emi_logs.order_id')
+                ->where('orders.store_id', $storeId)->where('emi_logs.status', 0)
+                ->where('emi_logs.emi_date <=', $tomorrow)->count_all_results();
+            $amcCount = (int) $this->db->from('amc_customer')
+                ->where('store_id', $storeId)->where('status', 1)
+                ->where('end_date <=', $tomorrow)->count_all_results();
+
+            $expiredTemplates = [
+                [
+                    'title'   => 'Plan Expired — Renew to Unlock',
+                    'message' => "Your FilterBook {$planName} has expired. Services, Orders, Customers, EMIs & AMCs are locked. Buy a plan to restore full access.",
+                ],
+                [
+                    'title'   => 'Service Reminders Paused',
+                    'message' => $svcCount > 0
+                        ? "You have {$svcCount} pending/due Service " . ($svcCount === 1 ? 'job' : 'jobs') . ' waiting. Buy a FilterBook plan to view customer service schedules and alerts.'
+                        : 'Daily Service job reminders are paused because your plan expired. Renew your plan to stay on top of customer services.',
+                ],
+                [
+                    'title'   => 'EMI Payment Alerts Locked',
+                    'message' => $emiCount > 0
+                        ? "You have {$emiCount} pending/overdue EMI " . ($emiCount === 1 ? 'installment' : 'installments') . ' to track. Renew your plan to unlock EMI schedules and due alerts.'
+                        : 'EMI due and overdue tracking is currently locked. Buy a FilterBook plan to resume EMI reminders and payment updates.',
+                ],
+                [
+                    'title'   => 'AMC Contract Alerts Locked',
+                    'message' => $amcCount > 0
+                        ? "You have {$amcCount} AMC " . ($amcCount === 1 ? 'contract' : 'contracts') . ' nearing expiry or overdue. Renew your FilterBook plan to manage AMC renewals and retention.'
+                        : 'AMC expiry tracking and renewal alerts are paused. Buy a plan to unlock your Annual Maintenance Contracts.',
+                ],
+                [
+                    'title'   => 'All Store Data Safe — Renew Plan',
+                    'message' => 'Your customers, orders, bills, and service history are safely saved. Renew your FilterBook plan to unlock your complete store.',
+                ],
+            ];
+
+            for ($d = 0; $d <= 1; $d++) {
+                $targetYmd = date('Y-m-d', $nowTs + ($d * 86400));
+                foreach ($expiredTemplates as $idx => $tpl) {
+                    $refId = $idx === 0 ? $storeId : ($storeId + (($idx + 1) * 1000000));
+                    $addItem(
+                        "plan_exp_{$targetYmd}_{$idx}",
+                        $targetYmd,
+                        $slotTimes[$idx] ?? '09:00',
+                        'plan',
+                        $tpl['title'],
+                        $tpl['message'],
+                        ['reference_id' => $refId, 'action' => 'buy_plan']
+                    );
+                }
+            }
+
+            return [
+                'store_id'     => $storeId,
+                'server_ts'    => $nowTs,
+                'plan_expired' => true,
+                'items'        => array_slice($items, 0, 20),
+            ];
+        }
+
+        if ($enabled) {
+            $svcTime = (string) ($settings['service_notification_time'] ?? '09:00');
+            $services = $this->db
+                ->select('service_log.id, service_log.service_number, service_log.service_date, customers.name as customer_name, orders.product_name')
+                ->from('service_log')
+                ->join('orders', 'orders.id = service_log.order_id')
+                ->join('customers', 'customers.id = service_log.customer_id', 'left')
+                ->where('orders.store_id', $storeId)
+                ->where('service_log.status', 0)
+                ->where('service_log.service_date <=', $horizon)
+                ->where('service_log.service_date >=', date('Y-m-d', strtotime('-60 days')))
+                ->order_by('service_log.service_date', 'ASC')
+                ->limit(15)
+                ->get()
+                ->result();
+
+            foreach ($services as $svc) {
+                $svcId        = (int) ($svc->id ?? 0);
+                $dueYmd       = (string) ($svc->service_date ?? $todayYmd);
+                $customerName = trim((string) ($svc->customer_name ?? '')) ?: 'Customer';
+                $productName  = trim((string) ($svc->product_name ?? ''));
+                $prodPart     = $productName !== '' ? " ({$productName})" : '';
+                $svcNum       = (int) ($svc->service_number ?? 0);
+                $svcLabel     = $svcNum > 0 ? "Service #{$svcNum}" : 'Service';
+                $duePretty    = date('d M Y', strtotime($dueYmd));
+                $fireYmd      = $dueYmd < $todayYmd ? $todayYmd : $dueYmd;
+
+                if ($dueYmd < $todayYmd) {
+                    $daysOverdue = max(1, (int) round((strtotime($todayYmd) - strtotime($dueYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "Service Overdue ({$dayWord})";
+                    $message = "Overdue Alert: {$customerName}'s {$svcLabel}{$prodPart} was due on {$duePretty} ({$dayWord} overdue). Please complete it soon.";
+                } else {
+                    $title   = 'Service Due Today';
+                    $message = "Reminder: {$customerName}'s {$svcLabel}{$prodPart} is due today ({$duePretty}).";
+                }
+
+                $addItem("svc_{$svcId}_{$fireYmd}", $fireYmd, $svcTime, 'service', $title, $message, [
+                    'reference_id' => $svcId,
+                    'service_id'   => $svcId,
+                ]);
+            }
+
+            $emiTime = (string) ($settings['emi_notification_time'] ?? '09:00');
+            $emis = $this->db
+                ->select('emi_logs.id, emi_logs.emi_number, emi_logs.emi_date, customers.name as customer_name, orders.product_name, orders.emi_amount')
+                ->from('emi_logs')
+                ->join('orders', 'orders.id = emi_logs.order_id')
+                ->join('customers', 'customers.id = emi_logs.customer_id', 'left')
+                ->where('orders.store_id', $storeId)
+                ->where('emi_logs.status', 0)
+                ->where('emi_logs.emi_date <=', $horizon)
+                ->where('emi_logs.emi_date >=', date('Y-m-d', strtotime('-60 days')))
+                ->order_by('emi_logs.emi_date', 'ASC')
+                ->limit(15)
+                ->get()
+                ->result();
+
+            foreach ($emis as $emi) {
+                $emiId        = (int) ($emi->id ?? 0);
+                $dueYmd       = (string) ($emi->emi_date ?? $todayYmd);
+                $customerName = trim((string) ($emi->customer_name ?? '')) ?: 'Customer';
+                $productName  = trim((string) ($emi->product_name ?? ''));
+                $amtVal       = (float) ($emi->emi_amount ?? 0);
+                $amtPart      = $amtVal > 0 ? (' - Rs.' . number_format($amtVal, 0)) : '';
+                $prodPart     = $productName !== '' ? " ({$productName}{$amtPart})" : ($amtPart !== '' ? " ({$amtPart})" : '');
+                $emiNum       = (int) ($emi->emi_number ?? 0);
+                $emiLabel     = $emiNum > 0 ? "EMI #{$emiNum}" : 'EMI';
+                $duePretty    = date('d M Y', strtotime($dueYmd));
+                $fireYmd      = $dueYmd < $todayYmd ? $todayYmd : $dueYmd;
+
+                if ($dueYmd < $todayYmd) {
+                    $daysOverdue = max(1, (int) round((strtotime($todayYmd) - strtotime($dueYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "EMI Overdue ({$dayWord})";
+                    $message = "Overdue Alert: {$customerName}'s {$emiLabel}{$prodPart} was due on {$duePretty} ({$dayWord} overdue).";
+                } else {
+                    $title   = 'EMI Due Today';
+                    $message = "Reminder: {$customerName}'s {$emiLabel}{$prodPart} is due today ({$duePretty}).";
+                }
+
+                $addItem("emi_{$emiId}_{$fireYmd}", $fireYmd, $emiTime, 'emi', $title, $message, [
+                    'reference_id' => $emiId,
+                    'emi_id'       => $emiId,
+                ]);
+            }
+
+            $amcTime = (string) ($settings['amc_notification_time'] ?? '09:00');
+            $amcs = $this->db
+                ->select('amc_customer.*, customers.name as customer_name, orders.product_name as order_product_name')
+                ->from('amc_customer')
+                ->join('customers', 'customers.id = amc_customer.customer_id', 'left')
+                ->join('orders', 'orders.id = amc_customer.product_id', 'left')
+                ->where('amc_customer.store_id', $storeId)
+                ->where('amc_customer.status', 1)
+                ->where('amc_customer.end_date <=', $horizon)
+                ->where('amc_customer.end_date >=', date('Y-m-d', strtotime('-30 days')))
+                ->order_by('amc_customer.end_date', 'ASC')
+                ->limit(15)
+                ->get()
+                ->result();
+
+            foreach ($amcs as $amc) {
+                $amcId        = (int) ($amc->id ?? 0);
+                $endYmd       = (string) ($amc->end_date ?? $todayYmd);
+                $customerName = trim((string) ($amc->customer_name ?? '')) ?: 'Customer';
+                $productName  = trim((string) ($amc->product_name ?: ($amc->order_product_name ?? '')));
+                $prodPart     = $productName !== '' ? " ({$productName})" : '';
+                $endPretty    = date('d M Y', strtotime($endYmd));
+                $fireYmd      = $endYmd < $todayYmd ? $todayYmd : $endYmd;
+
+                if ($endYmd < $todayYmd) {
+                    $daysOverdue = max(1, (int) round((strtotime($todayYmd) - strtotime($endYmd)) / 86400));
+                    $dayWord = $daysOverdue === 1 ? '1 Day' : "{$daysOverdue} Days";
+                    $title   = "AMC Expired ({$dayWord} Ago)";
+                    $message = "Overdue Alert: {$customerName}'s AMC #{$amcId}{$prodPart} expired on {$endPretty} ({$dayWord} ago). Please renew the contract.";
+                } else {
+                    $title   = 'AMC Expiring Today';
+                    $message = "Reminder: {$customerName}'s AMC #{$amcId}{$prodPart} expires today ({$endPretty}).";
+                }
+
+                $addItem("amc_{$amcId}_{$fireYmd}", $fireYmd, $amcTime, 'amc', $title, $message, [
+                    'reference_id' => $amcId,
+                    'amc_id'       => $amcId,
+                ]);
+            }
+        }
+
+        // Active/trial plan expiry reminders (7-4d: 1/day, 3-0d: 5/day)
+        $sub    = $planSummary['subscription'] ?? null;
+        $endAt  = $planSummary['end_at'] ?? '';
+        $endTs  = $endAt !== '' ? strtotime((string) $endAt) : false;
+        if ($sub && $endTs !== false && $endTs > $nowTs) {
+            $planName    = trim((string) ($planSummary['plan_name'] ?? 'Plan')) ?: 'Plan';
+            $expiryLabel = date('d M Y, h:i A', $endTs);
+            $endYmd      = date('Y-m-d', $endTs);
+            $subId       = (int) ($sub->id ?? $storeId);
+            for ($d = 0; $d <= 1; $d++) {
+                $targetYmd = date('Y-m-d', $nowTs + ($d * 86400));
+                $daysLeft  = (int) round((strtotime($endYmd) - strtotime($targetYmd)) / 86400);
+                if ($daysLeft < 0 || $daysLeft > 7) {
+                    continue;
+                }
+                if ($daysLeft <= 3) {
+                    $dayTag = $daysLeft === 0 ? '(Today)' : ($daysLeft === 1 ? '(1 Day Left)' : "({$daysLeft} Days Left)");
+                    $dayPhrase = $daysLeft === 0 ? "today ({$expiryLabel})" : ($daysLeft === 1 ? "tomorrow ({$expiryLabel})" : "in {$daysLeft} days ({$expiryLabel})");
+                    $leadTitle = $daysLeft === 0 ? 'Plan Expires Today' : ($daysLeft === 1 ? 'Plan Expiring in 1 Day' : "Plan Expiring in {$daysLeft} Days");
+                    $slots = [
+                        [$leadTitle, "Urgent: Your FilterBook {$planName} expires {$dayPhrase}. Renew now so your customers, orders, and billing stay active."],
+                        ["Keep Service Alerts Active {$dayTag}", "Your {$planName} ends {$dayPhrase}. Renew your FilterBook plan to keep daily customer Service due and overdue reminders running."],
+                        ["Protect EMI & AMC Tracking {$dayTag}", "Don't let installment or AMC follow-ups pause! Your {$planName} expires {$dayPhrase}. Open Plans in FilterBook to renew."],
+                        ["Avoid Account Lock {$dayTag}", "Reminder: Your FilterBook {$planName} expires {$dayPhrase}. After expiry, Services, Orders, Customers & Complaints will be locked."],
+                        ["Final Renewal Reminder {$dayTag}", "Renew your {$planName} before it expires {$dayPhrase} for uninterrupted FilterBook store management."],
+                    ];
+                    foreach ($slots as $idx => [$t, $m]) {
+                        $refId = $idx === 0 ? $subId : ($subId + (($idx + 1) * 1000000));
+                        $addItem("plan_warn_{$targetYmd}_{$idx}", $targetYmd, $slotTimes[$idx] ?? '09:00', 'plan', $t, $m, [
+                            'reference_id' => $refId,
+                            'action'       => 'buy_plan',
+                        ]);
+                    }
+                } else {
+                    $addItem(
+                        "plan_warn_{$targetYmd}_0",
+                        $targetYmd,
+                        '09:00',
+                        'plan',
+                        "Plan Expiring in {$daysLeft} Days",
+                        "Your FilterBook {$planName} will expire in {$daysLeft} days ({$expiryLabel}). Renew ahead to keep Service, EMI, AMC & Customer reminders active.",
+                        ['reference_id' => $subId, 'action' => 'buy_plan']
+                    );
+                }
+            }
+        }
+
+        usort($items, function ($a, $b) {
+            return $a['fire_at_ms'] <=> $b['fire_at_ms'];
+        });
+
+        return [
+            'store_id'     => $storeId,
+            'server_ts'    => $nowTs,
+            'plan_expired' => false,
+            'items'        => array_slice($items, 0, 40),
+        ];
     }
 
     private function run_service_notification_cron($onlyStoreId = 0, $force = false)
@@ -10063,9 +10480,118 @@ class Auth extends CI_Controller
     }
 
     /**
-     * When a store's subscription is expired, send at most ONLY 2 daily push notifications:
-     * 1) "Plan Expired" asking them to buy a plan
-     * 2) Locked Service / EMI / AMC teaser asking them to buy a plan to view details
+     * Dispatches up to 5 backend-scheduled plan notifications per day for a store,
+     * spaced cleanly across slots (09:00, 11:30, 14:00, 16:30, 19:00 IST with >= 90 min gap).
+     */
+    private function dispatchBackendPlanDailySlots($storeId, $referenceId, array $messages, $today, $force, array $extraPushData = [])
+    {
+        $storeId     = (int) $storeId;
+        $referenceId = (int) $referenceId;
+        $slotTimes   = ['09:00', '11:30', '14:00', '16:30', '19:00'];
+        $nowHm       = date('H:i');
+        $nowTs       = time();
+        $minGapSec   = 5400; // 90 minutes between slots on normal cron
+        $sendAll     = ((string) $this->input->get('all') === '1');
+
+        $result = [
+            'sent'                => 0,
+            'skipped_duplicate'   => 0,
+            'skipped_before_time' => 0,
+            'push_sent'           => 0,
+            'push_failed'         => 0,
+        ];
+
+        if (!$force && $nowHm < $slotTimes[0]) {
+            $result['skipped_before_time']++;
+            return $result;
+        }
+
+        // Gather titles already sent today for this exact message set
+        $phaseTitles = [];
+        foreach ($messages as $m) {
+            $phaseTitles[(string) ($m['title'] ?? '')] = true;
+        }
+
+        $todayRows = $this->db
+            ->select('title, created_at')
+            ->from('notifications')
+            ->where('store_id', $storeId)
+            ->where('type', 'plan')
+            ->where('DATE(created_at)', (string) $today)
+            ->order_by('id', 'ASC')
+            ->get()
+            ->result();
+
+        $sentTitlesToday  = [];
+        $lastSentPhaseTs  = 0;
+        foreach ($todayRows as $row) {
+            $t = (string) ($row->title ?? '');
+            if (isset($phaseTitles[$t])) {
+                $sentTitlesToday[$t] = true;
+                $ts = !empty($row->created_at) ? strtotime((string) $row->created_at) : false;
+                if ($ts !== false && $ts > $lastSentPhaseTs) {
+                    $lastSentPhaseTs = $ts;
+                }
+            }
+        }
+
+        $sentInPhaseCount = count($sentTitlesToday);
+        if ($sentInPhaseCount >= count($messages)) {
+            $result['skipped_duplicate']++;
+            return $result;
+        }
+
+        foreach ($messages as $idx => $slotMsg) {
+            $title   = (string) ($slotMsg['title'] ?? '');
+            $message = (string) ($slotMsg['message'] ?? '');
+            if ($title === '' || isset($sentTitlesToday[$title])) {
+                continue;
+            }
+
+            if (!$force) {
+                $targetHm = $slotTimes[$idx] ?? '09:00';
+                // Slot 0 fires immediately once past 09:00; subsequent slots wait for slot time AND >= 90 min gap
+                if ($sentInPhaseCount > 0) {
+                    if ($nowHm < $targetHm || ($lastSentPhaseTs > 0 && ($nowTs - $lastSentPhaseTs) < $minGapSec)) {
+                        $result['skipped_before_time']++;
+                        break;
+                    }
+                }
+            }
+
+            $slotRefId = $idx === 0 ? $referenceId : ($referenceId + (($idx + 1) * 1000000));
+            $dispatch  = $this->dispatch_scheduled_notification(
+                $storeId,
+                'plan',
+                $slotRefId,
+                $title,
+                $message,
+                array_merge($extraPushData, ['slot' => $idx + 1])
+            );
+
+            if (is_array($dispatch['push'])) {
+                $result['push_sent']   += (int) ($dispatch['push']['sent_count'] ?? 0);
+                $result['push_failed'] += (int) ($dispatch['push']['failed_count'] ?? 0);
+            }
+
+            if (!empty($dispatch['inserted'])) {
+                $result['sent']++;
+                $sentTitlesToday[$title] = true;
+                $sentInPhaseCount++;
+                $lastSentPhaseTs = time();
+                if (!($force && $sendAll)) {
+                    // Emit 1 slot per cron tick so messages arrive cleanly spaced across the day
+                    break;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * When a store's subscription is expired, normal Service / EMI / AMC alerts remain paused,
+     * and backend sends 5 tailored FilterBook reminder notifications per day.
      */
     private function run_expired_plan_limited_notifications($onlyStoreId = 0, $force = false)
     {
@@ -10076,6 +10602,7 @@ class Auth extends CI_Controller
             'checked'             => 0,
             'plan_expired_sent'   => 0,
             'locked_teaser_sent'  => 0,
+            'sent'                => 0,
             'skipped_before_time' => 0,
             'push_sent'           => 0,
             'push_failed'         => 0,
@@ -10097,40 +10624,20 @@ class Auth extends CI_Controller
         $stores = $this->db->get()->result();
         $stats['checked'] = count($stores);
 
+        $this->load->model('Plan_model');
+
         foreach ($stores as $store) {
             $storeId = (int) ($store->id ?? 0);
             if ($storeId <= 0 || !$this->isStorePlanExpired($storeId)) {
                 continue;
             }
 
-            $window = $this->isStoreNotificationWindowDue($storeId, $force, 'plan');
-            if (empty($window['due'])) {
-                $stats['skipped_before_time']++;
-                continue;
+            $planSummary = $this->Plan_model->get_plan_summary($storeId);
+            $planName    = trim((string) ($planSummary['plan_name'] ?? 'Subscription Plan'));
+            if ($planName === '') {
+                $planName = 'Subscription Plan';
             }
 
-            // Notification #1: Plan expired -> buy plan
-            $title1   = 'Plan Expired';
-            $message1 = 'Your subscription plan has expired. Please buy a plan to restore access to all features.';
-            if (!$this->has_notification_on_date($storeId, 'plan', $storeId, $title1, $today)) {
-                $d1 = $this->dispatch_scheduled_notification(
-                    $storeId,
-                    'plan',
-                    $storeId,
-                    $title1,
-                    $message1,
-                    ['action' => 'buy_plan']
-                );
-                if (!empty($d1['inserted'])) {
-                    $stats['plan_expired_sent']++;
-                }
-                if (is_array($d1['push'])) {
-                    $stats['push_sent']   += (int) ($d1['push']['sent_count'] ?? 0);
-                    $stats['push_failed'] += (int) ($d1['push']['failed_count'] ?? 0);
-                }
-            }
-
-            // Notification #2: Pick ONLY ONE category from Service / EMI / AMC Contract
             $svcCount = (int) $this->db
                 ->from('service_log')
                 ->join('orders', 'orders.id = service_log.order_id')
@@ -10154,50 +10661,60 @@ class Auth extends CI_Controller
                 ->where('end_date <=', $tomorrow)
                 ->count_all_results();
 
-            $candidates = [
-                ['name' => 'Service', 'count' => $svcCount],
-                ['name' => 'EMI', 'count' => $emiCount],
-                ['name' => 'AMC Contract', 'count' => $amcCount],
+            $openComplaintCount = (int) $this->db
+                ->from('complaint')
+                ->where('store_id', $storeId)
+                ->where('status', 1)
+                ->count_all_results();
+
+            $expiredMessages = [
+                [
+                    'title'   => 'Plan Expired — Renew to Unlock',
+                    'message' => "Your FilterBook {$planName} has expired. Services, Orders, Customers, EMIs & AMCs are locked. Buy a plan to restore full access.",
+                ],
+                [
+                    'title'   => 'Service Reminders Paused',
+                    'message' => $svcCount > 0
+                        ? "You have {$svcCount} pending/due Service " . ($svcCount === 1 ? 'job' : 'jobs') . ' waiting. Buy a FilterBook plan to view customer service schedules and alerts.'
+                        : 'Daily Service job reminders are paused because your plan expired. Renew your plan to stay on top of customer services.',
+                ],
+                [
+                    'title'   => 'EMI Payment Alerts Locked',
+                    'message' => $emiCount > 0
+                        ? "You have {$emiCount} pending/overdue EMI " . ($emiCount === 1 ? 'installment' : 'installments') . ' to track. Renew your plan to unlock EMI schedules and due alerts.'
+                        : 'EMI due and overdue tracking is currently locked. Buy a FilterBook plan to resume EMI reminders and payment updates.',
+                ],
+                [
+                    'title'   => 'AMC Contract Alerts Locked',
+                    'message' => $amcCount > 0
+                        ? "You have {$amcCount} AMC " . ($amcCount === 1 ? 'contract' : 'contracts') . ' nearing expiry or overdue. Renew your FilterBook plan to manage AMC renewals and retention.'
+                        : 'AMC expiry tracking and renewal alerts are paused. Buy a plan to unlock your Annual Maintenance Contracts.',
+                ],
+                [
+                    'title'   => 'All Store Data Safe — Renew Plan',
+                    'message' => $openComplaintCount > 0
+                        ? "You have {$openComplaintCount} open customer " . ($openComplaintCount === 1 ? 'complaint' : 'complaints') . ' and all records safely backed up. Renew your FilterBook plan to resume work.'
+                        : 'Your customers, orders, bills, and service history are safely saved. Renew your FilterBook plan to unlock your complete store.',
+                ],
             ];
-            $picked = null;
-            foreach ($candidates as $cand) {
-                if ($cand['count'] > 0 && ($picked === null || $cand['count'] > $picked['count'])) {
-                    $picked = $cand;
-                }
-            }
-            if ($picked === null) {
-                $dayIndex = ((int) date('z')) % 3;
-                $picked   = $candidates[$dayIndex];
-            }
 
-            $pickedName  = $picked['name'];
-            $pickedCount = (int) $picked['count'];
-            $title2      = "{$pickedName} Notification";
-            $message2    = $pickedCount > 0
-                ? "You have {$pickedCount} pending {$pickedName} " . ($pickedCount === 1 ? 'alert' : 'alerts') . '. Buy a plan to see these notifications.'
-                : "Your {$pickedName} notifications are waiting. Buy a plan to see these notifications.";
+            $slotRes = $this->dispatchBackendPlanDailySlots(
+                $storeId,
+                $storeId,
+                $expiredMessages,
+                $today,
+                $force,
+                ['action' => 'buy_plan']
+            );
 
-            if (!$this->has_notification_on_date($storeId, 'plan', 0, $title2, $today)
-                && !$this->has_notification_on_date($storeId, 'plan', $storeId + 1000000, $title2, $today)) {
-                $d2 = $this->dispatch_scheduled_notification(
-                    $storeId,
-                    'plan',
-                    $storeId + 1000000,
-                    $title2,
-                    $message2,
-                    ['action' => 'buy_plan']
-                );
-                if (!empty($d2['inserted'])) {
-                    $stats['locked_teaser_sent']++;
-                }
-                if (is_array($d2['push'])) {
-                    $stats['push_sent']   += (int) ($d2['push']['sent_count'] ?? 0);
-                    $stats['push_failed'] += (int) ($d2['push']['failed_count'] ?? 0);
-                }
-            }
+            $stats['sent']                += (int) $slotRes['sent'];
+            $stats['plan_expired_sent']   += (int) $slotRes['sent'];
+            $stats['skipped_before_time'] += (int) $slotRes['skipped_before_time'];
+            $stats['push_sent']           += (int) $slotRes['push_sent'];
+            $stats['push_failed']         += (int) $slotRes['push_failed'];
         }
 
-        $this->writeNotificationLog('CRON_EXPIRED_PLAN_END', 'Finished expired plan 2-notification limit cron', $stats);
+        $this->writeNotificationLog('CRON_EXPIRED_PLAN_END', 'Finished expired plan 5-daily notification cron', $stats);
         return $stats;
     }
 
@@ -10205,6 +10722,7 @@ class Auth extends CI_Controller
     {
         $onlyStoreId = (int) $onlyStoreId;
         $today       = date('Y-m-d');
+        $nowHm       = date('H:i');
         $nowTs       = time();
         $stats       = [
             'checked'             => 0,
@@ -10221,7 +10739,7 @@ class Auth extends CI_Controller
             return $stats;
         }
 
-        $this->writeNotificationLog('CRON_PLAN_START', 'Running plan expiry notification cron (day 7 down to day 0)', [
+        $this->writeNotificationLog('CRON_PLAN_START', 'Running backend plan expiry cron (7-4d: 1/day, 3-0d: 5/day)', [
             'today'       => $today,
             'store_id'    => $onlyStoreId,
             'force'       => (bool) $force,
@@ -10259,12 +10777,6 @@ class Auth extends CI_Controller
                 continue;
             }
 
-            $window = $this->isStoreNotificationWindowDue($userId, $force, 'plan');
-            if (empty($window['due'])) {
-                $stats['skipped_before_time']++;
-                continue;
-            }
-
             $endAt = '';
             if (!empty($sub->end_at) && $sub->end_at !== '0000-00-00 00:00:00') {
                 $endAt = (string) $sub->end_at;
@@ -10284,27 +10796,86 @@ class Auth extends CI_Controller
             }
 
             $planName    = trim((string) ($sub->plan_name ?? 'Plan'));
-            $expiryLabel = date('d M Y', $endTs);
+            $expiryLabel = date('d M Y, h:i A', $endTs);
+            $pushMeta    = [
+                'subscription_id' => $subId,
+                'plan_code'       => (string) ($sub->plan_code ?? ''),
+                'days_left'       => $daysLeft,
+                'action'          => 'buy_plan',
+            ];
 
-            if ($daysLeft === 0) {
-                $title   = 'Plan Expiring Today';
-                $message = "Today is the last day of your {$planName} ({$expiryLabel}). Renew now to avoid service interruption.";
-            } elseif ($daysLeft === 1) {
-                $title   = 'Plan Expiring in 1 Day';
-                $message = "Your {$planName} expires tomorrow ({$expiryLabel}). Renew now to continue without interruption.";
-            } else {
-                $title   = "Plan Expiring in {$daysLeft} Days";
-                $message = "Your {$planName} will expire in {$daysLeft} days ({$expiryLabel}). Renew now to avoid interruption.";
+            // Days 3 down to 0 -> 5 tailored notifications per day
+            if ($daysLeft <= 3) {
+                if ($daysLeft === 0) {
+                    $dayTag    = '(Today)';
+                    $dayPhrase = "today ({$expiryLabel})";
+                    $leadTitle = 'Plan Expires Today';
+                } elseif ($daysLeft === 1) {
+                    $dayTag    = '(1 Day Left)';
+                    $dayPhrase = "tomorrow ({$expiryLabel})";
+                    $leadTitle = 'Plan Expiring in 1 Day';
+                } else {
+                    $dayTag    = "({$daysLeft} Days Left)";
+                    $dayPhrase = "in {$daysLeft} days ({$expiryLabel})";
+                    $leadTitle = "Plan Expiring in {$daysLeft} Days";
+                }
+
+                $urgentMessages = [
+                    [
+                        'title'   => $leadTitle,
+                        'message' => "Urgent: Your FilterBook {$planName} expires {$dayPhrase}. Renew now so your customers, orders, and billing stay active.",
+                    ],
+                    [
+                        'title'   => "Keep Service Alerts Active {$dayTag}",
+                        'message' => "Your {$planName} ends {$dayPhrase}. Renew your FilterBook plan to keep daily customer Service due and overdue reminders running.",
+                    ],
+                    [
+                        'title'   => "Protect EMI & AMC Tracking {$dayTag}",
+                        'message' => "Don't let installment or AMC follow-ups pause! Your {$planName} expires {$dayPhrase}. Open Plans in FilterBook to renew.",
+                    ],
+                    [
+                        'title'   => "Avoid Account Lock {$dayTag}",
+                        'message' => "Reminder: Your FilterBook {$planName} expires {$dayPhrase}. After expiry, Services, Orders, Customers & Complaints will be locked.",
+                    ],
+                    [
+                        'title'   => "Final Renewal Reminder {$dayTag}",
+                        'message' => "Renew your {$planName} before it expires {$dayPhrase} for uninterrupted FilterBook store management.",
+                    ],
+                ];
+
+                $slotRes = $this->dispatchBackendPlanDailySlots(
+                    $userId,
+                    $subId,
+                    $urgentMessages,
+                    $today,
+                    $force,
+                    $pushMeta
+                );
+
+                $stats['sent']                += (int) $slotRes['sent'];
+                $stats['skipped_duplicate']   += (int) $slotRes['skipped_duplicate'];
+                $stats['skipped_before_time'] += (int) $slotRes['skipped_before_time'];
+                $stats['push_sent']           += (int) $slotRes['push_sent'];
+                $stats['push_failed']         += (int) $slotRes['push_failed'];
+                if ($slotRes['sent'] > 0) {
+                    $dayKey = (string) $daysLeft;
+                    $stats['by_day'][$dayKey] = ($stats['by_day'][$dayKey] ?? 0) + (int) $slotRes['sent'];
+                }
+                continue;
             }
+
+            // Days 7 down to 4 -> 1 notification per day (backend time window >= 09:00 IST)
+            if (!$force && $nowHm < '09:00') {
+                $stats['skipped_before_time']++;
+                continue;
+            }
+
+            $title   = "Plan Expiring in {$daysLeft} Days";
+            $message = "Your FilterBook {$planName} will expire in {$daysLeft} days ({$expiryLabel}). Renew ahead to keep Service, EMI, AMC & Customer reminders active.";
 
             $alreadySent = $this->has_notification_on_date($userId, 'plan', $subId, $title, $today);
             if ($alreadySent) {
                 $stats['skipped_duplicate']++;
-                $this->writeNotificationLog('CRON_PLAN_DUP', 'Skipped duplicate plan expiry notification for today', [
-                    'user_id'   => $userId,
-                    'sub_id'    => $subId,
-                    'days_left' => $daysLeft,
-                ]);
                 continue;
             }
 
@@ -10314,12 +10885,7 @@ class Auth extends CI_Controller
                 $subId,
                 $title,
                 $message,
-                [
-                    'subscription_id' => $subId,
-                    'plan_code'       => (string) ($sub->plan_code ?? ''),
-                    'days_left'       => $daysLeft,
-                    'action'          => 'buy_plan',
-                ]
+                $pushMeta
             );
 
             if (is_array($dispatch['push'])) {
@@ -10334,7 +10900,7 @@ class Auth extends CI_Controller
             }
         }
 
-        $this->writeNotificationLog('CRON_PLAN_END', 'Finished plan expiry notification cron', $stats);
+        $this->writeNotificationLog('CRON_PLAN_END', 'Finished backend plan expiry notification cron', $stats);
         return $stats;
     }
 
@@ -11322,6 +11888,8 @@ class Auth extends CI_Controller
         $todayServices = (int) ($todayRow->total_jobs ?? 0);
         $todayDoneServices = (int) ($todayRow->done_jobs ?? 0);
 
+        $this->run_store_due_notifications_throttled($storeId);
+
         $unreadNotifications = (int) $this->db
             ->where('store_id', $storeId)
             ->where('is_read', 0)
@@ -11373,10 +11941,14 @@ class Auth extends CI_Controller
             ];
         }
 
+        $planSummary = $this->getPlanStatusPayload($storeId);
+
         return $this->respond([
             'code' => 200,
             'status' => true,
             'message' => 'Dashboard data fetched successfully.',
+            'plan_expired' => !empty($planSummary['is_expired']),
+            'plan_status' => $planSummary,
             'data' => [
                 'user' => [
                     'id' => (int) $user->id,

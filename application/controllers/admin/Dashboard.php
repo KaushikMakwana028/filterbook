@@ -28,20 +28,11 @@ class Dashboard extends CI_Controller
             redirect(site_url('super-admin/dashboard'));
         }
 
-        /*
-        // ✅ Expired - redirect to plan page with alert, NO logout
-        if (!empty($admin['plan_expired'])) {
-            $this->session->set_flashdata('plan_expired', true);
-            $this->session->set_flashdata(
-                'plan_expired_message',
-                'Your plan has expired. Please purchase a new plan.'
-            );
-            redirect(site_url('admin/plan'));
-            return;
-        }
-
-        $this->subscription_guard->enforce((int) $admin['id']);
-        */
+        // Home page (Dashboard) remains accessible even when plan is expired; keep session status live from DB.
+        $planSummary = $this->Plan_model->get_plan_summary((int) $admin['id']);
+        $admin['plan_expired']    = !empty($planSummary['is_expired']);
+        $admin['has_active_plan'] = !empty($planSummary['has_active_paid_plan']);
+        $this->session->set_userdata('admin', $admin);
     }
 
 
@@ -57,8 +48,7 @@ class Dashboard extends CI_Controller
         $this->data['upcoming_amc_expiry'] = $this->dashboard_model->get_upcoming_amc_expiry($store_id);
         $this->data['latest_complaints'] = $this->dashboard_model->get_latest_complaints($store_id, 3);
         $this->data['customers'] = $this->general_model->getCount('customers', array('store_id' => $store_id));
-        // $this->data['plan_status'] = $this->Plan_model->get_plan_status($store_id);
-        $this->data['plan_status'] = null;
+        $this->data['plan_status'] = $this->Plan_model->get_plan_status($store_id);
         $start_date = date('Y-m-01');
         $end_date = date('Y-m-t');
 
@@ -139,8 +129,7 @@ class Dashboard extends CI_Controller
         $this->data['monthly_orders'] = $monthly_orders;
         $this->data['monthly_revenue'] = $monthly_revenue;
         $this->data['monthly_profit'] = $monthly_profit;
-        // $this->data['plan_summary'] = $this->Plan_model->get_plan_summary($store_id);
-        $this->data['plan_summary'] = [];
+        $this->data['plan_summary'] = $this->Plan_model->get_plan_summary($store_id);
 
         $this->load->view('admin/header');
 
@@ -177,6 +166,17 @@ class Dashboard extends CI_Controller
         $storeId = (int) ($admin['id'] ?? 0);
         if ($storeId <= 0) {
             echo json_encode(['status' => false, 'message' => 'Admin session expired. Please login again.']);
+            return;
+        }
+
+        $planSummary = $this->Plan_model->get_plan_summary($storeId);
+        if (!empty($planSummary['is_expired'])) {
+            http_response_code(403);
+            echo json_encode([
+                'status'       => false,
+                'plan_expired' => true,
+                'message'      => $planSummary['message'] ?? 'Your plan has expired. Please buy a plan to send notifications.',
+            ]);
             return;
         }
 

@@ -48,10 +48,28 @@ $isCategoryMenu  = $currentController === 'category';
 $isStockMenu     = $currentController === 'stock';
 $isCatalogMenu   = $currentController === 'catalog';
 $isProfileMenu   = $currentController === 'profile' || $currentMethod === 'change_password';
+$isPlanMenu      = $currentController === 'plan';
+
+$headerPlanSummary   = null;
+$isHeaderPlanExpired = false;
+$isHeaderTrial       = false;
+$headerDaysLeft      = 0;
+if ($adminId > 0) {
+    try {
+        $CI->load->model('Plan_model');
+        $headerPlanSummary   = $CI->Plan_model->get_plan_summary($adminId);
+        $isHeaderPlanExpired = !empty($headerPlanSummary['is_expired']);
+        $isHeaderTrial       = !empty($headerPlanSummary['is_trial']) && !$isHeaderPlanExpired;
+        $headerDaysLeft      = (int) ($headerPlanSummary['days_left'] ?? 0);
+    } catch (Throwable $e) {
+    }
+}
+$lockAttr = $isHeaderPlanExpired ? ' data-plan-locked="1" title="Plan expired — buy a plan to unlock"' : '';
 
 // Breadcrumb title
 $crumbTitle = 'Dashboard';
-if ($isCustomerMenu) $crumbTitle = 'Customers';
+if ($isPlanMenu) $crumbTitle = 'Subscription Plans';
+elseif ($isCustomerMenu) $crumbTitle = 'Customers';
 elseif ($isOrderMenu) $crumbTitle = 'Orders';
 elseif ($isEmiMenu) $crumbTitle = 'EMI Schedule';
 elseif ($isServiceMenu) $crumbTitle = 'Service Schedule';
@@ -167,6 +185,36 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
 
     <!-- Filter Book Unified Theme CSS -->
     <link href="<?= base_url('assets/css/filterbook-theme.css') ?>?v=<?= time() ?>" rel="stylesheet">
+    <style>
+        .menu a[data-plan-locked="1"],
+        .user-dropdown-pane a[data-plan-locked="1"],
+        .fb-bot-nav-item[data-plan-locked="1"] {
+            opacity: 0.62;
+        }
+        .fb-lock-ico {
+            font-size: 11px;
+            opacity: 0.85;
+            flex-shrink: 0;
+        }
+        .fb-plan-pill {
+            margin-left: auto;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            line-height: 1.4;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .fb-plan-pill.expired { background: #fef3c7; color: #92400e; }
+        .fb-plan-pill.trial   { background: #e0f2fe; color: #0369a1; }
+        .fb-plan-pill.active  { background: #dcfce7; color: #166534; }
+        [aria-current="page"] .fb-plan-pill {
+            background: rgba(255, 255, 255, .24);
+            color: #fff;
+        }
+    </style>
 </head>
 
 <body>
@@ -203,43 +251,65 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                 <a href="<?= site_url('admin/dashboard') ?>" <?= $isDashboardMenu ? 'aria-current="page"' : '' ?>>
                     <i class="bi bi-grid-1x2"></i>Dashboard
                 </a>
-                <a href="<?= site_url('admin/orders') ?>" <?= $isCustomerMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/orders') ?>" <?= $isCustomerMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-people"></i>Customers
+                    <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/orders/order_list') ?>" <?= $isOrderMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/orders/order_list') ?>" <?= $isOrderMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-bag-check"></i>Orders
+                    <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/complaint') ?>" <?= $isComplaintMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/complaint') ?>" <?= $isComplaintMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-headset"></i>Complaints
-                    <?php if ($openComplaintsCount > 0): ?>
+                    <?php if ($isHeaderPlanExpired): ?>
+                        <i class="bi bi-lock-fill ms-auto fb-lock-ico"></i>
+                    <?php elseif ($openComplaintsCount > 0): ?>
                         <span class="bd r"><?= $openComplaintsCount ?></span>
                     <?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/amc') ?>" <?= $isAmcMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/amc') ?>" <?= $isAmcMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-shield-check"></i>AMC Contracts
-                    <?php if ($activeAmcCount > 0): ?>
+                    <?php if ($isHeaderPlanExpired): ?>
+                        <i class="bi bi-lock-fill ms-auto fb-lock-ico"></i>
+                    <?php elseif ($activeAmcCount > 0): ?>
                         <span class="bd"><?= $activeAmcCount ?></span>
                     <?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/emi') ?>" <?= $isEmiMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/emi') ?>" <?= $isEmiMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-credit-card"></i>EMI Schedule
-                    <?php if ($pendingEmiMonthCount > 0): ?>
+                    <?php if ($isHeaderPlanExpired): ?>
+                        <i class="bi bi-lock-fill ms-auto fb-lock-ico"></i>
+                    <?php elseif ($pendingEmiMonthCount > 0): ?>
                         <span class="bd"><?= $pendingEmiMonthCount ?></span>
                     <?php endif; ?>
                 </a>
 
                 <div class="lbl">OPERATIONS</div>
-                <a href="<?= site_url('admin/service') ?>" <?= $isServiceMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/service') ?>" <?= $isServiceMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-calendar-check"></i>Service Schedule
-                    <?php if ($pendingServicesCount > 0): ?>
+                    <?php if ($isHeaderPlanExpired): ?>
+                        <i class="bi bi-lock-fill ms-auto fb-lock-ico"></i>
+                    <?php elseif ($pendingServicesCount > 0): ?>
                         <span class="bd"><?= $pendingServicesCount ?></span>
                     <?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/product') ?>" <?= $isProductMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/product') ?>" <?= $isProductMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-box-seam"></i>Products
+                    <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
                 </a>
-                <a href="<?= site_url('admin/profile') ?>" <?= $isProfileMenu ? 'aria-current="page"' : '' ?>>
+                <a href="<?= site_url('admin/profile') ?>" <?= $isProfileMenu ? 'aria-current="page"' : '' ?><?= $lockAttr ?>>
                     <i class="bi bi-gear"></i>Settings
+                    <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
+                </a>
+                <a href="<?= site_url('admin/plan') ?>" <?= $isPlanMenu ? 'aria-current="page"' : '' ?> style="white-space:nowrap;">
+                    <i class="bi bi-gem"></i>Plans
+                    <?php if ($isHeaderPlanExpired): ?>
+                        <span class="fb-plan-pill expired">Expired</span>
+                    <?php elseif ($isHeaderTrial): ?>
+                        <span class="fb-plan-pill trial"><?= $headerDaysLeft ?>d Trial</span>
+                    <?php else: ?>
+                        <span class="fb-plan-pill active">Active</span>
+                    <?php endif; ?>
                 </a>
             </nav>
 
@@ -268,9 +338,25 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
 
                     <!-- Profile Popup -->
                     <div class="user-dropdown-pane" id="userDropdownPane">
-                        <a href="<?= site_url('admin/profile') ?>"><i class="bi bi-person"></i> Profile</a>
+                        <a href="<?= site_url('admin/plan') ?>" class="d-flex align-items-center <?= $isPlanMenu ? 'active' : '' ?>">
+                            <i class="bi bi-gem"></i> Plan &amp; Billing
+                            <?php if ($isHeaderPlanExpired): ?>
+                                <span class="fb-plan-pill expired">Expired</span>
+                            <?php elseif ($isHeaderTrial): ?>
+                                <span class="fb-plan-pill trial">Trial</span>
+                            <?php else: ?>
+                                <span class="fb-plan-pill active">Active</span>
+                            <?php endif; ?>
+                        </a>
+                        <a href="<?= site_url('admin/profile') ?>"<?= $lockAttr ?>>
+                            <i class="bi bi-person"></i> Profile
+                            <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
+                        </a>
                         <!-- <a href="<?= base_url('change_password') ?>"><i class="bi bi-lock"></i> Change Password</a> -->
-                        <a href="<?= site_url('publiccatalog/view/' . $adminId) ?>" target="_blank"><i class="bi bi-qr-code"></i> Public Catalog</a>
+                        <a href="<?= site_url('publiccatalog/view/' . $adminId) ?>" target="_blank"<?= $lockAttr ?>>
+                            <i class="bi bi-qr-code"></i> Public Catalog
+                            <?php if ($isHeaderPlanExpired): ?><i class="bi bi-lock-fill ms-auto fb-lock-ico"></i><?php endif; ?>
+                        </a>
                         <hr>
                         <a href="<?= site_url('admin/login/logout') ?>" class="danger-link"><i class="bi bi-box-arrow-right"></i> Log out</a>
                     </div>
@@ -289,17 +375,17 @@ $userInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $userName) ?: 
                     <i class="bi bi-calendar3"></i>
                     <span id="today"><?= date('j M Y') ?></span>
                 </button>
-                <button class="ibtn" type="button" aria-label="Notifications" onclick="location.href='<?= site_url('admin/complaint') ?>'">
+                <button class="ibtn" type="button" aria-label="Notifications" onclick="<?= $isHeaderPlanExpired ? '' : "location.href='" . site_url('admin/complaint') . "'" ?>"<?= $lockAttr ?>>
                     <i class="bi bi-bell"></i>
-                    <?php if ($openComplaintsCount > 0): ?>
+                    <?php if (!$isHeaderPlanExpired && $openComplaintsCount > 0): ?>
                         <span class="dot"><?= $openComplaintsCount ?></span>
                     <?php endif; ?>
                 </button>
                 <button class="ibtn" id="theme" type="button" aria-label="Toggle dark mode">
                     <i class="bi bi-moon"></i>
                 </button>
-                <a href="<?= site_url('admin/orders/new_order') ?>" class="btn-p">
-                    <i class="bi bi-plus-lg"></i>
+                <a href="<?= site_url('admin/orders/new_order') ?>" class="btn-p"<?= $lockAttr ?>>
+                    <i class="bi <?= $isHeaderPlanExpired ? 'bi-lock-fill' : 'bi-plus-lg' ?>"></i>
                     <span class="d-none d-sm-inline">New order</span>
                 </a>
             </div>

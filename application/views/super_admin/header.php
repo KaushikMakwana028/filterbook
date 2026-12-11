@@ -116,7 +116,7 @@ if (!empty($user_data->profile_image)) {
                 </li>
 
                 <!-- Plan Manage -->
-                <!-- <li class="<?= $activeSuperPage === 'plan_manage' ? 'mm-active' : ''; ?>">
+                <li class="<?= $activeSuperPage === 'plan_manage' ? 'mm-active' : ''; ?>">
                     <a href="<?= site_url('super-admin/plan'); ?>"
                         class="menu-link <?= $activeSuperPage === 'plan_manage' ? 'active' : ''; ?>">
 
@@ -126,7 +126,7 @@ if (!empty($user_data->profile_image)) {
 
                         <div class="menu-title">Plan Manage</div>
                     </a>
-                </li> -->
+                </li>
 
                 <!-- Logout -->
                 <li>

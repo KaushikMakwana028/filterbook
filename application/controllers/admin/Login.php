@@ -106,47 +106,26 @@ class Login extends CI_Controller
 		}
 
 		if ($role === 2) {
-			// Plan flow commented out - allow direct admin dashboard login
-			/*
 			$this->load->model('Plan_model');
 			$planSummary = $this->Plan_model->get_plan_summary((int) $user->id);
-			$sessionData  = $this->buildUserSession($user);
-
-			if (!empty($planSummary['is_expired'])) {
-				// ✅ Expired - session set but NO persistence (expires on browser close)
-				$sessionData['plan_expired']    = true;
-				$sessionData['has_active_plan'] = false;
-				$this->session->set_userdata('admin', $sessionData);
-				$this->session->unset_userdata('super_admin');
-				$this->session->set_flashdata('plan_expired', true);
-				$this->session->set_flashdata(
-					'plan_expired_message',
-					$planSummary['message'] ?? 'Your plan has expired.'
-				);
-				redirect(site_url('admin/plan'));
-				return;
-			}
-
-			// ✅ Active plan - check if paid plan exists
+			$sessionData = $this->buildUserSession($user);
+			$isExpired   = !empty($planSummary['is_expired']);
 			$hasPaidPlan = !empty($planSummary['has_active_paid_plan']);
-			$sessionData['plan_expired']    = false;
+
+			$sessionData['plan_expired']    = $isExpired;
 			$sessionData['has_active_plan'] = $hasPaidPlan;
 			$this->session->set_userdata('admin', $sessionData);
 			$this->session->unset_userdata('super_admin');
 
-			if ($hasPaidPlan) {
-				// ✅ Paid plan - make session persistent (survive browser close)
+			if ($isExpired) {
+				$this->session->set_flashdata('plan_expired', true);
+				$this->session->set_flashdata(
+					'plan_expired_message',
+					$planSummary['message'] ?? 'Your plan has expired. Only Home and Plans are available until you renew.'
+				);
+			} else {
 				$this->_make_session_persistent();
 			}
-			// Trial - session dies on browser close (login every time)
-			*/
-
-			$sessionData = $this->buildUserSession($user);
-			$sessionData['plan_expired']    = false;
-			$sessionData['has_active_plan'] = true;
-			$this->session->set_userdata('admin', $sessionData);
-			$this->session->unset_userdata('super_admin');
-			$this->_make_session_persistent();
 
 			redirect(site_url('admin/dashboard'));
 			return;
@@ -261,13 +240,12 @@ class Login extends CI_Controller
 				$this->upgradeLegacyPassword('users', $user->id, $user->password, $plainPassword);
 				$loginMessage = (int) $user->role === 1 ? 'Super admin login successful!' : 'Admin login successful!';
 
-				/*
 				if ((int) $user->role === 2) {
 					$this->load->model('Plan_model');
 					$planSummary = $this->Plan_model->get_plan_summary((int) $user->id);
 
 					if (!empty($planSummary['is_expired'])) {
-						$loginMessage = 'Login successful. ' . $planSummary['message'] . ' You can continue only from the plan page.';
+						$loginMessage = 'Login successful. ' . ($planSummary['message'] ?? 'Your plan has expired.') . ' Only Home and Plans are available until you purchase a plan.';
 					} elseif (!empty($planSummary['is_last_day'])) {
 						$loginMessage .= ' Today is the last day of your free trial.';
 					} elseif (!empty($planSummary['is_trial'])) {
@@ -276,7 +254,6 @@ class Login extends CI_Controller
 						$loginMessage .= ' ' . (string) ($planSummary['warning_message'] ?? '');
 					}
 				}
-				*/
 
 				$this->session->set_flashdata('success', $loginMessage);
 				$this->redirectUserByRole($user);
@@ -459,20 +436,11 @@ class Login extends CI_Controller
 			->get('users')
 			->row();
 
-		$this->session->set_userdata(
-			'admin',
-			$this->buildUserSession($user)
-		);
+		$this->session->unset_userdata('register_otp');
+		$this->session->unset_userdata('register_form_data');
 
-		$this->session->unset_userdata(
-			'register_otp'
-		);
-
-		$this->session->unset_userdata(
-			'register_form_data'
-		);
-
-		redirect('admin/dashboard');
+		$this->session->set_flashdata('success', 'Account created! Your 30-day free trial is now active.');
+		$this->redirectUserByRole($user);
 	}
 
 

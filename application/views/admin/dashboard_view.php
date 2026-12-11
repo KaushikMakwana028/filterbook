@@ -160,6 +160,17 @@ $qrImageUrl = 'https://quickchart.io/qr?size=240&text=' . rawurlencode($publicCa
 $amcExpiring30 = count($upcoming_amc_expiry);
 $amcActive = max(0, $total_amc - $amcExpiring30);
 $amcTotal = max(1, $total_amc);
+
+$dashPlanSummary   = !empty($plan_summary) && is_array($plan_summary) ? $plan_summary : [];
+if (empty($dashPlanSummary) && $adminSession > 0) {
+    try {
+        $CI->load->model('Plan_model');
+        $dashPlanSummary = $CI->Plan_model->get_plan_summary($adminSession) ?: [];
+    } catch (Throwable $e) {
+    }
+}
+$isDashPlanExpired = !empty($dashPlanSummary['is_expired']);
+$dashLockAttr      = $isDashPlanExpired ? ' data-plan-locked="1"' : '';
 ?>
 
 <!-- ========== Greeting Section ========== -->
@@ -179,16 +190,140 @@ $amcTotal = max(1, $total_amc);
         </p>
     </div>
     <div class="d-flex gap-2">
-        <a href="<?= site_url('publiccatalog/view/' . $adminSession) ?>" target="_blank" class="chip" title="View Public Catalog">
-            <i class="bi bi-qr-code-scan"></i>
+        <a href="<?= site_url('publiccatalog/view/' . $adminSession) ?>" target="_blank" class="chip" title="View Public Catalog"<?= $dashLockAttr ?>>
+            <i class="bi <?= $isDashPlanExpired ? 'bi-lock-fill' : 'bi-qr-code-scan' ?>"></i>
             <span>Catalog QR</span>
         </a>
-        <a href="<?= site_url('admin/orders/new_order') ?>" class="btn-p">
-            <i class="bi bi-plus-lg"></i>
+        <a href="<?= site_url('admin/orders/new_order') ?>" class="btn-p"<?= $dashLockAttr ?>>
+            <i class="bi <?= $isDashPlanExpired ? 'bi-lock-fill' : 'bi-plus-lg' ?>"></i>
             <span>New order</span>
         </a>
     </div>
 </div>
+
+<style>
+.fb-dash-plan-banner {
+    height: auto !important;
+    min-height: 0 !important;
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: var(--sh);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.fb-dash-plan-banner.expired {
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(255, 251, 235, 0.96));
+}
+.fb-dash-plan-banner.expiring {
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    background: linear-gradient(135deg, rgba(255, 251, 235, 0.85), rgba(254, 249, 195, 0.55));
+}
+[data-theme="dark"] .fb-dash-plan-banner.expired {
+    border-color: rgba(245, 158, 11, 0.35);
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.32), rgba(69, 26, 3, 0.25));
+}
+[data-theme="dark"] .fb-dash-plan-banner.expiring {
+    border-color: rgba(251, 191, 36, 0.3);
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.22), rgba(69, 26, 3, 0.16));
+}
+.fb-dash-plan-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 320px;
+    min-width: 0;
+}
+.fb-dash-plan-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fef3c7;
+    color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    border: 1px solid #fde68a;
+}
+[data-theme="dark"] .fb-dash-plan-ico {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+}
+.fb-dash-plan-title {
+    color: #92400e;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+}
+.fb-dash-plan-sub {
+    color: #b45309;
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin: 2px 0 0;
+}
+[data-theme="dark"] .fb-dash-plan-title {
+    color: #fde68a;
+}
+[data-theme="dark"] .fb-dash-plan-sub {
+    color: #fcd34d;
+    opacity: 0.9;
+}
+@media (max-width: 640px) {
+    .fb-dash-plan-banner {
+        padding: 13px 14px;
+    }
+    .fb-dash-plan-banner .btn-p,
+    .fb-dash-plan-banner .btn-s {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<?php if ($isDashPlanExpired): ?>
+    <div class="fb-dash-plan-banner expired rise" role="alert">
+        <div class="fb-dash-plan-left">
+            <span class="fb-dash-plan-ico">
+                <i class="bi bi-lock-fill"></i>
+            </span>
+            <div>
+                <h6 class="fb-dash-plan-title">
+                    <?= !empty($dashPlanSummary['is_trial']) ? 'Free Trial Expired' : 'Subscription Plan Expired' ?>
+                </h6>
+                <p class="fb-dash-plan-sub">
+                    Only Home and Subscription Plans are available. Buy a plan to unlock Customers, Orders, Services, EMIs, AMCs &amp; Complaints.
+                </p>
+            </div>
+        </div>
+        <a href="<?= site_url('admin/plan') ?>" class="btn-p" style="white-space:nowrap;">
+            <i class="bi bi-gem"></i>
+            <span>Buy Plan to Unlock</span>
+        </a>
+    </div>
+<?php elseif (!empty($dashPlanSummary['show_expiry_warning'])): ?>
+    <div class="fb-dash-plan-banner expiring rise" role="status">
+        <div class="fb-dash-plan-left">
+            <span class="fb-dash-plan-ico">
+                <i class="bi bi-clock-history"></i>
+            </span>
+            <div>
+                <h6 class="fb-dash-plan-title">Plan Expiring Soon</h6>
+                <p class="fb-dash-plan-sub"><?= htmlspecialchars((string) ($dashPlanSummary['warning_message'] ?? '')) ?></p>
+            </div>
+        </div>
+        <a href="<?= site_url('admin/plan') ?>" class="btn-s" style="white-space:nowrap;">
+            <i class="bi bi-gem me-1"></i> View Plan
+        </a>
+    </div>
+<?php endif; ?>
 
 <!-- ========== KPI Cards (4 metrics matching theme) ========== -->
 <div class="row g-3 mb-3" id="kpis">
